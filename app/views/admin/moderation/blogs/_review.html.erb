@@ -6,7 +6,7 @@
     <div class="min-w-0 flex-1 space-y-3">
       <div>
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <%= link_to blog_home_url(blog), target: "_blank", rel: "noopener",
+          <%= link_to blog_home_url(blog, ref: "app"), target: "_blank", rel: "noopener",
                 class: "inline-flex items-center gap-1 text-lg font-semibold text-slate-900 hover:underline dark:text-slate-100" do %>
             @<%= blog.subdomain %>
             <%= inline_svg_tag "icons/arrow-top-right-on-square.svg", class: "h-3.5 w-3.5 text-slate-400" %>
@@ -48,7 +48,7 @@
           <% review.latest_posts.each do |post| %>
             <div class="px-4 py-3">
               <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <%= link_to post.display_title, post_url(post), target: "_blank", rel: "noopener",
+                <%= link_to post.display_title, post_url(post, ref: "app"), target: "_blank", rel: "noopener",
                       class: "font-medium text-slate-900 hover:underline [overflow-wrap:anywhere] dark:text-slate-100" %>
                 <span class="text-xs text-slate-500 dark:text-slate-400"><%= time_ago_in_words(post.published_at) %> ago</span>
                 <% if post.content_moderation&.flagged? %>

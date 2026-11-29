@@ -34,7 +34,7 @@
           <% @accuracy.false_positives.each do |screening| %>
             <% blog = screening.user.blogs.detect(&:reviewed_at) %>
             <div class="sheet-bleed py-4">
-              <%= link_to "@#{blog.subdomain}", blog_home_url(blog), target: "_blank", rel: "noopener",
+              <%= link_to "@#{blog.subdomain}", blog_home_url(blog, ref: "app"), target: "_blank", rel: "noopener",
                     class: "font-semibold text-slate-900 hover:underline dark:text-slate-100" %>
               <span class="text-sm text-slate-500 dark:text-slate-400">
                 &middot; <%= link_to "account", admin_user_path(screening.user), class: "link-quiet" %>

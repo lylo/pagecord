@@ -36,7 +36,7 @@
   <% else %>
     <div class="pt-4 pb-4">
       <% @pages.each do |page| %>
-        <%= render "page", page: page, link: post_url(page), link_title: "View this page" %>
+        <%= render "page", page: page, link: post_url(page, ref: "app"), link_title: "View this page" %>
       <% end %>
       <% if @pages.empty? %>
         <p class="py-6 text-center text-slate-600 dark:text-slate-300">Nothing published yet.</p>

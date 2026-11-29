@@ -83,7 +83,7 @@
               <% user.blogs.each do |blog| %>
                 <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-2 py-1">
                   <div class="flex min-w-0 items-baseline gap-x-1.5">
-                    <%= link_to blog.subdomain, blog_home_url(blog), class: "font-medium text-slate-700 dark:text-slate-200 hover:underline", target: "_blank" %>
+                    <%= link_to blog.subdomain, blog_home_url(blog, ref: "app"), class: "font-medium text-slate-700 dark:text-slate-200 hover:underline", target: "_blank" %>
                     <% if blog.custom_domain.present? %>
                       <span class="text-slate-300 dark:text-slate-600">·</span>
                       <span class="truncate text-xs text-slate-500 dark:text-slate-400" title="<%= blog.custom_domain %>"><%= blog.custom_domain %></span>

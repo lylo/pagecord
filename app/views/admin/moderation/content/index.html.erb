@@ -19,7 +19,7 @@
                 <%= badge "Discarded", :danger if post.discarded? %>
               </div>
               <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                <%= link_to "@#{post.blog.subdomain}", blog_home_url(post.blog), target: "_blank", rel: "noopener", class: "link-quiet" %>
+                <%= link_to "@#{post.blog.subdomain}", blog_home_url(post.blog, ref: "app"), target: "_blank", rel: "noopener", class: "link-quiet" %>
                 &middot; flagged <%= time_ago_in_words(moderation.moderated_at) %> ago
               </p>
               <div class="mt-2 flex flex-wrap gap-1.5">

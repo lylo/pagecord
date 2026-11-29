@@ -52,7 +52,7 @@
           <%= inline_svg_tag "icons/arrow-top-right-on-square.svg", class: "w-4 h-4" %>
         <% end %>
       <% elsif post.published? %>
-        <%= link_to post_url(post), title: "View this post", aria: { label: "View this post" }, target: "_blank", data: { turbo_frame: "_top" } do %>
+        <%= link_to post_url(post, ref: "app"), title: "View this post", aria: { label: "View this post" }, target: "_blank", data: { turbo_frame: "_top" } do %>
           <%= inline_svg_tag "icons/arrow-top-right-on-square.svg", class: "w-4 h-4" %>
         <% end %>
       <% end %>

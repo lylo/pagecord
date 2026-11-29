@@ -199,7 +199,7 @@
       <dl class="space-y-3 text-sm p-6">
         <div class="flex justify-between gap-4">
           <dt class="font-medium text-slate-900 dark:text-slate-50">Subdomain</dt>
-          <dd><%= link_to blog.subdomain, blog_home_url(blog), class: "font-medium underline", target: "_blank" %></dd>
+          <dd><%= link_to blog.subdomain, blog_home_url(blog, ref: "app"), class: "font-medium underline", target: "_blank" %></dd>
         </div>
         <div class="flex justify-between gap-4">
           <dt class="font-medium text-slate-900 dark:text-slate-50">Posts</dt>

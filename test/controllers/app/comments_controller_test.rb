@@ -58,7 +58,7 @@ class App::CommentsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "a[href=?]", edit_app_post_path(@post), text: @post.display_title
     assert_select "a[aria-label='View published post'][href=?]",
-      blog_post_url(@post.slug, host: @post.blog.host)
+      blog_post_url(@post.slug, host: @post.blog.host, ref: "app")
     assert_select "p", text: /Great post/
     assert_select "p", text: /On another post/, count: 0
   end

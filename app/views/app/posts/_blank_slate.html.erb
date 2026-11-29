@@ -11,7 +11,7 @@
 
   <h2 class="mt-12 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">Write your first post</h2>
   <p class="mt-2 max-w-sm text-slate-600 dark:text-slate-300">
-    Your blog is live at <%= link_to @blog.host, blog_home_url(@blog), target: "_blank", class: quiet_link %>. Ready when you are!
+    Your blog is live at <%= link_to @blog.host, blog_home_url(@blog, ref: "app"), target: "_blank", class: quiet_link %>. Ready when you are!
   </p>
 
   <%= render "new_post_button", icon: true, css: "mt-6" %>

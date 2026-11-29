@@ -96,18 +96,26 @@ class Blogs::PageViewsControllerTest < ActionDispatch::IntegrationTest
     assert_response :no_content
   end
 
-  test "should not track visits from the Pagecord site" do
+  test "should not track a click through from the app" do
     assert_no_enqueued_jobs only: TrackPageViewJob do
       post blog_page_views_path,
-           params: { path: "/", referrer: "https://#{Rails.application.config.x.domain}/" }.to_json,
+           params: { path: "/?ref=app", referrer: "https://#{Rails.application.config.x.domain}/" }.to_json,
            headers: json_headers
     end
   end
 
-  test "should track visits from another blog" do
+  test "should track an app link shared somewhere else" do
     assert_enqueued_jobs 1, only: TrackPageViewJob do
       post blog_page_views_path,
-           params: { path: "/", referrer: "https://vivian.#{Rails.application.config.x.domain}/" }.to_json,
+           params: { path: "/?ref=app", referrer: "https://example.org/" }.to_json,
+           headers: json_headers
+    end
+  end
+
+  test "should track visits from the Pagecord site" do
+    assert_enqueued_jobs 1, only: TrackPageViewJob do
+      post blog_page_views_path,
+           params: { path: "/", referrer: "https://#{Rails.application.config.x.domain}/" }.to_json,
            headers: json_headers
     end
   end
