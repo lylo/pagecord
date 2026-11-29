@@ -28,7 +28,7 @@ Before sending for real, you can use **Send a test email** to preview the email 
 
 Posts you send individually are automatically excluded from future weekly digests, and a post that has already gone out in a digest can't be sent again, so subscribers never receive the same post twice.
 
-Sending individual posts is covered up to 2,500 emails a month across your account. That's ten sends to a full list of 250 subscribers, and many more with a smaller list. If you reach it, the banner shows the date you can send the next post. Weekly digests and test emails don't count.
+Individual posts are covered up to 5,000 emails a month across your account. That's ten posts to a full list of 500 subscribers, and many more with a smaller list. If you reach it, the banner shows the date you can send the next post. The weekly digest is never limited, and test emails don't count.
 
 ### Switching modes
 
@@ -57,4 +57,4 @@ Go to **Settings** → **Audience** to see how many confirmed subscribers you ha
 
 ## Subscriber limits
 
-Premium includes up to 250 email subscribers. Weekly digests are included; sending individual posts is covered up to 2,500 emails a month, which is ten sends to a full list. If you need more subscribers, [contact support](support.md) and we'll sort out a larger allowance for an additional fee.
+Premium includes up to 500 email subscribers. The weekly digest is always sent, with no limit. If you email posts individually instead, you can send up to 5,000 emails a month, which is ten posts to a full list. If you need more subscribers, [contact support](support.md) and we'll sort out a larger allowance for an additional fee.

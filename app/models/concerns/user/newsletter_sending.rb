@@ -1,7 +1,7 @@
 module User::NewsletterSending
   extend ActiveSupport::Concern
 
-  MONTHLY_EMAIL_ALLOWANCE = 2_500
+  MONTHLY_EMAIL_ALLOWANCE = 5_000
 
   def individual_send_allowed?
     admin? || emails_sent_this_month < MONTHLY_EMAIL_ALLOWANCE
