@@ -12,10 +12,10 @@
             </span>
             <span class="text-sm font-medium text-slate-900 dark:text-slate-100 break-words">
               <% if post_data[:post] %>
-                <%= link_to post_data[:post_title], post_url(post_data[:post], ref: "app"),
+                <%= link_to post_data[:post_title], post_url(post_data[:post]),
                     class: "hover:underline", target: "_blank" %>
               <% else %>
-                <%= link_to post_data[:post_title], blog_home_url(@blog, ref: "app"),
+                <%= link_to post_data[:post_title], blog_home_url(@blog),
                     class: "hover:underline", target: "_blank" %>
               <% end %>
             </span>

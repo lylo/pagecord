@@ -1,18 +1,17 @@
 module RoutingHelper
-  def post_link(post, type, options = {})
+  def post_link(post, type)
     blog = post.blog
-    options = options.merge(host: host(blog))
 
     case post.page? ? "flat" : blog.post_url_format
     when "prefix"
-      send("blog_prefixed_post_#{type}", blog.post_url_prefix, post.slug, **options)
+      send("blog_prefixed_post_#{type}", blog.post_url_prefix, post.slug, host: host(blog))
     when "dated"
       date = post.published_at_in_user_timezone
-      return send("blog_post_#{type}", post.slug, **options) if date.nil?
+      return send("blog_post_#{type}", post.slug, host: host(blog)) if date.nil?
 
-      send("blog_dated_post_#{type}", date.strftime("%Y"), date.strftime("%m"), date.strftime("%d"), post.slug, **options)
+      send("blog_dated_post_#{type}", date.strftime("%Y"), date.strftime("%m"), date.strftime("%d"), post.slug, host: host(blog))
     else
-      send("blog_post_#{type}", post.slug, **options)
+      send("blog_post_#{type}", post.slug, host: host(blog))
     end
   end
 
@@ -20,8 +19,8 @@ module RoutingHelper
     post_link(post, "path")
   end
 
-  def post_url(post, options = {})
-    post_link(post, "url", options)
+  def post_url(post)
+    post_link(post, "url")
   end
 
   def published_post_url(post)

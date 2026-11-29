@@ -96,28 +96,16 @@ class Blogs::PageViewsControllerTest < ActionDispatch::IntegrationTest
     assert_response :no_content
   end
 
-  test "should not track a click through from the app" do
-    assert_no_enqueued_jobs only: TrackPageViewJob do
-      post blog_page_views_path,
-           params: { path: "/?ref=app", referrer: "https://#{Rails.application.config.x.domain}/" }.to_json,
-           headers: json_headers
+  test "should track visits from pagecord marketing site" do
+    assert_difference("PageView.count", 1) do
+      perform_enqueued_jobs do
+        post blog_page_views_path,
+             params: { path: "/", referrer: "https://pagecord.com/" }.to_json,
+             headers: json_headers
+      end
     end
-  end
 
-  test "should track an app link shared somewhere else" do
-    assert_enqueued_jobs 1, only: TrackPageViewJob do
-      post blog_page_views_path,
-           params: { path: "/?ref=app", referrer: "https://example.org/" }.to_json,
-           headers: json_headers
-    end
-  end
-
-  test "should track visits from the Pagecord site" do
-    assert_enqueued_jobs 1, only: TrackPageViewJob do
-      post blog_page_views_path,
-           params: { path: "/", referrer: "https://#{Rails.application.config.x.domain}/" }.to_json,
-           headers: json_headers
-    end
+    assert_response :no_content
   end
 
   test "should track direct visits from logged in blog owner on blog subdomain" do

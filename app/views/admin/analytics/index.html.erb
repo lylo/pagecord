@@ -63,38 +63,38 @@
     date_subtitle = @report.view_type == "month" ? @report.date.strftime("%B %Y") : @report.date.strftime("%Y")
 
     post_items = @report.top_posts.map do |data|
-      { name: data[:post].display_title, url: post_url(data[:post], ref: "app"),
-        subtitle: blog_home_url(data[:post].blog), subtitle_url: blog_home_url(data[:post].blog, ref: "app"),
+      { name: data[:post].display_title, url: post_url(data[:post]),
+        subtitle: blog_home_url(data[:post].blog), subtitle_url: blog_home_url(data[:post].blog),
         count: data[:count] }
     end
 
     page_items = @report.top_pages.map do |data|
-      { name: data[:post].display_title, url: post_url(data[:post], ref: "app"),
-        subtitle: blog_home_url(data[:post].blog), subtitle_url: blog_home_url(data[:post].blog, ref: "app"),
+      { name: data[:post].display_title, url: post_url(data[:post]),
+        subtitle: blog_home_url(data[:post].blog), subtitle_url: blog_home_url(data[:post].blog),
         count: data[:count] }
     end
 
     blog_items = @report.top_blogs.map do |data|
-      { name: data[:blog].display_name, url: blog_home_url(data[:blog], ref: "app"),
-        subtitle: blog_home_url(data[:blog]), subtitle_url: blog_home_url(data[:blog], ref: "app"),
+      { name: data[:blog].display_name, url: blog_home_url(data[:blog]),
+        subtitle: blog_home_url(data[:blog]), subtitle_url: blog_home_url(data[:blog]),
         count: data[:count] }
     end
 
     subscriber_items = @report.top_blogs_by_subscribers.map do |data|
-      { name: data[:blog].display_name, url: blog_home_url(data[:blog], ref: "app"),
-        subtitle: blog_home_url(data[:blog]), subtitle_url: blog_home_url(data[:blog], ref: "app"),
+      { name: data[:blog].display_name, url: blog_home_url(data[:blog]),
+        subtitle: blog_home_url(data[:blog]), subtitle_url: blog_home_url(data[:blog]),
         count: data[:count] }
     end
 
     comment_items = @report.top_posts_by_comments.map do |data|
-      { name: data[:post].display_title, url: post_url(data[:post], ref: "app"),
-        subtitle: blog_home_url(data[:post].blog), subtitle_url: blog_home_url(data[:post].blog, ref: "app"),
+      { name: data[:post].display_title, url: post_url(data[:post]),
+        subtitle: blog_home_url(data[:post].blog), subtitle_url: blog_home_url(data[:post].blog),
         count: data[:count] }
     end
 
     trending_items = @report.trending_posts.map do |data|
-      { name: data[:post].display_title, url: post_url(data[:post], ref: "app"),
-        subtitle: blog_home_url(data[:post].blog), subtitle_url: blog_home_url(data[:post].blog, ref: "app"),
+      { name: data[:post].display_title, url: post_url(data[:post]),
+        subtitle: blog_home_url(data[:post].blog), subtitle_url: blog_home_url(data[:post].blog),
         meta: "#{time_ago_in_words(data[:post].published_at)} ago · #{number_with_delimiter(data[:views])} views · #{data[:upvotes]} upvotes",
         count: data[:score].round(1) }
     end

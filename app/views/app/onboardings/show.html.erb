@@ -1,5 +1,5 @@
 <% content_for :title, "Pagecord - Welcome" %>
-<% content_for :footer do %>Your blog: <%= link_to blog_home_url(@blog), blog_home_url(@blog, ref: "app") %><% end %>
+<% content_for :footer do %>Your blog: <%= link_to blog_home_url(@blog), blog_home_url(@blog) %><% end %>
 
 <div class="letter-intro">
   <h1>Welcome to Pagecord</h1>
@@ -12,7 +12,7 @@
   <p>Dear <%= @blog.display_name %>,</p>
   <p>
     Your blog is live at
-    <%= link_to @blog.host, blog_home_url(@blog, ref: "app"), target: "_blank" %>,
+    <%= link_to @blog.host, blog_home_url(@blog), target: "_blank" %>,
     and ready when you are.
   </p>
 

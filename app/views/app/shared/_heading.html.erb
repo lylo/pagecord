@@ -29,7 +29,7 @@
         <% item = "block px-4 py-2 text-sm text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-300" %>
 
         <div class="mt-2 border-t border-slate-200 pt-2 pb-2 dark:border-slate-800">
-          <%= link_to blog_home_url(@blog, ref: "app"), target: "_blank", **hotkey_options("v", class: "#{item} flex items-center gap-1.5") do %>
+          <%= link_to blog_home_url(@blog), target: "_blank", **hotkey_options("v", class: "#{item} flex items-center gap-1.5") do %>
             <span class="truncate">View <%= @blog.display_name %></span>
             <%= inline_svg_tag "icons/arrow-top-right-on-square.svg", class: "h-3.5 w-3.5 shrink-0" %>
             <%= hotkey "v", class: "ms-auto" %>

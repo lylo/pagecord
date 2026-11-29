@@ -10,7 +10,7 @@
     <%= link_to "Comments", return_path, class: "shrink-0 font-semibold text-slate-800 dark:text-slate-100 hover:underline" %>
     <span class="shrink-0 text-slate-400">&rsaquo;</span>
     <%= link_to comment.post.display_title, edit_app_post_path(comment.post), class: "min-w-0 truncate hover:underline" %>
-    <%= link_to post_url(comment.post, ref: "app"), target: "_blank", rel: "noopener", title: "View published post",
+    <%= link_to post_url(comment.post), target: "_blank", rel: "noopener", title: "View published post",
           aria: { label: "View published post" },
           class: "shrink-0 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300" do %>
       <%= inline_svg_tag "icons/arrow-top-right-on-square.svg", class: "h-3.5 w-3.5 align-top" %>
