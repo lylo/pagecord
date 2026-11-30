@@ -1,4 +1,4 @@
-<p>Hi there</p>
+<p>Hi there 👋</p>
 
 <p>You signed up for Pagecord in <%= @blog.created_at.strftime("%B") %> but it looks like you haven't had a chance to make it your own yet.</p>
 
@@ -31,6 +31,8 @@
 
 <p>If you've decided Pagecord isn't for you, I'd love to know what's missing or could be improved. If you have a minute, please reply to this email to share your thoughts.</p>
 
-<%= image_tag "signature.jpg", style: "margin-top: 8px; text-align: left; width:120px;" %>
+<%= image_tag "signature.jpg", alt: "Olly", style: "margin-top: 8px; text-align: left; width:120px;" %>
 
-<p>Olly – creator of Pagecord</p>
+<p>(Pagecord creator)</p>
+
+<%= render "marketing_mailer/unsubscribe" %>

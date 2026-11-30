@@ -1,4 +1,4 @@
-Hi there
+Hi there 👋
 
 You signed up for Pagecord in <%= @blog.created_at.strftime("%B") %> but it looks like you haven't had a chance to make it your own yet.
 
@@ -13,7 +13,6 @@ Log in to get started: <%= app_onboarding_url %>
 
 If you've decided Pagecord isn't for you, I'd love to know what's missing or could be improved. If you have a minute, please reply to this email to share your thoughts.
 
-Olly
+Olly (Pagecord creator)
 
---
-Creator, Pagecord
+<%= render "marketing_mailer/unsubscribe" %>

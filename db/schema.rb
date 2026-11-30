@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_11_21_090000) do
+ActiveRecord::Schema[8.2].define(version: 2026_11_30_102200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -241,7 +241,9 @@ ActiveRecord::Schema[8.2].define(version: 2026_11_21_090000) do
     t.string "email", null: false
     t.string "token", null: false
     t.datetime "updated_at", null: false
+    t.bigint "user_id"
     t.index ["blog_id", "email"], name: "index_email_subscribers_on_blog_id_and_email", unique: true
+    t.index ["user_id"], name: "index_email_subscribers_on_user_id", unique: true
   end
 
   create_table "mcp_connections", force: :cascade do |t|
@@ -520,6 +522,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_11_21_090000) do
   add_foreign_key "digest_posts", "posts"
   add_foreign_key "email_change_requests", "users"
   add_foreign_key "email_subscribers", "blogs"
+  add_foreign_key "email_subscribers", "users"
   add_foreign_key "mcp_connections", "blogs"
   add_foreign_key "navigation_items", "blogs"
   add_foreign_key "navigation_items", "posts"

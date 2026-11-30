@@ -3,12 +3,25 @@ require "test_helper"
 class SendUnengagedFollowUpEmailsJobTest < ActiveSupport::TestCase
   include ActionMailer::TestHelper
 
+  setup do
+    User.update_all(marketing_consent: true)
+  end
+
+  test "skips users without marketing consent" do
+    user = users(:unengaged)
+    user.update!(created_at: 2.months.ago, marketing_consent: false)
+
+    assert_no_enqueued_emails do
+      SendUnengagedFollowUpEmailsJob.perform_now
+    end
+  end
+
   test "sends onboarding follow up to eligible account created user" do
     user = users(:saul)
     user.update!(created_at: 2.months.ago, verified: true)
     user.subscription.destroy!
 
-    assert_enqueued_email_with WelcomeMailer, :onboarding_follow_up, params: { user: user } do
+    assert_enqueued_email_with MarketingMailer, :onboarding_follow_up, params: { user: user } do
       SendUnengagedFollowUpEmailsJob.perform_now
     end
 
@@ -19,7 +32,7 @@ class SendUnengagedFollowUpEmailsJobTest < ActiveSupport::TestCase
     user = users(:unengaged)
     user.update!(created_at: 2.months.ago)
 
-    assert_enqueued_email_with WelcomeMailer, :no_content_follow_up, params: { user: user } do
+    assert_enqueued_email_with MarketingMailer, :no_content_follow_up, params: { user: user } do
       SendUnengagedFollowUpEmailsJob.perform_now
     end
 

@@ -75,6 +75,14 @@
       <% end %>
     <% end %>
 
+    <%= settings_row "Newsletter and Tips", stacked: true, hint: "News about Pagecord, and the occasional tip for your blog" do %>
+      <% if Current.user.marketing_consent? %>
+        <%= button_to "Unsubscribe", app_settings_account_marketing_consent_path, method: :delete, class: "btn-secondary cursor-pointer" %>
+      <% else %>
+        <%= button_to "Subscribe", app_settings_account_marketing_consent_path, class: "btn-primary cursor-pointer" %>
+      <% end %>
+    <% end %>
+
     <%= settings_row "Sender Email Addresses", stacked: true, hint: "Up to 3 additional addresses that can post to your blog by email" do %>
       <% if @blog.sender_email_addresses.any? %>
         <div class="space-y-3 mb-6">

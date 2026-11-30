@@ -271,7 +271,9 @@ bundle exec brakeman             # Security scanner
 
 ### Lifecycle Emails
 - **Welcome**: `WelcomeMailer.welcome_email` after email verification
-- **Unengaged follow-up**: Monthly `SendUnengagedFollowUpEmailsJob` emails verified, unsubscribed users with no posts after 1 month. Tracked by `UnengagedFollowUp` model (one per user).
+- **Marketing consent**: `users.marketing_consent` (the signup newsletter checkbox) is the one record of consent to the newsletter and tips emails. `User::MarketingConsent` keeps a consenting, verified user as a subscriber of blog.pagecord.com, linked by `email_subscribers.user_id`, and is the only code that knows the newsletter is a Pagecord blog. Removing that subscriber (the newsletter's own unsubscribe link, a bounce purge) clears the consent. Settings > My Account and `UnsubscribesController` just set the flag.
+- **Marketing emails**: `MarketingMailer` sends only with `marketing_consent` and adds a one-click unsubscribe (token from `generates_token_for :unsubscribe`).
+- **Unengaged follow-up**: Monthly `SendUnengagedFollowUpEmailsJob` emails verified, consenting users without a subscription who have no posts after 1 month, through `MarketingMailer`. Tracked by `UnengagedFollowUp` model (one per user).
 - **Trial**: daily `SendTrialReminderEmailsJob` (3 days before the end) and `SendTrialEndedEmailsJob`, both via `FreeTrialMailer`
 - **Renewal reminders**: `Subscription::SendRenewalRemindersJob` emails annual and supporter plans 2 weeks before `next_billed_at`, at most once a year
 - **Cancellation**: `SendCancellationEmailJob` sends appropriate email (subscriber vs free account). `DestroyUserJob` soft-deletes, records an `AccountTombstone` and cancels Paddle; the hard delete comes later (see Storage).

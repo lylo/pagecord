@@ -4,7 +4,7 @@ class SendUnengagedFollowUpEmailsJob < ApplicationJob
   def perform
     users = User.kept
                 .includes(:blogs)
-                .where(verified: true)
+                .where(verified: true, marketing_consent: true)
                 .where(created_at: ..1.month.ago)
                 .where.missing(:subscription, :unengaged_follow_up)
 
@@ -28,7 +28,7 @@ class SendUnengagedFollowUpEmailsJob < ApplicationJob
     def send_follow_up(user, mailer_action, delay)
       user.transaction do
         user.create_unengaged_follow_up!(sent_at: Time.current)
-        WelcomeMailer.with(user: user).public_send(mailer_action).deliver_later(wait: delay.seconds)
+        MarketingMailer.with(user: user).public_send(mailer_action).deliver_later(wait: delay.seconds)
       end
     end
 end

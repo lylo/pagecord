@@ -48,6 +48,9 @@ Rails.application.routes.draw do
       mount PgHero::Engine, at: "/admin/pghero"
     end
 
+    get "/unsubscribe/:token", to: "unsubscribes#show", as: :unsubscribe
+    post "/unsubscribe/:token", to: "unsubscribes#create"
+
     resources :signups, only: [ :index, :new, :create ]
     namespace :signups do
       resource :thanks, only: [ :show ], controller: "thanks"
@@ -150,6 +153,7 @@ Rails.application.routes.draw do
         resource :account, only: :edit, controller: "account"
         namespace :account do
           resource :deletion, only: [ :new, :create ]
+          resource :marketing_consent, only: [ :create, :destroy ]
         end
 
         resources :subscriptions, only: [ :index ]

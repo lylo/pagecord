@@ -4,11 +4,14 @@ class EmailSubscriber < ApplicationRecord
   include Tokenable
 
   belongs_to :blog
+  belongs_to :user, optional: true
 
   has_many :post_digest_deliveries, dependent: :destroy
 
   scope :confirmed, -> { where.not(confirmed_at: nil) }
   scope :unconfirmed, -> { where(confirmed_at: nil) }
+
+  after_destroy_commit -> { user&.update!(marketing_consent: false) }
 
   def self.to_csv
     CSV.generate do |csv|

@@ -18,7 +18,7 @@ class DestroyUserJob < ApplicationJob
         CancelPaddleSubscriptionJob.perform_later(user.subscription.paddle_subscription_id)
       end
 
-      MarketingAutomation::DeleteContactJob.perform_later(user_id) if reason.to_s == "spam"
+      user.update!(marketing_consent: false) if reason.to_s == "spam"
     end
   end
 end

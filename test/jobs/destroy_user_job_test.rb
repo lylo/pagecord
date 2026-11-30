@@ -41,23 +41,19 @@ class DestroyUserJobTest < ActiveJob::TestCase
     end
   end
 
-  test "should not remove from marketing automation" do
+  test "leaves the newsletter subscription of a deleted account alone" do
+    @user.update!(verified: true, marketing_consent: true)
+
     assert_no_difference("EmailSubscriber.count") do
-      assert_no_enqueued_jobs(only: MarketingAutomation::DeleteContactJob) do
-        DestroyUserJob.perform_now(@user.id)
-      end
+      DestroyUserJob.perform_now(@user.id)
     end
   end
 
-  test "should remove from marketing automation if spam flag is set" do
-    # subscribe the user to the pagecord blog
-    pagecord = blogs(:pagecord)
-    pagecord.email_subscribers.create!(email: @user.email)
+  test "takes a spam account off the newsletter" do
+    @user.update!(verified: true, marketing_consent: true)
 
     assert_difference("EmailSubscriber.count", -1) do
-      perform_enqueued_jobs do
-        DestroyUserJob.perform_now(@user.id, reason: :spam)
-      end
+      DestroyUserJob.perform_now(@user.id, reason: :spam)
     end
   end
 

@@ -53,9 +53,7 @@ class AccessRequests::VerificationsControllerTest < ActionDispatch::IntegrationT
     user = users(:elliot)
     user.discard!
 
-    assert_no_enqueued_jobs(only: MarketingAutomation::AddContactJob) do
-      get access_request_verification_url("elliot-token")
-    end
+    get access_request_verification_url("elliot-token")
 
     assert_redirected_to sessions_closed_path
     assert_not user.reload.verified
