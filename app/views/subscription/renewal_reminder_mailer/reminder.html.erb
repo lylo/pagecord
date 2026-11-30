@@ -1,15 +1,15 @@
 <p>Hi there 👋</p>
 
-<p>Just to let you know that your Pagecord subscription for <strong><%= link_to @blog.display_name, blog_home_url(@blog) %></strong> will renew automatically on <strong><%= @renewal_date.strftime("%B %-d, %Y") %></strong>.</p>
+<p>Just to let you know that your Pagecord subscription for <strong><%= link_to @blog.display_name, blog_home_url(@blog) %></strong> will renew automatically on <strong><%= @renewal_date.strftime("%-d %B %Y") %></strong>.</p>
 
 <p>We'll charge <strong><%= subscription_price(@charge) %></strong> to your card on this date to give you another year of Pagecord Premium.</p>
 
-<p>If you'd like to update your payment method or cancel your subscription, just log into Pagecord and visit the Billing page:</p>
+<p>If you'd like to update your payment method or cancel your subscription, just log in to Pagecord and visit the Billing page:</p>
 
 <p><%= link_to app_settings_subscriptions_url, app_settings_subscriptions_url %></p>
 
 <p>Thanks so much for being a Pagecord customer!</p>
 
-<%= image_tag "signature.jpg", style: "margin-top: 8px; text-align: left; width:120px;" %>
+<%= image_tag "signature.jpg", alt: "Olly", style: "margin-top: 8px; text-align: left; width:120px;" %>
 
-<p>Olly – creator of Pagecord</p>
+<p>(Pagecord creator)</p>

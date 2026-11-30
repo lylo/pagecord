@@ -1,16 +1,13 @@
 Hi there 👋
 
-Just to let you know that your Pagecord subscription for <%= @blog.display_name %> (<%= blog_home_url(@blog) %>) will renew automatically on <%= @renewal_date.strftime("%B %-d, %Y") %>.
+Just to let you know that your Pagecord subscription for <%= @blog.display_name %> (<%= blog_home_url(@blog) %>) will renew automatically on <%= @renewal_date.strftime("%-d %B %Y") %>.
 
 We'll charge <%= subscription_price(@charge) %> to your card on this date to give you another year of Pagecord Premium.
 
-If you'd like to update your payment method or cancel your subscription, log into Pagecord and visit the Billing page:
+If you'd like to update your payment method or cancel your subscription, log in to Pagecord and visit the Billing page:
 
 <%= app_settings_subscriptions_url %>
 
 Thanks so much for being a Pagecord customer!
 
-Olly
-
---
-Creator, Pagecord
+Olly (Pagecord creator)

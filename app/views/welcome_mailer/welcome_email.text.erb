@@ -6,7 +6,10 @@ Welcome to Pagecord! Your blog is live at <%= blog_home_url(@blog) %>. To help y
 Browse the Theme Garden for a ready-made design, then fine-tune it using Custom CSS until it's just right: <%= app_settings_theme_garden_index_url %>
 
 ✏️ Make it yours
-Add a Home page, an About page, or anything other page you like. You can even embed posts and tags in pages using dynamic variables: https://help.pagecord.com/dynamic-variables-for-pages
+Add a Home page, an About page, or any other page you like. You can even embed posts and tags in pages using dynamic variables: https://help.pagecord.com/dynamic-variables-for-pages
+
+📝 Write your first post
+It doesn't need to be long. Introduce yourself, post a photo you really like, or share your thoughts on a book you've read or a TV show you watched recently: <%= new_app_post_url %>
 
 📮 Post from where you already write
 You can compose posts in the editor, or email a post to <%= @blog.delivery_email %> from <%= @user.email %>. You can even publish from Obsidian! https://help.pagecord.com/obsidian.
@@ -14,7 +17,7 @@ You can compose posts in the editor, or email a post to <%= @blog.delivery_email
 Log in to get started: <%= app_onboarding_url %>
 
 🌱 Room to grow
-You can use Pagecord Classic for free, forever – unlimited posts and pages, plus 20 free uploads to get you going. You also have a 14-day free trial of the premium features. If you like what you see, subscribe to Pagecord Premium for a bigger upload allowance, your own domain name, and email newsletters to your readers: <%= app_settings_subscriptions_url %>
+You can use Pagecord for free, forever – unlimited posts and pages, plus 20 free uploads to get you going. You also have a 14-day free trial of the premium features. If you like what you see, subscribe to Pagecord Premium for a bigger upload allowance, your own domain name, and email newsletters to your readers: <%= app_settings_subscriptions_url %>
 
 <% if @user.marketing_consent -%>
 By the way, the Pagecord blog is itself a Pagecord blog! You're on the mailing list, so look out for regular updates: https://blog.pagecord.com
@@ -24,7 +27,4 @@ By the way, the Pagecord blog is itself a Pagecord blog! Subscribe to get regula
 
 Stuck, or just want to learn more? Check out the Help Guide at https://help.pagecord.com, or just reply to this email. I read every one.
 
-Olly
-
---
-Creator, Pagecord
+Olly (Pagecord creator)

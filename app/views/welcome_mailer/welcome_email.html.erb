@@ -7,7 +7,10 @@
 <p>Browse the <a href="<%= app_settings_theme_garden_index_url %>">Theme Garden</a> for a ready-made design, then fine-tune it using <a href="https://help.pagecord.com/custom-css">Custom CSS</a> until it's just right.</p>
 
 <h3 style="font-size: 18px; font-weight: 700; color: #000000; margin: 28px 0 8px;">✏️ Make it yours</h3>
-<p>Add a Home page, an About page, or anything other page you like. You can even embed posts and tags in pages using <a href="https://help.pagecord.com/dynamic-variables-for-pages">dynamic variables</a>.</p>
+<p>Add a Home page, an About page, or any other page you like. You can even embed posts and tags in pages using <a href="https://help.pagecord.com/dynamic-variables-for-pages">dynamic variables</a>.</p>
+
+<h3 style="font-size: 18px; font-weight: 700; color: #000000; margin: 28px 0 8px;">📝 Write your first post</h3>
+<p>It doesn't need to be long. Introduce yourself, post a photo you really like, or share your thoughts on a book you've read or a TV show you watched recently. <a href="<%= new_app_post_url %>">Write your first post</a>.</p>
 
 <h3 style="font-size: 18px; font-weight: 700; color: #000000; margin: 28px 0 8px;">📮 Post from where you already write</h3>
 <p>You can compose posts in the editor, or email a post to <strong><%= @blog.delivery_email %></strong> from <strong><%= @user.email %></strong>. You can even publish from <a href="https://help.pagecord.com/obsidian">Obsidian</a>.</p>
@@ -31,7 +34,7 @@
 </table>
 
 <h3 style="font-size: 18px; font-weight: 700; color: #000000; margin: 28px 0 8px;">🌱 Room to grow</h3>
-<p>You can use Pagecord Classic for free, forever – unlimited posts and pages, plus 20 free uploads to get you going. You also have a 14-day free trial of the premium features. If you like what you see, subscribe to <a href="<%= app_settings_subscriptions_url %>">Pagecord Premium</a> for a bigger upload allowance, your own domain name, and email newsletters to your readers.</p>
+<p>You can use Pagecord for free, forever – unlimited posts and pages, plus 20 free uploads to get you going. You also have a 14-day free trial of the premium features. If you like what you see, subscribe to <a href="<%= app_settings_subscriptions_url %>">Pagecord Premium</a> for a bigger upload allowance, your own domain name, and email newsletters to your readers.</p>
 
 <% if @user.marketing_consent %>
   <p>By the way, the <a href="https://blog.pagecord.com">Pagecord blog</a> is itself a Pagecord blog! You're on the mailing list, so look out for regular updates.</p>
@@ -41,6 +44,6 @@
 
 <p>Stuck, or just want to learn more? Check out <a href="https://help.pagecord.com">the Help Guide</a>, or just reply to this email. I read every one.</p>
 
-<%= image_tag "signature.jpg", style: "margin-top: 8px; text-align: left; width:120px;" %>
+<%= image_tag "signature.jpg", alt: "Olly", style: "margin-top: 8px; text-align: left; width:120px;" %>
 
-<p>Olly – creator of Pagecord</p>
+<p>(Pagecord creator)</p>
