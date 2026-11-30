@@ -35,6 +35,10 @@ every :day, at: "5:15 am" do
   runner "SendTrialEndedEmailsJob.perform_later"
 end
 
+every 1.hour do
+  runner "SendMarketingEmailsJob.perform_later"
+end
+
 every [ :monday, :thursday ], at: "7:00 am" do
   runner "BlogReviewDigestJob.perform_later"
 end
@@ -76,10 +80,6 @@ end
 
 every 1.month, at: "1:30 am" do  # 1:30 AM on the 1st of every month
   runner "RollupAndCleanupPageViewsJob.perform_later"
-end
-
-every 1.month, at: "2:00 am" do
-  runner "SendUnengagedFollowUpEmailsJob.perform_later"
 end
 
 # every hour on a Tuesday

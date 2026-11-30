@@ -1,0 +1,13 @@
+<% content_for :title, "Pagecord - Unsubscribe" %>
+
+<% if @user.marketing_consent? %>
+  <%= render "letters/envelope", heading: "Unsubscribe from Pagecord tips?",
+        body: "You'll stop getting emails with tips for your blog. Emails about your account, such as sign-in links, still arrive." %>
+
+  <div class="flex justify-center">
+    <%= button_to "Unsubscribe", marketing_email_unsubscribe_path(params[:token]), class: "btn-primary cursor-pointer", data: { turbo: false } %>
+  </div>
+<% else %>
+  <%= render "letters/envelope", heading: "You're unsubscribed",
+        body: "You won't get emails with tips for your blog any more. You can subscribe again from your account settings." %>
+<% end %>

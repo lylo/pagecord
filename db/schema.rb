@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_11_21_090000) do
+ActiveRecord::Schema[8.2].define(version: 2026_11_30_103000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -478,6 +478,14 @@ ActiveRecord::Schema[8.2].define(version: 2026_11_21_090000) do
     t.index ["post_id", "hash_id"], name: "index_upvotes_on_post_id_and_hash_id", unique: true
   end
 
+  create_table "user_marketing_emails", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "kind", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["user_id", "kind"], name: "index_user_marketing_emails_on_user_id_and_kind", unique: true
+  end
+
   create_table "user_screenings", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.jsonb "failed_checks", default: {}, null: false
@@ -538,5 +546,6 @@ ActiveRecord::Schema[8.2].define(version: 2026_11_21_090000) do
   add_foreign_key "subscriptions", "users"
   add_foreign_key "unengaged_follow_ups", "users"
   add_foreign_key "upvotes", "posts"
+  add_foreign_key "user_marketing_emails", "users"
   add_foreign_key "user_screenings", "users"
 end

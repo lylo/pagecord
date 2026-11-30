@@ -8,9 +8,12 @@ class User < ApplicationRecord
   has_many :access_requests, dependent: :destroy
   has_many :email_change_requests, dependent: :destroy
   has_one :unengaged_follow_up, dependent: :destroy
+  has_many :marketing_emails, dependent: :destroy
   has_many :cancellations
 
   accepts_nested_attributes_for :blogs
+
+  generates_token_for :marketing_email_unsubscribe
 
   scope :purgeable_discarded, ->(before:) {
     discarded
