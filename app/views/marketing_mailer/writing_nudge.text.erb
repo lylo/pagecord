@@ -1,0 +1,37 @@
+Hi there 👋
+
+<% if @first_post -%>
+I hope you're settling in to Pagecord. Your blog is live at <%= blog_home_url(@blog) %>, and it's ready for its first post.
+
+If you're not sure where to start, here's a bit of inspiration.
+<% else -%>
+I hope you're enjoying Pagecord so far. I can see you've published your first post, nice one!
+
+Here's a bit of inspiration for what to write next.
+<% end -%>
+
+<% unless @has_pages -%>
+If you haven't already, an About page is a good place to start: who you are, and what your blog is about. Adding a Now page (https://nownownow.com/about) is popular too. You can create a page here: <%= new_app_page_url %>
+
+<% end -%>
+For your <%= @first_post ? "first" : "next" %> post, you could:
+
+<% if @first_post -%>
+- Introduce yourself, and say what you're hoping to write about
+<% end -%>
+- Write your thoughts about a book you've read, or a TV show you watched recently
+- Post one of your photos that you really like – no words necessary (but maybe tag it "photos")
+<% unless @first_post -%>
+- Write a post with your thoughts about Pagecord :)
+<% end -%>
+
+You can write it in the Pagecord editor (<%= new_app_post_url %>), or post it by emailing <%= @blog.delivery_email %> from <%= @user.email %> (or send it to <%= @blog.delivery_email.sub("@", "+draft@") %> to save it as a draft first).
+
+For even more ideas, check out Pagecord Spotlight to see what other people are writing: <%= spotlight_url %>
+
+If anything is getting in the way, or you'd just like to say hello, reply to this email. I love hearing from people using Pagecord and I read every one!
+
+Cheers,
+Olly (Pagecord creator)
+
+<%= render "marketing_mailer/unsubscribe" %>

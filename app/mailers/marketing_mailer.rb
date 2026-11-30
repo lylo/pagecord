@@ -7,20 +7,12 @@ class MarketingMailer < CloudflareMailer
   before_action :set_user_and_blog
   after_action :set_unsubscribe_headers, :skip_without_consent
 
-  # Sent to users who signed up 1+ month ago but never completed onboarding
-  # (still in "account_created" state). Triggered by SendUnengagedFollowUpEmailsJob.
-  def onboarding_follow_up
-    @preheader_text = "It only takes a minute to make your blog feel like yours."
+  def writing_nudge
+    @first_post = @blog.posts.kept.published.none?
+    @has_pages = @blog.pages.kept.exists?
+    @preheader_text = @first_post ? "It doesn't need to be long." : "A few ideas for your second post."
 
-    mail to: @user.email, subject: "Your Pagecord is waiting for you to make it yours"
-  end
-
-  # Sent to users who completed onboarding 1+ month ago but never published a post.
-  # Triggered by SendUnengagedFollowUpEmailsJob.
-  def no_content_follow_up
-    @preheader_text = "Don't overthink it: an About page, a short post, anything at all."
-
-    mail to: @user.email, subject: "Your Pagecord could use a first post"
+    mail to: @user.email, subject: @first_post ? "Ideas for your first post" : "What to write next"
   end
 
   private

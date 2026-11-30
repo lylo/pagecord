@@ -1,0 +1,42 @@
+<p>Hi there 👋</p>
+
+<% if @first_post %>
+  <p>I hope you're settling in to Pagecord. Your blog is live at <a href="<%= blog_home_url(@blog) %>"><%= blog_home_url(@blog) %></a>, and it's ready for its first post.</p>
+
+  <p>If you're not sure where to start, here's a bit of inspiration.</p>
+<% else %>
+  <p>I hope you're enjoying Pagecord so far. I can see you've published your first post, nice one!</p>
+
+  <p>Here's a bit of inspiration for what to write next.</p>
+<% end %>
+
+<% unless @has_pages %>
+  <p>If you haven't already, an About page is a good place to start: who you are, and what your blog is about. Adding a <a href="https://nownownow.com/about">Now</a> page is popular too. You can <a href="<%= new_app_page_url %>">create a page here</a>.</p>
+<% end %>
+
+<p>For your <%= @first_post ? "first" : "next" %> post, you could:</p>
+
+<ul>
+  <% if @first_post %>
+    <li>Introduce yourself, and say what you're hoping to write about</li>
+  <% end %>
+  <li>Write your thoughts about a book you've read, or a TV show you watched recently</li>
+  <li>Post one of your photos that you really like – no words necessary (but maybe tag it "photos")</li>
+  <% unless @first_post %>
+    <li>Write a post with your thoughts about Pagecord :)</li>
+  <% end %>
+</ul>
+
+<p>You can write it in the <a href="<%= new_app_post_url %>">Pagecord editor</a>, or post it by emailing <strong><%= @blog.delivery_email %></strong> from <strong><%= @user.email %></strong> (or send it to <strong><%= @blog.delivery_email.sub("@", "+draft@") %></strong> to save it as a draft first).</p>
+
+<p>For even more ideas, check out <a href="<%= spotlight_url %>">Pagecord Spotlight</a> to see what other people are writing.</p>
+
+<p>If anything is getting in the way, or you'd just like to say hello, reply to this email. I love hearing from people using Pagecord and I read every one!</p>
+
+<p>Cheers,</p>
+
+<%= image_tag "signature.jpg", alt: "Olly", style: "margin-top: 8px; text-align: left; width:120px;" %>
+
+<p>(Pagecord creator)</p>
+
+<%= render "marketing_mailer/unsubscribe" %>
