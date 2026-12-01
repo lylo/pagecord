@@ -53,13 +53,7 @@
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags "blog", importmap: Rails.application.config.importmap_blog %>
 
-    <% if @blog.present? %>
-      <% unless @blog.search_indexable? %>
-        <meta name="robots" content="noindex, nofollow">
-      <% else %>
-        <%= yield :robots_meta %>
-      <% end %>
-    <% end %>
+    <%= yield :robots_meta %>
 
     <% if @blog.present? && @blog.custom_theme? %>
       <style>

@@ -924,7 +924,18 @@ class Blogs::PostsControllerTest < ActionDispatch::IntegrationTest
     get blog_posts_path
 
     assert_not @blog.user.subscribed?
-    assert_select 'meta[name="robots"][content="noindex, nofollow"]'
+    assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
+  end
+
+  test "should keep an unreviewed free blog's feed out of search" do
+    @blog = blogs(:vivian)
+    @blog.update!(reviewed_at: nil)
+    host_subdomain! @blog.subdomain
+
+    get blog_posts_path(format: :rss)
+
+    assert_response :success
+    assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
   end
 
   test "should not prevent unreviewed subscribed blogs from being indexed" do
@@ -933,7 +944,7 @@ class Blogs::PostsControllerTest < ActionDispatch::IntegrationTest
     get blog_posts_path
 
     assert @blog.user.subscribed?
-    assert_select 'meta[name="robots"][content="noindex, nofollow"]', count: 0
+    assert_nil response.headers["X-Robots-Tag"]
   end
 
   test "should insert author attribution into the head" do

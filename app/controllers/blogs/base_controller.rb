@@ -14,6 +14,7 @@ class Blogs::BaseController < ApplicationController
   # the domain redirects run before the access check so a request on the wrong
   # host is moved on rather than shown a password form.
   before_action :load_blog, :set_locale, :validate_user, :enforce_custom_domain, :require_blog_access, :reject_malicious_params
+  after_action :set_noindex_header, if: -> { @blog && !@blog.search_indexable? }
 
   rescue_from ActiveRecord::RecordNotFound, with: :render_blog_not_found
   rescue_from ActionController::TooManyRequests, with: :render_too_many_requests
@@ -51,6 +52,10 @@ class Blogs::BaseController < ApplicationController
 
     def blog_from_custom_domain
       Blog.find_by_domain_with_www_fallback(request.host)
+    end
+
+    def set_noindex_header
+      response.headers["X-Robots-Tag"] = "noindex, nofollow"
     end
 
     def set_locale
