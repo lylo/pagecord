@@ -46,6 +46,18 @@ class Blogs::RobotsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "User-agent: *\nDisallow: /\n", @response.body
   end
 
+  test "should let crawlers into an unreviewed blog so they see its noindex" do
+    blog = blogs(:vivian)
+    blog.update!(reviewed_at: nil)
+    host! "#{blog.subdomain}.#{Rails.application.config.x.domain}"
+
+    get blog_robots_path
+
+    assert_not blog.search_indexable?
+    assert_includes @response.body, "Blog robots.txt for #{blog.subdomain}"
+    assert_not_includes @response.body, "User-agent: *\nDisallow: /\n"
+  end
+
   test "should serve custom crawler rules alongside the default section for subscriber" do
     @blog.update!(custom_robots_txt: "User-agent: Bubbles\nDisallow: /archive\n")
 

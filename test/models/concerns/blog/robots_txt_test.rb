@@ -76,9 +76,5 @@ class Blog::RobotsTxtTest < ActiveSupport::TestCase
 
     blog.update!(use_password: false, allow_search_indexing: false)
     assert_not blog.crawlable?
-
-    blog.update!(allow_search_indexing: true)
-    blog.stubs(:search_indexable?).returns(false)
-    assert_not blog.crawlable?
   end
 end
