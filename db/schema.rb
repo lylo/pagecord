@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_11_30_103000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_01_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -462,14 +462,6 @@ ActiveRecord::Schema[8.2].define(version: 2026_11_30_103000) do
     t.index ["slug"], name: "index_theme_templates_on_slug", unique: true
   end
 
-  create_table "unengaged_follow_ups", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.datetime "sent_at", null: false
-    t.datetime "updated_at", null: false
-    t.bigint "user_id", null: false
-    t.index ["user_id"], name: "index_unengaged_follow_ups_on_user_id", unique: true
-  end
-
   create_table "upvotes", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "hash_id", null: false
@@ -544,7 +536,6 @@ ActiveRecord::Schema[8.2].define(version: 2026_11_30_103000) do
   add_foreign_key "sender_email_addresses", "blogs"
   add_foreign_key "subscription_renewal_reminders", "subscriptions"
   add_foreign_key "subscriptions", "users"
-  add_foreign_key "unengaged_follow_ups", "users"
   add_foreign_key "upvotes", "posts"
   add_foreign_key "user_marketing_emails", "users"
   add_foreign_key "user_screenings", "users"
