@@ -13,7 +13,7 @@ class AdminMailer < CloudflareMailer
 
     mail(
       to: "hello@pagecord.com",
-      subject: "Content Moderation: #{@count} posts need review"
+      subject: "Flagged posts: #{@count} #{"post".pluralize(@count)} to review"
     )
   end
 
