@@ -3,10 +3,25 @@ updates:
 - package-ecosystem: bundler
   directory: "/"
   schedule:
-    interval: daily
+    interval: weekly
+    day: monday
+  cooldown:
+    default-days: 3
+  groups:
+    gems:
+      applies-to: version-updates
+      patterns: [ "*" ]
+      exclude-patterns: [ "rails" ]
   open-pull-requests-limit: 10
 - package-ecosystem: github-actions
   directory: "/"
   schedule:
-    interval: daily
+    interval: weekly
+    day: monday
+  cooldown:
+    default-days: 3
+  groups:
+    actions:
+      applies-to: version-updates
+      patterns: [ "*" ]
   open-pull-requests-limit: 10
