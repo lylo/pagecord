@@ -8,6 +8,6 @@
   </article>
 
   <% if post.post? && @blog.accepts_comments? && post.comments_visible? %>
-    <%= turbo_frame_tag comments_frame_id(post) %>
+    <%= turbo_frame_tag comments_frame_id(post), autoscroll: true, data: { autoscroll_block: "nearest", autoscroll_behavior: "smooth" } %>
   <% end %>
 <% end %>
