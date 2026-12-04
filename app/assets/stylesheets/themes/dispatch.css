@@ -11,14 +11,19 @@
   --color-button-text: #ffffff;
 }
 
+@supports (color: oklch(from red l c h)) {
+  .blog {
+    --color-button-text: oklch(from var(--color-accent) clamp(0, (0.8 - l) * 1000, 1) 0 0);
+  }
+}
+
 body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Header layout, set here so a change to Pagecord's base styles can't move it:
-   title, bio, then nav, all centred, over a full-width rule, with the
-   subscribe form beneath it */
+/* Header layout: title, bio, then nav, all centred, over a full-width rule,
+   with the subscribe form beneath it */
 header {
   display: flex;
   flex-direction: column;
