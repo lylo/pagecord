@@ -1,0 +1,329 @@
+/* Dispatch – a newsletter column: sans headlines over serif prose */
+
+:root {
+  --font-headline: "SF Pro Display", -apple-system, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.blog {
+  --color-meta: color-mix(in srgb, var(--theme-text) 68%, var(--theme-bg));
+  --color-button-bg: var(--color-accent);
+  --color-button-hover: var(--color-accent-hover);
+  --color-button-text: #ffffff;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Header layout, set here so a change to Pagecord's base styles can't move it:
+   title, bio, then nav, all centred, over a full-width rule, with the
+   subscribe form beneath it */
+header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 0;
+  text-align: center;
+}
+header > .titlebar { order: 1; margin-block: 1.25rem; }
+header > .titlebar:has(+ .bio) { margin-block-end: 0.5rem; }
+header > nav { order: 3; justify-content: center; margin-block: -0.25rem 1rem; }
+header > hr {
+  order: 4;
+  align-self: stretch;
+  box-shadow: 0 0 0 100vmax var(--color-border);
+  clip-path: inset(0 -100vmax);
+}
+header > .bio { order: 2; margin-block: 0 1.25rem; }
+header > .email-subscriber-form { order: 5; align-self: stretch; margin-block: 2rem 0; }
+.avatar-container { justify-content: center; align-items: center; gap: 0.75rem; }
+.blog-title {
+  flex-grow: 0;
+  font-family: var(--font-headline);
+  font-size: 1.5rem;
+  line-height: 1.33;
+}
+
+.avatar, .avatar img {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+/* Posts: title, then date and actions, then the body */
+article.h-entry {
+  display: flex;
+  flex-direction: column;
+  padding-block-end: 2rem;
+}
+article.h-entry > .post-title { order: -2; }
+article.h-entry > footer { order: -1; }
+
+nav, h1.post-title, .post-card-title, .post-navigation-title {
+  font-family: var(--font-headline);
+}
+
+article h1.post-title {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 1rem;
+}
+
+/* Byline: the date on its own row, the actions beneath it */
+article.h-entry > footer {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  row-gap: 1rem;
+  margin-block: 0 1rem;
+  font-family: var(--font-headline);
+}
+
+article.h-entry > footer > .post-date { flex-basis: 100%; }
+
+.blog .post-date, .post-card-date {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  line-height: 1.25rem;
+  text-transform: uppercase;
+  color: var(--color-meta);
+}
+
+.post-actions .upvote-form { order: -1; }
+
+.blog .post-actions :is(.comment-link, .reply-by-email, .upvote) {
+  gap: 0.5rem;
+  height: 2.5rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  color: var(--color-meta);
+}
+
+.post-actions .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  stroke-width: 2;
+}
+
+/* Prose */
+.post-body {
+  font-size: 1.1875rem;
+  line-height: 1.6;
+}
+
+.post-body > :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-headline);
+  font-weight: 700;
+  line-height: 1.16;
+  margin-block: 1em 0.625em;
+}
+.post-body > h1 { font-size: 2em; }
+.post-body > h2 { font-size: 1.625em; }
+.post-body > h3 { font-size: 1.375em; }
+.post-body > h4 { font-size: 1.125em; }
+
+.post-body a {
+  color: inherit;
+  font-weight: inherit;
+}
+
+.post-body blockquote {
+  border-inline-start: 4px solid var(--color-accent);
+  padding-inline-start: 1.25rem;
+  color: inherit;
+  font-style: normal;
+}
+
+.post-body hr { margin-block: 2rem; }
+
+/* Images span the column, square-cornered, with small centred captions */
+.post-body img:where(:not(.posts-gallery *)) {
+  border-radius: 0;
+}
+
+.post-body figure:has(img):not(.attachment-gallery *),
+.post-body .attachment:not(.attachment-gallery *) {
+  margin-block: 2rem;
+}
+
+.post-body .attachment__caption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.43;
+  color: var(--color-text-muted);
+}
+
+/* Cards: a list of rows, the thumbnail on the right */
+.h-feed:has(> .post-card) {
+  max-inline-size: 38rem;
+  margin-inline: auto;
+}
+
+.post-body .h-feed:has(> .post-card) {
+  max-inline-size: none;
+}
+
+.post-body .post-card-image :is(img, video) {
+  margin-block: 0;
+}
+
+.post-card {
+  margin: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.post-card:hover .post-card-content {
+  box-shadow: none;
+  transform: none;
+}
+
+.post-card-content {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "title image" "summary image" "meta image" ". image";
+  column-gap: 1.5rem;
+  align-content: start;
+  padding: 1rem 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--font-headline);
+}
+
+.post-card-image {
+  grid-area: image;
+  width: 10rem;
+  margin: 0;
+}
+
+.post-card-image :is(img, video) {
+  aspect-ratio: 3 / 2;
+  border-radius: 0.25rem;
+}
+
+.post-card-title {
+  grid-area: title;
+  margin-bottom: 0.25rem;
+  font-size: 1.1875rem;
+  line-height: 1.37;
+  letter-spacing: normal;
+  color: var(--color-text-heading);
+}
+
+.post-card:hover .post-card-title {
+  text-decoration: underline;
+}
+
+.post-card-summary {
+  grid-area: summary;
+  margin-bottom: 0.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.33;
+  color: var(--color-text);
+}
+
+.post-card-summary p:first-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  margin-block-end: 0;
+}
+
+.post-card-summary p:not(:first-child) { display: none; }
+
+.post-card-meta,
+.post-card-meta:is(.has-tags, .no-tags) {
+  grid-area: meta;
+  margin-top: 0.25rem;
+}
+
+.post-card-badge { display: none; }
+
+@media (max-width: 480px) {
+  .post-card-content { column-gap: 1rem; }
+
+  .post-card-image { width: 5.5rem; }
+  .post-card-image :is(img, video) { aspect-ratio: 1; }
+}
+
+/* Comments, forms and links between posts */
+.comments, .form, .email-subscriber-form, .post-navigation, .bio, .tags-container, .tag-filter-notice {
+  font-family: var(--font-headline);
+}
+
+.blog .form:not(.private-blog-login) {
+  padding: 0;
+  background-color: transparent;
+}
+
+.contact-form, .reply-form {
+  max-width: none;
+}
+
+.blog .form .form-container {
+  padding: 0;
+  gap: 1rem;
+}
+
+.form-actions { margin-top: 0.5rem; }
+
+.blog .form input[type="submit"] {
+  font-weight: 600;
+}
+
+.email-subscriber-form .email-input {
+  border-color: var(--color-accent);
+  background-color: var(--color-bg-elevated);
+}
+
+/* Titles layout and post lists in pages */
+.posts-titles, .posts-list {
+  font-family: var(--font-headline);
+}
+
+.posts-titles .year-header {
+  font-weight: 700;
+}
+
+.posts-titles a, .posts-list a {
+  color: var(--color-text-heading);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.posts-titles a:hover, .posts-list a:hover {
+  color: var(--color-text-heading);
+  text-decoration: underline;
+}
+
+.post-row time, .posts-list li time {
+  color: var(--color-meta);
+}
+
+.post-body :is(.search-form, .email-subscriber-form) {
+  font-size: 0.875rem;
+}
+
+.post-body .contact-form { font-size: 1rem; }
+
+.posts-list li { align-items: baseline; }
+
+/* Stream layout: a rule between posts */
+.post-stream-item { margin-bottom: 0; }
+
+.post-stream-item article.h-entry { padding-block-end: 3rem; }
+
+.post-stream-item + .post-stream-item {
+  border-top: 1px solid var(--color-border);
+  padding-top: 3rem;
+}
+
+.post-stream-item .comments {
+  margin-block-end: 0;
+  border-block-end: none;
+}

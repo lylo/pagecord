@@ -13,7 +13,7 @@ cardashian:
   custom_theme_bg_dark: "#1a1718"
   custom_theme_text_dark: "#e8e6e3"
   custom_theme_accent_dark: "#a78bfa"
-  position: 9
+  position: 10
   active: true
 
 broadside:
@@ -31,7 +31,7 @@ broadside:
   custom_theme_bg_dark: "#150830"
   custom_theme_text_dark: "#ede8ee"
   custom_theme_accent_dark: "#ff4535"
-  position: 7
+  position: 8
   active: true
 
 archibald:
@@ -43,7 +43,7 @@ archibald:
   font: mono
   width: standard
   layout: title_layout
-  position: 5
+  position: 6
   active: true
 
 hestia:
@@ -61,7 +61,7 @@ hestia:
   custom_theme_bg_dark: "#1a1816"
   custom_theme_text_dark: "#d4cfc8"
   custom_theme_accent_dark: "#d4748a"
-  position: 10
+  position: 11
   active: true
 
 holamundo:
@@ -73,7 +73,7 @@ holamundo:
   font: sans
   width: wide
   layout: cards_layout
-  position: 6
+  position: 7
   active: true
 
 novella:
@@ -91,7 +91,7 @@ novella:
   custom_theme_bg_dark: "#141f18"
   custom_theme_text_dark: "#d0d8d2"
   custom_theme_accent_dark: "#d4a840"
-  position: 11
+  position: 12
   active: true
 
 folly:
@@ -126,7 +126,7 @@ mozake:
   custom_theme_bg_dark: "#ffffff"
   custom_theme_text_dark: "#000000"
   custom_theme_accent_dark: "#0000EE"
-  position: 13
+  position: 14
   active: false
 
 minimal_mono:
@@ -138,7 +138,7 @@ minimal_mono:
   font: mono
   width: narrow
   layout: stream_layout
-  position: 12
+  position: 13
   active: true
 
 pukka:
@@ -156,7 +156,7 @@ pukka:
   custom_theme_bg_dark: "#14171f"
   custom_theme_text_dark: "#d7d7d7"
   custom_theme_accent_dark: "#ff8a4c"
-  position: 3
+  position: 5
   active: true
 
 aurelia:
@@ -174,7 +174,7 @@ aurelia:
   custom_theme_bg_dark: "#1a1613"
   custom_theme_text_dark: "#e7dfd5"
   custom_theme_accent_dark: "#e39385"
-  position: 8
+  position: 9
   active: true
 
 haiku:
@@ -211,4 +211,22 @@ halcyon:
   custom_theme_text_dark: "#e2e6f0"
   custom_theme_accent_dark: "#7088d8"
   position: 2
+  active: true
+
+dispatch:
+  name: Dispatch
+  slug: dispatch
+  version: 1
+  description: "A newsletter column: bold sans headlines over serif prose, with a list of posts and thumbnails"
+  theme: custom
+  font: serif
+  width: wide
+  layout: cards_layout
+  custom_theme_bg_light: "#ffffff"
+  custom_theme_text_light: "#363737"
+  custom_theme_accent_light: "#ff6719"
+  custom_theme_bg_dark: "#1c1c1c"
+  custom_theme_text_dark: "#e6e6e6"
+  custom_theme_accent_dark: "#ff7a33"
+  position: 3
   active: true
