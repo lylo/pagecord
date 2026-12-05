@@ -1738,3 +1738,18 @@ ul.posts-list {
 .animate-pulse-grow {
   animation: pulseGrow 500ms ease-in-out;
 }
+
+.visit-notice {
+  position: fixed;
+  inset-block-start: 1.5rem;
+  inset-inline: 1rem;
+  z-index: 20;
+  margin-inline: auto;
+  width: fit-content;
+  padding: 0.75rem 1rem;
+  font-family: system-ui, sans-serif;
+  font-size: 0.875rem;
+  color: var(--color-bg);
+  background-color: var(--color-text);
+  border-radius: 0.5rem;
+}

@@ -54,6 +54,15 @@
       <p class="text-3xl font-bold text-slate-900 dark:text-slate-100 mt-2">
         <%= format_number(@analytics_data[:unique_page_views]) %>
       </p>
+      <% if Current.user.has_premium_access? && !cookies.encrypted[:own_visits_notice_dismissed] %>
+        <div id="own_visits_notice" class="mt-4 flex items-center gap-2 rounded-lg bg-slate-50 py-1 ps-4 pe-1 text-sm text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
+          <%= link_to "Stop counting my visits", blog_home_url(@blog, anchor: "pagecord-ignore-my-visits"), class: "underline decoration-slate-300 underline-offset-2 hover:text-slate-900 dark:decoration-slate-600 dark:hover:text-slate-100", target: "_blank", rel: "noopener" %>
+          <%= render "app/shared/help/own_visits" %>
+          <%= button_to app_own_visits_notice_path, method: :delete, class: "btn-icon ms-auto", form_class: "contents", title: "Dismiss", aria: { label: "Dismiss" } do %>
+            <%= inline_svg_tag "icons/close.svg", class: "h-4 w-4" %>
+          <% end %>
+        </div>
+      <% end %>
     </div>
 
     <div class="sheet-divider"></div>

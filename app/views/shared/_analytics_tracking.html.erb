@@ -4,7 +4,8 @@
   <% post_token = nil %>
 <% end %>
 
-<div data-controller="pv"
+<div data-controller="pv" role="status"
+     data-action="hashchange@window->pv#ignoreOwnVisits"
      data-pv-pth-value="<%= blog_page_views_path %>"
      <% if post_token %>data-pv-post-token-value="<%= post_token %>"<% end %>>
 </div>

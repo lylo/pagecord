@@ -13,6 +13,11 @@ class App::AnalyticsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "index links to the blog with the address that stops counting the owner's visits" do
+    get app_analytics_path
+    assert_select "a[href*='//#{@user.blog.subdomain}.'][href$='/#pagecord-ignore-my-visits']", "Stop counting my visits"
+  end
+
   test "should get index with month view" do
     get app_analytics_path(view_type: "month", date: "2024-01")
     assert_response :success
@@ -140,6 +145,7 @@ class App::AnalyticsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
 
     assert_select "h2", text: /Unlock your blog's analytics with Premium/i, count: 1
+    assert_select "#own_visits_notice", count: 0
   end
 
   test "redirects to dashboard when blog has metrics hidden" do

@@ -81,6 +81,7 @@ Rails.application.routes.draw do
 
     namespace :app do
       resource :upgrade_banner, only: [ :destroy ]
+      resource :own_visits_notice, only: [ :destroy ]
       resources :previews, only: [ :show ]
       resources :analytics, only: [ :index ]
       namespace :posts do

@@ -257,6 +257,7 @@ bundle exec brakeman             # Security scanner
 - PageView (raw, recent) + `Rollup` (from the `rollups` gem, historical). `RollupAndCleanupPageViewsJob` runs monthly, rolling up and deleting views older than the previous month.
 - `app/models/analytics/`: `Base` (cutoff_time), `Summary`, `Chart`, `Referrers`, `Trending`, `Leaderboard`, `Countries`; `AdminReport` backs the site-wide admin dashboard; `DemoData` is the sample data non-premium users see
 - Privacy: visitor_hash (SHA256 of IP+UA+date), no raw IPs
+- Own visits: visiting a blog with `#pagecord-ignore-my-visits` makes `pv_controller` save a localStorage flag on the blog's domain and stop sending page views from that browser; `#pagecord-count-my-visits` clears it. The Analytics page links there, in a notice the owner can dismiss
 - Referrer tracking with domain normalization, search/social classification via `Referrer` model
 
 ### Email Features

@@ -51,6 +51,26 @@ Pagecord analytics are designed with privacy in mind:
 
 Your readers' privacy is respected while you still get useful insights about your blog's performance.
 
+## Excluding your own visits
+
+Your own visits to your blog are counted like anyone else's until you tell a browser to stop. Click **Stop counting my visits** on your Analytics page, and your blog opens with a short message confirming it.
+
+If you've closed that link on your Analytics page, or would rather do it by hand, add `#pagecord-ignore-my-visits` to your blog's address and visit it once:
+
+```
+https://yourblog.pagecord.com/#pagecord-ignore-my-visits
+```
+
+To be counted again, visit with `#pagecord-count-my-visits` instead.
+
+The setting is saved in the browser, so:
+
+- Do it once in each browser and on each device you use
+- Do it again if you clear your browsing data or move your blog to a custom domain
+- Private windows are still counted
+- Safari forgets the setting if you go about a week without visiting your blog, so do it again if your own visits reappear
+- Views that were already counted stay in your analytics
+
 ## Using your own analytics
 
 Already using Plausible, Fathom or something else? You can add their tracking script to your blog with [custom code](custom-code.md).
