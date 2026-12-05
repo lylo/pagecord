@@ -21,6 +21,19 @@ class RemoveImageLocationJobTest < ActiveSupport::TestCase
     assert_equal blob.service.compute_checksum(StringIO.new(blob.download)), blob.checksum
   end
 
+  test "removes GPS from a photo whose metadata exiftool can't rewrite in place" do
+    blob = upload "broken-exif.jpg"
+
+    RemoveImageLocationJob.perform_now(blob)
+
+    blob.reload.open do |file|
+      image = Vips::Image.new_from_file(file.path)
+      assert_empty image.get_fields.grep(/\Aexif-ifd3-/)
+      assert_no_match "GPSLatitude", image.get("xmp-data")
+      assert_match "TestCam", image.get("exif-ifd0-Model")
+    end
+  end
+
   test "leaves a photo without location untouched" do
     blob = upload "tiny.jpg"
     ActiveStorage::Blob.any_instance.expects(:upload).never
