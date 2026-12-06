@@ -11,6 +11,7 @@
     { icon: "⚙️", title: "My Account", hotkey: "y", description: "Update your email, timezone or close your account", path: edit_app_settings_account_path },
     { icon: "💳", title: "Billing", hotkey: "l", description: "Manage your Pagecord subscription", path: app_settings_subscriptions_path, data: { turbo: false } }
   ]
+  annual = Current.blog.annuals.order(:year).last if current_features.enabled?(:annual)
 %>
 
 <div>
@@ -27,6 +28,16 @@
           <h3 class="mb-2 text-xl font-bold text-slate-900 dark:text-slate-100"><%= section[:title] %></h3>
           <p class="text-slate-600 dark:text-slate-300"><%= section[:description] %></p>
         </div>
+      <% end %>
+    <% end %>
+
+    <% if annual %>
+      <% content_for :head, stylesheet_link_tag("annual-banner") %>
+      <%= link_to app_annual_path(annual.year), **hotkey_options("r", class: "annual-card") do %>
+        <%= hotkey "r", class: "absolute top-4 end-4" %>
+        <span class="annual-card-year"><%= annual.year %></span>
+        <h3 class="annual-card-title">Pagecord <em>annual</em></h3>
+        <p class="annual-card-text">Look back at your year of writing</p>
       <% end %>
     <% end %>
   </div>

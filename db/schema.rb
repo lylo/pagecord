@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_04_140000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -88,6 +88,15 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_04_140000) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "blog_annuals", force: :cascade do |t|
+    t.bigint "blog_id", null: false
+    t.integer "year", null: false
+    t.jsonb "stats", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["blog_id", "year"], name: "index_blog_annuals_on_blog_id_and_year", unique: true
   end
 
   create_table "blog_exports", force: :cascade do |t|
@@ -508,6 +517,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_04_140000) do
   add_foreign_key "access_requests", "users"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "blog_annuals", "blogs", on_delete: :cascade
   add_foreign_key "blog_exports", "blogs"
   add_foreign_key "blog_spotlight_exclusions", "blogs"
   add_foreign_key "blogs", "posts", column: "home_page_id", on_delete: :nullify

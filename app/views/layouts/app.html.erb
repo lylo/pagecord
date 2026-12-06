@@ -13,6 +13,7 @@
 
     <%= stylesheet_link_tag "tagify-base", "application", "tailwind", "inter", "caveat", "tagify", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "blog-themes", "lexxy", "lexxy-variables", "lexxy-typography", "lexxy-editor-overrides", "lexxy-variable-overrides" %>
+    <%= stylesheet_link_tag "annual-banner" if annual_to_announce %>
     <%= javascript_importmap_tags %>
 
     <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
@@ -27,6 +28,9 @@
 
   <body class="flex flex-col min-h-screen bg-slate-100 dark:bg-slate-950 writing-mode:bg-white dark:writing-mode:bg-slate-900">
     <header class="mb-4 md:mb-6 writing-mode:hidden">
+      <% if annual_to_announce %>
+        <%= render "app/shared/annual_banner", annual: annual_to_announce %>
+      <% end %>
       <% if Current.user.onboarding_complete? && !Current.user.subscribed? %>
         <%= render "/app/shared/premium_upsell_banner" %>
       <% end %>

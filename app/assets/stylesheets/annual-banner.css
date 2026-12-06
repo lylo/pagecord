@@ -1,0 +1,109 @@
+@font-face { font-family: "AnnualDisplay"; src: url("annual/AnnualDisplay.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "AnnualDisplayItalic"; src: url("annual/AnnualDisplay-Italic.woff2") format("woff2"); font-display: block; }
+
+:root {
+  --annual-ink: #1a1714;
+  --annual-cream: #f5ecd9;
+  --annual-cobalt: #2a4bd7;
+  --annual-yellow: #f3c133;
+  --annual-tomato: #e8462f;
+  --annual-surface: var(--annual-ink);
+  --annual-surface-hover: #2a2622;
+  --annual-stripe: linear-gradient(90deg, var(--annual-cobalt) 0 25%, var(--annual-yellow) 25% 50%, var(--annual-tomato) 50% 75%, var(--annual-cream) 75%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --annual-surface: color-mix(in oklab, var(--annual-cobalt) 75%, black);
+    --annual-surface-hover: color-mix(in oklab, var(--annual-cobalt) 88%, black);
+    --annual-stripe: linear-gradient(90deg, var(--annual-yellow) 0 33.3%, var(--annual-tomato) 33.3% 66.6%, var(--annual-cream) 66.6%);
+  }
+}
+
+.annual-banner {
+  position: relative;
+  background: var(--annual-surface);
+  color: var(--annual-cream);
+  border-block-end: 3px solid;
+  border-image: var(--annual-stripe) 1;
+}
+
+.annual-banner-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem 1.5rem;
+  padding-block: .75rem;
+  padding-inline: 1rem 3rem;
+}
+
+.annual-banner-text { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; min-width: 0; }
+
+.annual-banner-title { text-box: trim-both cap alphabetic; }
+
+.annual-banner-title { font-size: 1rem; font-weight: 500; }
+
+.annual-banner-title em {
+  margin-inline: .1em;
+  color: var(--annual-yellow);
+  font: 400 1.5rem/1 "AnnualDisplayItalic", Georgia, serif;
+}
+
+.annual-banner-open {
+  flex: none;
+  padding: .25rem .875rem;
+  border-radius: 999px;
+  background: var(--annual-yellow);
+  color: var(--annual-ink);
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.annual-banner-link:hover .annual-banner-open { background: var(--annual-cream); }
+
+.annual-banner-dismiss {
+  position: absolute;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  inset-inline-end: .5rem;
+  padding: .25rem;
+  cursor: pointer;
+  opacity: .7;
+}
+
+.annual-banner-dismiss:hover { opacity: 1; }
+
+@media (max-width: 40rem) {
+  .annual-banner-link { justify-content: space-between; }
+}
+
+.annual-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.25rem 1.25rem 1.5rem;
+  border-radius: .5rem;
+  background: var(--annual-stripe) bottom / 100% 4px no-repeat, var(--annual-surface);
+  color: var(--annual-cream);
+}
+
+.annual-card:hover { background-color: var(--annual-surface-hover); }
+
+.annual-card .hotkey { color: var(--annual-cream); opacity: .6; }
+
+.annual-card-year {
+  margin-block-end: 1rem;
+  color: var(--annual-yellow);
+  font: 2.25rem/1 "AnnualDisplay", Georgia, serif;
+}
+
+.annual-card-title { margin-block-end: .5rem; font-size: 1.25rem; font-weight: 700; }
+
+.annual-card-title em {
+  margin-inline-start: .1em;
+  color: var(--annual-yellow);
+  font: 400 1.6rem/1 "AnnualDisplayItalic", Georgia, serif;
+}
+
+.annual-card-text { opacity: .75; }

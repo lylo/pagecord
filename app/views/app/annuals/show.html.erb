@@ -1,0 +1,129 @@
+<% content_for :title, "#{@annual.name} Annual #{@annual.year} – Pagecord" %>
+<% photos = @annual.photos %>
+<% most_read = @annual.most_read_posts %>
+<% portrait = @annual.blog.avatar.attached? ? @annual.blog.avatar.blob : photos.first %>
+<% footer = capture do %>
+  <footer class="annual-footer">
+    <%= inline_svg_tag "logo-mark.svg", class: "annual-mark", aria: { hidden: true } %>
+    <span class="annual-kicker">pagecord.com</span>
+  </footer>
+<% end %>
+
+<div class="annual" data-controller="annual" data-annual-year-value="<%= @annual.year %>" data-action="pointerdown->annual#press pointerup@window->annual#release pointercancel@window->annual#release contextmenu->annual#press:prevent keydown.space@document->annual#press:prevent keyup.space@document->annual#release click->annual#advance keydown.right@document->annual#next keydown.left@document->annual#previous keydown.esc@document->annual#close">
+  <div class="annual-bars" aria-hidden="true">
+    <% (@annual.includes_pictures? ? 5 : 4).times do %><span class="annual-bar" data-annual-target="bar"></span><% end %>
+  </div>
+  <%= link_to app_root_path, class: "annual-close", aria: { label: "Close" }, data: { annual_target: "close" } do %>
+    <%= inline_svg_tag "icons/close.svg", aria: { hidden: true } %>
+  <% end %>
+  <button type="button" class="annual-save" data-action="annual#save" aria-label="Save image"><%= inline_svg_tag "icons/share.svg", aria: { hidden: true } %></button>
+  <button type="button" class="annual-nav annual-nav-previous" data-action="annual#previous" aria-label="Previous"><%= inline_svg_tag "icons/chevron-left.svg", aria: { hidden: true } %></button>
+  <button type="button" class="annual-nav annual-nav-next" data-action="annual#next" aria-label="Next"><%= inline_svg_tag "icons/chevron-right.svg", aria: { hidden: true } %></button>
+
+  <section class="annual-page annual-cover" data-annual-target="page">
+    <p class="annual-kicker">Pagecord presents</p>
+    <%= annual_title @annual %>
+    <% if portrait %>
+      <%= image_tag resized_image_url(portrait, width: 800, height: 800, crop: true), class: "annual-cover-photo", alt: "" %>
+    <% else %>
+      <span class="annual-cover-photo annual-initial" aria-hidden="true"><%= @annual.blog.subdomain.first.upcase %></span>
+    <% end %>
+    <p class="annual-badge"><strong><%= @annual.year %></strong> <%= pluralize(number_with_delimiter(@annual.posts), "post") %></p>
+    <%= footer %>
+  </section>
+
+  <section class="annual-page annual-writing" data-annual-target="page" data-tone="dark">
+    <p class="annual-kicker">Your writing</p>
+    <%= annual_big_number(@annual.words) %>
+    <p class="annual-sub">words, in <%= pluralize(number_with_delimiter(@annual.posts), "post") %></p>
+    <p class="annual-note">
+      <% if (book = @annual.longer_than) %>Longer than <em><%= book %></em>.<% end %>
+      Reading every post would take <%= distance_of_time_in_words(@annual.reading_minutes.minutes) %>.
+    </p>
+    <p class="annual-kicker annual-months-label">Posts each month</p>
+    <div class="annual-months" aria-hidden="true">
+      <% peak = @annual.months.max.nonzero? || 1 %>
+      <% @annual.months.each_with_index do |count, index| %>
+        <span class="<%= "annual-peak" if count == @annual.months.max %>" style="height: <%= (count * 100.0 / peak).round %>%"><b><%= Date::ABBR_MONTHNAMES[index + 1].first %></b></span>
+      <% end %>
+    </div>
+    <p class="annual-note">Busiest in <%= @annual.busiest_month %>, mostly published on <%= @annual.writing_habit %>.</p>
+    <%= footer %>
+  </section>
+
+  <section class="annual-page annual-readers" data-annual-target="page">
+    <p class="annual-kicker">Your readers</p>
+    <% if most_read.any? %>
+      <h2 class="annual-heading">Most read</h2>
+      <ol class="annual-chart">
+        <% most_read.each do |post| %>
+          <li>
+            <h3><%= post.display_title %></h3>
+          </li>
+        <% end %>
+      </ol>
+    <% else %>
+      <h2 class="annual-heading">Thank you for writing</h2>
+      <p class="annual-from">No reads were recorded for your posts this year.</p>
+    <% end %>
+    <% if @annual.countries.to_i.positive? || @annual.likes.to_i.positive? %>
+      <p class="annual-from">
+        <% countries = @annual.top_country_names %>
+        <% if countries.empty? %>
+          <% if @annual.countries.to_i.positive? %>Read in <%= pluralize(number_with_delimiter(@annual.countries), "country") %>.<% end %>
+        <% elsif @annual.countries.to_i > countries.size %>
+          Read in <%= number_with_delimiter(@annual.countries) %> countries, mostly <%= countries.to_sentence(last_word_connector: " and ") %>.
+        <% elsif countries.one? %>
+          All your readers were in <%= countries.first %>.
+        <% else %>
+          Read in <%= countries.to_sentence(last_word_connector: " and ") %>.
+        <% end %>
+        <% if @annual.likes.to_i.positive? %>Your posts picked up <%= pluralize(number_with_delimiter(@annual.likes), "like") %>.<% end %>
+      </p>
+    <% end %>
+    <%= footer %>
+  </section>
+
+  <% if @annual.includes_pictures? %>
+  <section class="annual-page annual-pictures" data-annual-target="page" data-tone="dark">
+    <p class="annual-kicker">Your pictures</p>
+    <% if @annual.pictures.to_i.positive? %>
+      <h2 class="annual-heading"><%= number_with_delimiter(@annual.pictures) %> <em><%= "picture".pluralize(@annual.pictures) %></em></h2>
+      <p class="annual-note annual-collage-note"><%= photos.size > 1 ? "A few from #{@annual.likes.to_i.positive? ? "your most-liked posts" : "this year's posts"}." : "From this year's posts." %></p>
+      <div class="annual-collage">
+        <% photos.first(4).each do |photo| %>
+          <%= image_tag resized_image_url(photo, width: 600, height: 600, crop: true), alt: "" %>
+        <% end %>
+      </div>
+    <% else %>
+      <h2 class="annual-heading">All <em>words</em></h2>
+      <p class="annual-note">Not a single picture this year. The writing did the work.</p>
+    <% end %>
+    <%= footer %>
+  </section>
+  <% end %>
+
+  <section class="annual-page annual-share" data-annual-target="page">
+    <p class="annual-kicker">Pagecord Annual <%= @annual.year %></p>
+    <%= annual_title @annual, as: :h2 %>
+    <div class="annual-share-space">
+      <% if portrait %>
+        <%= image_tag resized_image_url(portrait, width: 800, height: 800, crop: true), alt: "" %>
+      <% else %>
+        <span class="annual-initial" aria-hidden="true"><%= @annual.blog.subdomain.first.upcase %></span>
+      <% end %>
+    </div>
+    <dl class="annual-share-stats">
+      <% @annual.headline_stats.each do |label, count| %>
+        <div><dt><%= number_with_delimiter(count) %></dt><dd><%= count == 1 ? label.sub(/\A\w+/, &:singularize) : label %></dd></div>
+      <% end %>
+    </dl>
+    <% if (top = most_read.first) %>
+      <div class="annual-share-best">
+        <p class="annual-kicker">Most-read post</p>
+        <p><%= top.display_title %></p>
+      </div>
+    <% end %>
+    <%= footer %>
+  </section>
+</div>

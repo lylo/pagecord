@@ -1,0 +1,13 @@
+<%= turbo_frame_tag "annual_banner" do %>
+  <div class="annual-banner">
+    <%= link_to app_annual_path(annual.year), class: "annual-banner-link", data: { turbo_frame: "_top" } do %>
+      <span class="annual-banner-text">
+        <strong class="annual-banner-title">Your <%= annual.year %> Pagecord <em>annual</em> is here</strong>
+      </span>
+      <span class="annual-banner-open">Take a look</span>
+    <% end %>
+    <%= button_to app_annual_banner_path(annual.year), method: :delete, class: "annual-banner-dismiss", form: { class: "flex" }, aria: { label: "Dismiss" } do %>
+      <%= inline_svg_tag "icons/close.svg", class: "w-4 h-4" %>
+    <% end %>
+  </div>
+<% end %>

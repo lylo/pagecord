@@ -150,6 +150,9 @@ background. The sheet's parts are component classes in
   The avatar palette in `_blog_avatar` is the one place other hues appear.
 - **Consistency rule**: follow the treatment already used on Posts, Comments and
   Settings before inventing a new one.
+- **The Annual is a deliberate exception**: its pages and its banner have their own
+  stylesheets, palette and display face (`annual.css`, `annual-banner.css`), not
+  Tailwind or the accent.
 
 ## Testing
 
@@ -259,6 +262,12 @@ bundle exec brakeman             # Security scanner
 - Privacy: visitor_hash (SHA256 of IP+UA+date), no raw IPs
 - Own visits: visiting a blog with `#pagecord-ignore-my-visits` makes `pv_controller` save a localStorage flag on the blog's domain and stop sending page views from that browser; `#pagecord-count-my-visits` clears it. The Analytics page links there, in a notice the owner can dismiss
 - Referrer tracking with domain normalization, search/social classification via `Referrer` model
+
+### The Annual
+- `Blog::Annual` is a blog's year in review, one `blog_annuals` row per blog and year with its numbers in `stats`. `bin/rails annuals:compile YEAR=2026` queues `Blogs::CompileAnnualJob` for every blog with enough posts, and `qualifies?` decides in the owner's timezone: 5 posts across 3 months. Recompiling overwrites the stats and removes an annual that no longer qualifies
+- It stores only what the pages show. Reads, comments and subscriber counts are never kept: an annual is private until its owner shares it, and those numbers are often small. Most-read posts are kept as ids and rendered live, so a post hidden since stays off the share card. Whether there is a pictures page is decided at compile: no subscription, no `pictures` count
+- `/app/annual/:year` (`App::AnnualsController`, layout `annual`) is the story pages, and stays reachable after the banner is dismissed. Blogs without a subscription get no pictures page. The share card is saved as a PNG that `annual_controller.js` draws on a canvas from the browser's own layout; nothing is rendered or stored on the server
+- The banner (`_annual_banner`) shows for 6 weeks after compiling, until dismissed; a cookie remembers the dismissal for a year on that browser. Its stylesheet, and so the display face, loads only when it shows. Settings links to the latest annual. All of it sits behind the `annual` feature, on per user or for everyone with `FEATURE_ANNUAL=true`
 
 ### Email Features
 - **Mailers**: transactional mail inherits `CloudflareMailer`; newsletter mail (digests, digest replies, subscription confirmations) inherits `NewsletterMailer`, which sends through Amazon SES. SES drops sends to addresses on its suppression list without an error; the admin Deliverability page (`DeliverabilityReport`) lists those subscribers and the account's health
