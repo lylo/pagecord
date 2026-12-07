@@ -74,7 +74,9 @@
 .annual-banner-dismiss:hover { opacity: 1; }
 
 @media (max-width: 40rem) {
-  .annual-banner-link { justify-content: space-between; }
+  .annual-banner-link { justify-content: space-between; gap: .75rem; padding-inline-end: 2.5rem; }
+  .annual-banner-brand { display: none; }
+  .annual-banner-title em { font-size: 1.3rem; }
 }
 
 .annual-card {

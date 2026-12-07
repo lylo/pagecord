@@ -2,7 +2,7 @@
   <div class="annual-banner">
     <%= link_to app_annual_path(annual.year), class: "annual-banner-link", data: { turbo_frame: "_top" } do %>
       <span class="annual-banner-text">
-        <strong class="annual-banner-title">Your <%= annual.year %> Pagecord <em>annual</em> is here</strong>
+        <strong class="annual-banner-title">Your <%= annual.year %> <span class="annual-banner-brand">Pagecord </span><em>annual</em> is here</strong>
       </span>
       <span class="annual-banner-open">Take a look</span>
     <% end %>
