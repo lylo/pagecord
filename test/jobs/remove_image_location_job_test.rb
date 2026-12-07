@@ -34,6 +34,18 @@ class RemoveImageLocationJobTest < ActiveSupport::TestCase
     end
   end
 
+  test "removes GPS from a PNG with a damaged EXIF chunk" do
+    blob = ActiveStorage::Blob.create_and_upload!(io: file_fixture("bad-crc-exif.png").open, filename: "photo.png", content_type: "image/png")
+
+    RemoveImageLocationJob.perform_now(blob)
+
+    blob.reload.open do |file|
+      image = Vips::Image.new_from_file(file.path)
+      assert_empty image.get_fields.grep(/\Aexif-ifd3-/)
+      assert_match "TestCam", image.get("exif-ifd0-Model")
+    end
+  end
+
   test "leaves a photo without location untouched" do
     blob = upload "tiny.jpg"
     ActiveStorage::Blob.any_instance.expects(:upload).never

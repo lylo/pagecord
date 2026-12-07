@@ -6,7 +6,7 @@ class RemoveImageLocationJob < ApplicationJob
   CONTENT_TYPES = %w[ image/jpeg image/png image/webp ].freeze
 
   # Reads stdin and writes stdout, so exiftool goes by the bytes rather than a filename that may not match them
-  REMOVE_GPS = %w[ exiftool -quiet -gps:all= -xmp:gps*= -o - - ].freeze
+  REMOVE_GPS = %w[ exiftool -quiet -ignoreMinorErrors -gps:all= -xmp:gps*= -o - - ].freeze
   REBUILD_METADATA = %w[ exiftool -quiet -all= -tagsfromfile @ -all:all -unsafe -icc_profile -o - - ].freeze
 
   queue_as :low
