@@ -1,8 +1,8 @@
 #!/bin/bash
 #
 # Independent off-Ubicloud database backup: pg_dump the managed DB to Cloudflare R2.
-# Belt-and-braces on top of Ubicloud's managed PITR. Runs as a weekly Hatchbox
-# Scheduled Task on the cron-role server. Uses the app's DATABASE_URL (already the
+# Belt-and-braces on top of Ubicloud's managed PITR. Runs weekly from cron (`db:backup`
+# in config/schedule.rb) on the cron-role server. Uses the app's DATABASE_URL (the
 # Ubicloud connection) and the existing `pagecord_prod` rclone remote.
 #
 set -e
