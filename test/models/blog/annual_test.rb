@@ -87,6 +87,14 @@ class Blog::AnnualTest < ActiveSupport::TestCase
     end
   end
 
+  test "a year's annual is announced until Twelfth Night" do
+    annual = @blog.annuals.create!(year: 2026)
+
+    travel_to(Date.new(2026, 12, 7)) { assert_equal annual, @blog.annual_to_announce }
+    travel_to(Date.new(2027, 1, 5)) { assert_equal annual, @blog.annual_to_announce }
+    travel_to(Date.new(2027, 1, 6)) { assert_nil @blog.annual_to_announce }
+  end
+
   test "an annual is named after the blog's address" do
     assert_equal "@joel", Blog::Annual.new(blog: @blog).name
 

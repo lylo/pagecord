@@ -47,6 +47,7 @@ class App::AnnualsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the banner and its stylesheet show until the banner is dismissed" do
+    travel_to Date.new(2026, 12, 7)
     get app_posts_path
     assert_select "turbo-frame#annual_banner a[href=?]", app_annual_path(2026)
     assert_select "link[href*=annual-banner]"

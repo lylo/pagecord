@@ -5,7 +5,8 @@ module Blog::Annuals
     has_many :annuals, class_name: "Blog::Annual", dependent: :destroy
   end
 
+  # A year's annual is announced until Twelfth Night, 5 January.
   def annual_to_announce
-    annuals.where(created_at: 6.weeks.ago..).order(:year).last
+    annuals.find_by(year: 5.days.ago.year)
   end
 end
