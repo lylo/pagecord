@@ -31,6 +31,8 @@ export default class extends Controller {
     if (this.index < this.pageTargets.length - 1) {
       this.index++
       this.show()
+    } else {
+      this.close()
     }
   }
 
