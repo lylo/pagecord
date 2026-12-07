@@ -92,3 +92,9 @@ end
 every :sunday, at: "4:20 am" do
   rake "db:backup"
 end
+
+# Caddy's certificate store, which a rebuilt server restores so custom domains keep their certificates.
+every :sunday, at: "4:40 am" do
+  command "tar czf /tmp/caddy-certificates.tar.gz -C ~/.local/share caddy/certificates && " \
+    "rclone moveto --s3-no-check-bucket /tmp/caddy-certificates.tar.gz pagecord_prod:pagecord-db-backups/caddy/certificates.tar.gz"
+end
