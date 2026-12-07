@@ -24,6 +24,13 @@ class Blog::SpotlitTest < ActiveSupport::TestCase
     assert_not_includes Blog.spotlit, @blog
   end
 
+  test "excludes discarded blogs" do
+    @blog.discard!
+
+    assert_not @blog.reload.spotlit?
+    assert_not_includes Blog.spotlit, @blog
+  end
+
   test "excludes blogs whose user is discarded" do
     @blog.user.discard!
 

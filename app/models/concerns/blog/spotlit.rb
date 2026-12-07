@@ -10,7 +10,7 @@ module Blog::Spotlit
     has_one :spotlight_exclusion, dependent: :destroy, class_name: "Blog::SpotlightExclusion"
 
     scope :spotlit, -> {
-      joins(:user)
+      kept.joins(:user)
         .where(allow_search_indexing: true)
         .not_password_protected
         .where(users: { discarded_at: nil })
@@ -29,7 +29,8 @@ module Blog::Spotlit
   end
 
   def spotlit?
-    allow_search_indexing? &&
+    kept? &&
+      allow_search_indexing? &&
       !password_protected? &&
       reviewed_at.present? &&
       user.created_at <= MINIMUM_ACCOUNT_AGE.ago &&
