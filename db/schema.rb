@@ -15,7 +15,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
 
-  create_table "access_requests", force: :cascade do |t|
+  create_table "access_requests", id: :bigserial, force: :cascade do |t|
     t.datetime "accepted_at"
     t.datetime "created_at", null: false
     t.datetime "expires_at", null: false
@@ -28,7 +28,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["user_id"], name: "index_access_requests_on_user_id"
   end
 
-  create_table "account_tombstones", force: :cascade do |t|
+  create_table "account_tombstones", id: :bigserial, force: :cascade do |t|
     t.datetime "signed_up_at", null: false
     t.datetime "deleted_at", null: false
     t.string "reason", null: false
@@ -42,7 +42,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["user_id"], name: "index_account_tombstones_on_user_id"
   end
 
-  create_table "action_mailbox_inbound_emails", force: :cascade do |t|
+  create_table "action_mailbox_inbound_emails", id: :bigserial, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "message_checksum", null: false
     t.string "message_id", null: false
@@ -51,7 +51,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["message_id", "message_checksum"], name: "index_action_mailbox_inbound_emails_uniqueness", unique: true
   end
 
-  create_table "action_text_rich_texts", force: :cascade do |t|
+  create_table "action_text_rich_texts", id: :bigserial, force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
     t.string "name", null: false
@@ -62,7 +62,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["record_type", "record_id", "name"], name: "index_action_text_rich_texts_uniqueness", unique: true
   end
 
-  create_table "active_storage_attachments", force: :cascade do |t|
+  create_table "active_storage_attachments", id: :bigserial, force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
     t.string "name", null: false
@@ -72,7 +72,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
   end
 
-  create_table "active_storage_blobs", force: :cascade do |t|
+  create_table "active_storage_blobs", id: :bigserial, force: :cascade do |t|
     t.bigint "byte_size", null: false
     t.string "checksum"
     t.string "content_type"
@@ -84,13 +84,13 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
   end
 
-  create_table "active_storage_variant_records", force: :cascade do |t|
+  create_table "active_storage_variant_records", id: :bigserial, force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
-  create_table "blog_annuals", force: :cascade do |t|
+  create_table "blog_annuals", id: :bigserial, force: :cascade do |t|
     t.bigint "blog_id", null: false
     t.integer "year", null: false
     t.jsonb "stats", default: {}, null: false
@@ -99,7 +99,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["blog_id", "year"], name: "index_blog_annuals_on_blog_id_and_year", unique: true
   end
 
-  create_table "blog_exports", force: :cascade do |t|
+  create_table "blog_exports", id: :bigserial, force: :cascade do |t|
     t.bigint "blog_id", null: false
     t.datetime "created_at", null: false
     t.integer "format", default: 0, null: false
@@ -107,14 +107,14 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.datetime "updated_at", null: false
   end
 
-  create_table "blog_spotlight_exclusions", force: :cascade do |t|
+  create_table "blog_spotlight_exclusions", id: :bigserial, force: :cascade do |t|
     t.bigint "blog_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["blog_id"], name: "index_blog_spotlight_exclusions_on_blog_id", unique: true
   end
 
-  create_table "blogs", force: :cascade do |t|
+  create_table "blogs", id: :bigserial, force: :cascade do |t|
     t.boolean "allow_search_indexing", default: true, null: false
     t.string "analytics_id"
     t.string "analytics_service"
@@ -177,7 +177,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["user_id"], name: "index_blogs_on_user_id"
   end
 
-  create_table "cancellations", force: :cascade do |t|
+  create_table "cancellations", id: :bigserial, force: :cascade do |t|
     t.bigint "user_id"
     t.string "kind", null: false
     t.string "reason", null: false
@@ -188,7 +188,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["user_id"], name: "index_cancellations_on_user_id"
   end
 
-  create_table "contact_messages", force: :cascade do |t|
+  create_table "contact_messages", id: :bigserial, force: :cascade do |t|
     t.bigint "blog_id", null: false
     t.datetime "created_at", null: false
     t.string "email", null: false
@@ -198,7 +198,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["blog_id"], name: "index_contact_messages_on_blog_id"
   end
 
-  create_table "content_moderations", force: :cascade do |t|
+  create_table "content_moderations", id: :bigserial, force: :cascade do |t|
     t.jsonb "category_scores", default: {}, null: false
     t.datetime "created_at", null: false
     t.string "fingerprint"
@@ -212,7 +212,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["status"], name: "index_content_moderations_on_status"
   end
 
-  create_table "custom_domain_changes", force: :cascade do |t|
+  create_table "custom_domain_changes", id: :bigserial, force: :cascade do |t|
     t.bigint "blog_id", null: false
     t.datetime "created_at", null: false
     t.string "custom_domain"
@@ -220,7 +220,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["blog_id"], name: "index_custom_domain_changes_on_blog_id"
   end
 
-  create_table "digest_posts", force: :cascade do |t|
+  create_table "digest_posts", id: :bigserial, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.bigint "post_digest_id", null: false
     t.bigint "post_id", null: false
@@ -229,7 +229,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["post_id"], name: "index_digest_posts_on_post_id"
   end
 
-  create_table "email_change_requests", force: :cascade do |t|
+  create_table "email_change_requests", id: :bigserial, force: :cascade do |t|
     t.datetime "accepted_at"
     t.datetime "created_at", null: false
     t.datetime "expires_at", null: false
@@ -242,7 +242,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["user_id"], name: "index_email_change_requests_on_user_id"
   end
 
-  create_table "email_subscribers", force: :cascade do |t|
+  create_table "email_subscribers", id: :bigserial, force: :cascade do |t|
     t.bigint "blog_id", null: false
     t.datetime "confirmed_at"
     t.string "country"
@@ -253,7 +253,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["blog_id", "email"], name: "index_email_subscribers_on_blog_id_and_email", unique: true
   end
 
-  create_table "mcp_connections", force: :cascade do |t|
+  create_table "mcp_connections", id: :bigserial, force: :cascade do |t|
     t.bigint "blog_id", null: false
     t.text "client_id", null: false
     t.string "client_name", null: false
@@ -269,7 +269,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["token_digest"], name: "index_mcp_connections_on_token_digest", unique: true
   end
 
-  create_table "navigation_items", force: :cascade do |t|
+  create_table "navigation_items", id: :bigserial, force: :cascade do |t|
     t.bigint "blog_id", null: false
     t.datetime "created_at", null: false
     t.string "label"
@@ -285,7 +285,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["post_id"], name: "index_navigation_items_on_post_id"
   end
 
-  create_table "paddle_events", force: :cascade do |t|
+  create_table "paddle_events", id: :bigserial, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.jsonb "payload"
     t.datetime "updated_at", null: false
@@ -293,7 +293,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["user_id"], name: "index_paddle_events_on_user_id"
   end
 
-  create_table "page_views", force: :cascade do |t|
+  create_table "page_views", id: :bigserial, force: :cascade do |t|
     t.bigint "blog_id", null: false
     t.string "country", limit: 2
     t.datetime "created_at", null: false
@@ -314,7 +314,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["visitor_hash", "post_id", "viewed_at"], name: "index_page_views_on_visitor_hash_and_post_id_and_viewed_at"
   end
 
-  create_table "post_comments", force: :cascade do |t|
+  create_table "post_comments", id: :bigserial, force: :cascade do |t|
     t.bigint "post_id", null: false
     t.bigint "parent_id"
     t.string "name", null: false
@@ -330,7 +330,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["post_id", "approved_at"], name: "index_post_comments_on_post_id_and_approved_at"
   end
 
-  create_table "post_digest_deliveries", force: :cascade do |t|
+  create_table "post_digest_deliveries", id: :bigserial, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "delivered_at"
     t.bigint "email_subscriber_id", null: false
@@ -340,7 +340,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["post_digest_id"], name: "index_post_digest_deliveries_on_post_digest_id"
   end
 
-  create_table "post_digests", force: :cascade do |t|
+  create_table "post_digests", id: :bigserial, force: :cascade do |t|
     t.bigint "blog_id", null: false
     t.datetime "created_at", null: false
     t.datetime "delivered_at"
@@ -349,7 +349,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["blog_id"], name: "index_post_digests_on_blog_id"
   end
 
-  create_table "post_replies", force: :cascade do |t|
+  create_table "post_replies", id: :bigserial, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "email", null: false
     t.text "message", null: false
@@ -360,7 +360,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["post_id"], name: "index_post_replies_on_post_id"
   end
 
-  create_table "posts", force: :cascade do |t|
+  create_table "posts", id: :bigserial, force: :cascade do |t|
     t.bigint "blog_id", null: false
     t.string "canonical_url"
     t.datetime "created_at", null: false
@@ -399,7 +399,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["token"], name: "index_posts_on_token", unique: true
   end
 
-  create_table "rollups", force: :cascade do |t|
+  create_table "rollups", id: :bigserial, force: :cascade do |t|
     t.jsonb "dimensions", default: {}, null: false
     t.string "interval", null: false
     t.string "name", null: false
@@ -408,7 +408,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["name", "interval", "time", "dimensions"], name: "index_rollups_on_name_and_interval_and_time_and_dimensions", unique: true
   end
 
-  create_table "sender_email_addresses", force: :cascade do |t|
+  create_table "sender_email_addresses", id: :bigserial, force: :cascade do |t|
     t.datetime "accepted_at"
     t.bigint "blog_id", null: false
     t.datetime "created_at", null: false
@@ -421,7 +421,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["token_digest"], name: "index_sender_email_addresses_on_token_digest", unique: true
   end
 
-  create_table "subscription_renewal_reminders", force: :cascade do |t|
+  create_table "subscription_renewal_reminders", id: :bigserial, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "period", null: false
     t.datetime "sent_at", null: false
@@ -430,7 +430,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["subscription_id", "period"], name: "idx_on_subscription_id_period_ee77f6799e", unique: true
   end
 
-  create_table "subscriptions", force: :cascade do |t|
+  create_table "subscriptions", id: :bigserial, force: :cascade do |t|
     t.datetime "cancelled_at"
     t.datetime "created_at", null: false
     t.datetime "next_billed_at"
@@ -445,7 +445,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["user_id"], name: "index_subscriptions_on_user_id"
   end
 
-  create_table "theme_templates", force: :cascade do |t|
+  create_table "theme_templates", id: :bigserial, force: :cascade do |t|
     t.boolean "active", default: true, null: false
     t.string "author_name"
     t.string "author_url"
@@ -471,7 +471,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["slug"], name: "index_theme_templates_on_slug", unique: true
   end
 
-  create_table "upvotes", force: :cascade do |t|
+  create_table "upvotes", id: :bigserial, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "hash_id", null: false
     t.bigint "post_id", null: false
@@ -479,15 +479,15 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["post_id", "hash_id"], name: "index_upvotes_on_post_id_and_hash_id", unique: true
   end
 
-  create_table "user_marketing_emails", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.string "kind", null: false
-    t.datetime "updated_at", null: false
+  create_table "user_marketing_emails", id: :bigserial, force: :cascade do |t|
     t.bigint "user_id", null: false
+    t.string "kind", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id", "kind"], name: "index_user_marketing_emails_on_user_id_and_kind", unique: true
   end
 
-  create_table "user_screenings", force: :cascade do |t|
+  create_table "user_screenings", id: :bigserial, force: :cascade do |t|
     t.bigint "user_id", null: false
     t.jsonb "failed_checks", default: {}, null: false
     t.datetime "created_at", null: false
@@ -495,7 +495,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_06_090000) do
     t.index ["user_id"], name: "index_user_screenings_on_user_id", unique: true
   end
 
-  create_table "users", force: :cascade do |t|
+  create_table "users", id: :bigserial, force: :cascade do |t|
     t.boolean "admin", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "discarded_at"
