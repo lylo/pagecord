@@ -6,6 +6,7 @@ class CleanTalk
   default_timeout 5
 
   class NoVerdict < StandardError; end
+  class Unavailable < StandardError; end
 
   def self.check_message(email:, nickname:, message:, ip: nil, page_url: nil)
     body = {
@@ -45,6 +46,7 @@ class CleanTalk
 
   def self.request(body)
     response = post("/api2.0", body: body.to_json, headers: { "Content-Type" => "application/json" })
+    raise Unavailable, "CleanTalk responded #{response.code}" if response.server_error?
 
     JSON.parse(response.body)
   end

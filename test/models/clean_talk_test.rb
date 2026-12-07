@@ -4,7 +4,7 @@ require "mocha/minitest"
 class CleanTalkTest < ActiveSupport::TestCase
   test "sends check_message request and returns parsed response" do
     response_body = { "allow" => 1, "comment" => "Allowed" }.to_json
-    stub_response = stub(body: response_body)
+    stub_response = stub(server_error?: false, body: response_body)
 
     CleanTalk.expects(:post).with("/api2.0", body: {
       method_name: "check_message",
@@ -21,7 +21,7 @@ class CleanTalkTest < ActiveSupport::TestCase
 
   test "includes sender_info with page_url when provided" do
     response_body = { "allow" => 1, "comment" => "Allowed" }.to_json
-    stub_response = stub(body: response_body)
+    stub_response = stub(server_error?: false, body: response_body)
 
     CleanTalk.expects(:post).with("/api2.0", body: {
       method_name: "check_message",
@@ -43,7 +43,7 @@ class CleanTalkTest < ActiveSupport::TestCase
       sender_nickname: "Test User",
       message: "Hello!",
       sender_ip: "1.2.3.4"
-    }.to_json, headers: { "Content-Type" => "application/json" }).returns(stub(body: { "allow" => 1 }.to_json))
+    }.to_json, headers: { "Content-Type" => "application/json" }).returns(stub(server_error?: false, body: { "allow" => 1 }.to_json))
 
     CleanTalk.check_message(email: "test@example.com", nickname: "Test User", message: "Hello!", ip: "1.2.3.4")
   end
@@ -55,15 +55,23 @@ class CleanTalkTest < ActiveSupport::TestCase
       sender_email: "test@example.com",
       sender_ip: "1.2.3.4",
       sender_info: { REFFERRER: "https://example.com", USER_AGENT: "Mozilla/5.0" }.to_json
-    }.to_json, headers: { "Content-Type" => "application/json" }).returns(stub(body: { "allow" => 0, "account_status" => 1 }.to_json))
+    }.to_json, headers: { "Content-Type" => "application/json" }).returns(stub(server_error?: false, body: { "allow" => 0, "account_status" => 1 }.to_json))
 
     CleanTalk.check_newuser(email: "test@example.com", ip: "1.2.3.4", user_agent: "Mozilla/5.0", referrer: "https://example.com")
   end
 
   test "check_newuser raises when the account is not active" do
-    CleanTalk.stubs(:post).returns(stub(body: { "allow" => 1, "account_status" => 0 }.to_json))
+    CleanTalk.stubs(:post).returns(stub(server_error?: false, body: { "allow" => 1, "account_status" => 0 }.to_json))
 
     assert_raises(CleanTalk::NoVerdict) do
+      CleanTalk.check_newuser(email: "test@example.com", ip: "1.2.3.4", user_agent: "Mozilla/5.0", referrer: nil)
+    end
+  end
+
+  test "raises Unavailable when CleanTalk responds with a server error" do
+    CleanTalk.stubs(:post).returns(stub(server_error?: true, code: 502, body: "<html><body>502 Bad Gateway</body></html>"))
+
+    assert_raises(CleanTalk::Unavailable) do
       CleanTalk.check_newuser(email: "test@example.com", ip: "1.2.3.4", user_agent: "Mozilla/5.0", referrer: nil)
     end
   end
