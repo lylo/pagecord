@@ -68,9 +68,9 @@ class MessageSpamDetectorTest < ActiveSupport::TestCase
       email: "test@example.com",
       message: "Hello!",
       ip: "1.2.3.4",
-      page_url: "https://olly.world/hello",
+      page_url: "https://blog.example.com/hello",
       user_agent: "Mozilla/5.0",
-      referrer: "https://olly.world/contact"
+      referrer: "https://blog.example.com/contact"
     )
 
     CleanTalk.expects(:check_message).with(
@@ -78,9 +78,9 @@ class MessageSpamDetectorTest < ActiveSupport::TestCase
       nickname: "Test User",
       message: "Hello!",
       ip: "1.2.3.4",
-      page_url: "https://olly.world/hello",
+      page_url: "https://blog.example.com/hello",
       user_agent: "Mozilla/5.0",
-      referrer: "https://olly.world/contact"
+      referrer: "https://blog.example.com/contact"
     ).returns({ "allow" => 1, "comment" => "Clean" })
 
     detector.detect

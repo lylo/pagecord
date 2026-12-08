@@ -70,9 +70,9 @@ class SendContactMessageJobTest < ActiveJob::TestCase
   test "sends the submitter's address, browser and referrer to CleanTalk" do
     ENV["EMAIL_SPAM_DETECTION"] = "true"
     ENV["CLEANTALK_AUTH_KEY"] = "test_key"
-    CleanTalk.expects(:check_message).with(has_entries(ip: "1.2.3.4", user_agent: "Mozilla/5.0", referrer: "https://olly.world/contact")).returns({ "allow" => 0 })
+    CleanTalk.expects(:check_message).with(has_entries(ip: "1.2.3.4", user_agent: "Mozilla/5.0", referrer: "https://blog.example.com/contact")).returns({ "allow" => 0 })
 
-    SendContactMessageJob.perform_now(@contact_message.id, "1.2.3.4", "Mozilla/5.0", "https://olly.world/contact")
+    SendContactMessageJob.perform_now(@contact_message.id, "1.2.3.4", "Mozilla/5.0", "https://blog.example.com/contact")
 
     assert_nil Blog::ContactMessage.find_by(id: @contact_message.id)
   end

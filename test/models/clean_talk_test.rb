@@ -31,10 +31,10 @@ class CleanTalkTest < ActiveSupport::TestCase
       sender_nickname: "Test User",
       message: "Hello!",
       js_on: 1,
-      sender_info: { page_url: "https://olly.world/hello", REFFERRER: "https://olly.world/contact", USER_AGENT: "Mozilla/5.0" }.to_json
+      sender_info: { page_url: "https://blog.example.com/hello", REFFERRER: "https://blog.example.com/contact", USER_AGENT: "Mozilla/5.0" }.to_json
     }.to_json, headers: { "Content-Type" => "application/json" }).returns(stub_response)
 
-    CleanTalk.check_message(email: "test@example.com", nickname: "Test User", message: "Hello!", page_url: "https://olly.world/hello", user_agent: "Mozilla/5.0", referrer: "https://olly.world/contact")
+    CleanTalk.check_message(email: "test@example.com", nickname: "Test User", message: "Hello!", page_url: "https://blog.example.com/hello", user_agent: "Mozilla/5.0", referrer: "https://blog.example.com/contact")
   end
 
   test "includes sender_ip when provided" do
