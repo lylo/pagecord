@@ -11,7 +11,8 @@ class CleanTalkTest < ActiveSupport::TestCase
       auth_key: ENV["CLEANTALK_AUTH_KEY"],
       sender_email: "test@example.com",
       sender_nickname: "Test User",
-      message: "Hello!"
+      message: "Hello!",
+      js_on: 1
     }.to_json, headers: { "Content-Type" => "application/json" }).returns(stub_response)
 
     result = CleanTalk.check_message(email: "test@example.com", nickname: "Test User", message: "Hello!")
@@ -19,7 +20,7 @@ class CleanTalkTest < ActiveSupport::TestCase
     assert_equal "Allowed", result["comment"]
   end
 
-  test "includes sender_info with page_url when provided" do
+  test "includes sender_info with the page and browser when provided" do
     response_body = { "allow" => 1, "comment" => "Allowed" }.to_json
     stub_response = stub(server_error?: false, body: response_body)
 
@@ -29,10 +30,11 @@ class CleanTalkTest < ActiveSupport::TestCase
       sender_email: "test@example.com",
       sender_nickname: "Test User",
       message: "Hello!",
-      sender_info: { page_url: "https://olly.world/hello", REFFERRER: "https://olly.world/hello" }.to_json
+      js_on: 1,
+      sender_info: { page_url: "https://olly.world/hello", REFFERRER: "https://olly.world/hello", USER_AGENT: "Mozilla/5.0" }.to_json
     }.to_json, headers: { "Content-Type" => "application/json" }).returns(stub_response)
 
-    CleanTalk.check_message(email: "test@example.com", nickname: "Test User", message: "Hello!", page_url: "https://olly.world/hello")
+    CleanTalk.check_message(email: "test@example.com", nickname: "Test User", message: "Hello!", page_url: "https://olly.world/hello", user_agent: "Mozilla/5.0")
   end
 
   test "includes sender_ip when provided" do
@@ -42,6 +44,7 @@ class CleanTalkTest < ActiveSupport::TestCase
       sender_email: "test@example.com",
       sender_nickname: "Test User",
       message: "Hello!",
+      js_on: 1,
       sender_ip: "1.2.3.4"
     }.to_json, headers: { "Content-Type" => "application/json" }).returns(stub(server_error?: false, body: { "allow" => 1 }.to_json))
 

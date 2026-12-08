@@ -17,11 +17,12 @@ class Blogs::ContactMessagesControllerTest < ActionDispatch::IntegrationTest
           contact_message: { name: "Test User", email: "test@example.com", message: "Hello!" },
           rendered_at: signed_rendered_at(10.seconds.ago)
         },
+        headers: { "User-Agent" => "Mozilla/5.0" },
         as: :turbo_stream
     end
 
     assert_response :success
-    assert_enqueued_with job: SendContactMessageJob, args: [ Blog::ContactMessage.last.id, "127.0.0.1" ]
+    assert_enqueued_with job: SendContactMessageJob, args: [ Blog::ContactMessage.last.id, "127.0.0.1", "Mozilla/5.0" ]
   end
 
   test "should return 422 for non-premium user" do

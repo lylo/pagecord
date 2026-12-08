@@ -67,12 +67,12 @@ class SendContactMessageJobTest < ActiveJob::TestCase
     end
   end
 
-  test "sends the submitter's address to CleanTalk" do
+  test "sends the submitter's address and browser to CleanTalk" do
     ENV["EMAIL_SPAM_DETECTION"] = "true"
     ENV["CLEANTALK_AUTH_KEY"] = "test_key"
-    CleanTalk.expects(:check_message).with(has_entry(ip: "1.2.3.4")).returns({ "allow" => 0 })
+    CleanTalk.expects(:check_message).with(has_entries(ip: "1.2.3.4", user_agent: "Mozilla/5.0")).returns({ "allow" => 0 })
 
-    SendContactMessageJob.perform_now(@contact_message.id, "1.2.3.4")
+    SendContactMessageJob.perform_now(@contact_message.id, "1.2.3.4", "Mozilla/5.0")
 
     assert_nil Blog::ContactMessage.find_by(id: @contact_message.id)
   end

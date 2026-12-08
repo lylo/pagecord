@@ -3,12 +3,13 @@ class MessageSpamDetector
 
   attr_reader :result
 
-  def initialize(name:, message:, email: nil, ip: nil, page_url: nil)
+  def initialize(name:, message:, email: nil, ip: nil, page_url: nil, user_agent: nil)
     @name = name
     @email = email
     @ip = ip
     @message = message
     @page_url = page_url
+    @user_agent = user_agent
   end
 
   def detect
@@ -20,7 +21,8 @@ class MessageSpamDetector
       nickname: @name,
       message: @message,
       ip: @ip,
-      page_url: @page_url
+      page_url: @page_url,
+      user_agent: @user_agent
     )
 
     parse_response(response)
