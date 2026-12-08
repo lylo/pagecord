@@ -731,9 +731,11 @@ footer.blog-footer #brand svg {
       }
     }
 
+    /* article's text-wrap: pretty would reflow the lines on every keystroke */
     textarea {
       resize: vertical;
       max-width: 100%;
+      text-wrap-style: auto;
 
       &.autogrow {
         field-sizing: content;
