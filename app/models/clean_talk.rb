@@ -31,13 +31,15 @@ class CleanTalk
     request(body)
   end
 
+  # js_on is always 1: signup requires a Turnstile check, which needs JavaScript.
   def self.check_newuser(email:, ip:, user_agent:, referrer:)
     body = {
       method_name: "check_newuser",
       auth_key: ENV["CLEANTALK_AUTH_KEY"],
       sender_email: email,
       sender_ip: ip,
-      sender_info: { REFFERRER: referrer, USER_AGENT: user_agent }.to_json
+      sender_info: { REFFERRER: referrer, USER_AGENT: user_agent }.to_json,
+      js_on: 1
     }
 
     response = request(body)

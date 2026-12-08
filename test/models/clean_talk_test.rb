@@ -51,13 +51,14 @@ class CleanTalkTest < ActiveSupport::TestCase
     CleanTalk.check_message(email: "test@example.com", nickname: "Test User", message: "Hello!", ip: "1.2.3.4")
   end
 
-  test "sends check_newuser request with the sender's address and browser" do
+  test "sends check_newuser request with the sender's address, browser and JavaScript flag" do
     CleanTalk.expects(:post).with("/api2.0", body: {
       method_name: "check_newuser",
       auth_key: ENV["CLEANTALK_AUTH_KEY"],
       sender_email: "test@example.com",
       sender_ip: "1.2.3.4",
-      sender_info: { REFFERRER: "https://example.com", USER_AGENT: "Mozilla/5.0" }.to_json
+      sender_info: { REFFERRER: "https://example.com", USER_AGENT: "Mozilla/5.0" }.to_json,
+      js_on: 1
     }.to_json, headers: { "Content-Type" => "application/json" }).returns(stub(server_error?: false, body: { "allow" => 0, "account_status" => 1 }.to_json))
 
     CleanTalk.check_newuser(email: "test@example.com", ip: "1.2.3.4", user_agent: "Mozilla/5.0", referrer: "https://example.com")
