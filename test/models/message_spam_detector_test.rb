@@ -62,14 +62,15 @@ class MessageSpamDetectorTest < ActiveSupport::TestCase
     refute @detector.spam?
   end
 
-  test "passes the sender's address, browser and page_url to CleanTalk" do
+  test "passes the sender's address, browser, referrer and page_url to CleanTalk" do
     detector = MessageSpamDetector.new(
       name: "Test User",
       email: "test@example.com",
       message: "Hello!",
       ip: "1.2.3.4",
       page_url: "https://olly.world/hello",
-      user_agent: "Mozilla/5.0"
+      user_agent: "Mozilla/5.0",
+      referrer: "https://olly.world/contact"
     )
 
     CleanTalk.expects(:check_message).with(
@@ -78,7 +79,8 @@ class MessageSpamDetectorTest < ActiveSupport::TestCase
       message: "Hello!",
       ip: "1.2.3.4",
       page_url: "https://olly.world/hello",
-      user_agent: "Mozilla/5.0"
+      user_agent: "Mozilla/5.0",
+      referrer: "https://olly.world/contact"
     ).returns({ "allow" => 1, "comment" => "Clean" })
 
     detector.detect

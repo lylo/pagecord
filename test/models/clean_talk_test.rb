@@ -20,7 +20,7 @@ class CleanTalkTest < ActiveSupport::TestCase
     assert_equal "Allowed", result["comment"]
   end
 
-  test "includes sender_info with the page and browser when provided" do
+  test "includes sender_info with the page, referrer and browser when provided" do
     response_body = { "allow" => 1, "comment" => "Allowed" }.to_json
     stub_response = stub(server_error?: false, body: response_body)
 
@@ -31,10 +31,10 @@ class CleanTalkTest < ActiveSupport::TestCase
       sender_nickname: "Test User",
       message: "Hello!",
       js_on: 1,
-      sender_info: { page_url: "https://olly.world/hello", REFFERRER: "https://olly.world/hello", USER_AGENT: "Mozilla/5.0" }.to_json
+      sender_info: { page_url: "https://olly.world/hello", REFFERRER: "https://olly.world/contact", USER_AGENT: "Mozilla/5.0" }.to_json
     }.to_json, headers: { "Content-Type" => "application/json" }).returns(stub_response)
 
-    CleanTalk.check_message(email: "test@example.com", nickname: "Test User", message: "Hello!", page_url: "https://olly.world/hello", user_agent: "Mozilla/5.0")
+    CleanTalk.check_message(email: "test@example.com", nickname: "Test User", message: "Hello!", page_url: "https://olly.world/hello", user_agent: "Mozilla/5.0", referrer: "https://olly.world/contact")
   end
 
   test "includes sender_ip when provided" do

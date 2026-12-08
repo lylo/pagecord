@@ -1,11 +1,11 @@
 class SendPostReplyJob < ApplicationJob
   queue_as :default
 
-  def perform(reply_id, ip = nil, user_agent = nil)
+  def perform(reply_id, ip = nil, user_agent = nil, referrer = nil)
     reply = Post::Reply.find_by(id: reply_id)
     return unless reply
 
-    if reply.spam?(ip: ip, user_agent: user_agent)
+    if reply.spam?(ip: ip, user_agent: user_agent, referrer: referrer)
       Rails.logger.info("[SendPostReplyJob] Spam detected, destroying reply #{reply.id}")
       reply.destroy!
       return
