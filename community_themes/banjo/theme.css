@@ -1,0 +1,625 @@
+/* Keeps Safari from sizing text on its own */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body[data-theme] {
+  --theme-bg: #fbfcfc;
+  --theme-text: #212121;
+  --theme-accent: #2f6e64;
+  --font-body: var(--font-sans);
+}
+
+@media (prefers-color-scheme: dark) {
+  body[data-theme] {
+    --theme-bg: #1f2529;
+    --theme-text: #ebebeb;
+    --theme-accent: #91c9b7;
+  }
+}
+
+.blog.blog-container { max-width: var(--content-width-standard); }
+
+.blog {
+  --line: color-mix(in srgb, var(--color-text) 8%, transparent);
+  --rule: color-mix(in srgb, var(--color-text) 18%, transparent);
+  --muted: color-mix(in srgb, var(--color-text) 50%, transparent);
+  --tint: color-mix(in srgb, var(--color-text) 5%, transparent);
+  --toc-top: 8.5rem;
+}
+
+footer.blog-footer #brand svg {
+  width: 100px;
+}
+
+/* The rail stacks the nav, so the contents list starts below however many
+   items there are. Equal specificity, so the last match wins */
+.blog:has(nav a:nth-child(2)) { --toc-top: 10.25rem; }
+.blog:has(nav a:nth-child(3)) { --toc-top: 12rem; }
+.blog:has(nav a:nth-child(4)) { --toc-top: 13.75rem; }
+.blog:has(nav a:nth-child(5)) { --toc-top: 15.5rem; }
+
+/* Small type suits a desktop column, but reads cramped on a touch device.
+   Lifting the root scales the whole theme, since every size here is set in rem */
+@media (pointer: coarse) {
+  :root {
+    --font-size-base: 112.5%;
+  }
+}
+
+main {
+  font-size: 0.875rem;
+  font-weight: 460;
+  letter-spacing: -0.0056rem;
+  line-height: 1.5;
+}
+
+/* blogs.css sets 1.75 on article, which inheritance from main can't reach */
+article {
+  line-height: 1.43;
+}
+
+/* Grayscale smoothing thins the sans face the way benji.org does. It weakens the
+   serif and mono ones, so those keep the system default */
+.font-sans main {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-sans :is(code, pre, kbd, samp) {
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+}
+
+.post-body table {
+  font-variant-numeric: tabular-nums;
+}
+
+.blog-container {
+  padding-block-start: 5rem;
+}
+
+/* Header: only the Home link survives, and not on the home page */
+.blog > header {
+  margin: 0;
+}
+
+.blog > header > :not(nav) {
+  display: none;
+}
+
+.home-page > header {
+  display: none;
+}
+
+nav {
+  justify-content: flex-start;
+  font-size: 1em;
+  padding-block-end: 2rem;
+}
+
+nav a {
+  color: var(--color-accent);
+}
+
+/* Only the link home reads as going back */
+nav a[href="/"]::before {
+  content: "←";
+  margin-inline-end: 0.25rem;
+}
+
+article.post,
+article.page {
+  display: flex;
+  flex-direction: column;
+}
+
+h1.post-title {
+  order: -2;
+  font-size: 1em;
+  font-weight: 600;
+  line-height: 1.5;
+  margin: 0 0 0.25rem;
+}
+
+/* The date belongs under the title and the actions under the post, but they
+   share one footer, so its box is dropped and both become items of the article */
+/* A post gets its breathing room from the muted date under the title. A page
+   has no date, so the title carries the same gap itself. The home page is a
+   page too, but its updated line already does the job */
+article.page:not(:has(.updated-at)) h1.post-title {
+  margin-block-end: 1.5rem;
+}
+
+article footer {
+  display: contents;
+  font-size: 1em;
+}
+
+article footer .post-date {
+  order: -1;
+  margin-block-end: 1.5rem;
+}
+
+article footer .post-actions {
+  margin-block: 2.5rem 1.5rem;
+}
+
+article footer .post-date,
+.updated-at {
+  color: var(--muted);
+}
+
+.updated-at::before {
+  content: "Updated ";
+}
+
+.post-body > p:first-child:has(> .updated-at) {
+  margin-block-end: 1.5rem;
+}
+
+/* Content */
+.post-body a {
+  color: var(--color-accent);
+  font-weight: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+  text-underline-offset: 3px;
+}
+
+.post-body a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Headings read as labels on a drawing: small tracked capitals, with a rule
+   running out to the edge of the column */
+.post-body :is(h1, h2, h3, h4, h5, h6) {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text);
+  line-height: 1.5;
+  margin-block: 2.5rem 1rem;
+}
+
+.post-body :is(h1, h2, h3, h4, h5, h6)::after {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 100%;
+  height: 1px;
+  margin-inline: 0.75rem -100%;
+  background: var(--line);
+}
+
+/* A heading on the home page is a section label rather than a heading */
+.home-page .post-body h2 {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.post-body blockquote {
+  font-style: italic;
+  color: var(--muted);
+  border-left: 2px solid var(--rule);
+}
+
+/* Callouts: a thin rule and a tracked label, like the headings, in inks mixed
+   for the paper rather than Obsidian's screen colours */
+.post-body aside[data-callout] {
+  border-left-width: 2px;
+  background-color: color-mix(in srgb, var(--callout-color) 6%, transparent);
+  padding: 0.75rem 1rem;
+}
+
+.post-body aside[data-callout] [data-callout-title] {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-block-end: 0.25rem;
+}
+
+.post-body [data-callout="note"],
+.post-body [data-callout="info"],
+.post-body [data-callout="todo"] { --callout-color: #3b6fa3; }
+.post-body [data-callout="abstract"],
+.post-body [data-callout="tip"] { --callout-color: var(--color-accent); }
+.post-body [data-callout="success"] { --callout-color: #4b7d45; }
+.post-body [data-callout="question"],
+.post-body [data-callout="warning"] { --callout-color: #9d6a1a; }
+.post-body [data-callout="failure"],
+.post-body [data-callout="danger"],
+.post-body [data-callout="bug"] { --callout-color: #b3443f; }
+.post-body [data-callout="example"] { --callout-color: #6c5aa6; }
+.post-body [data-callout="quote"] { --callout-color: var(--muted); }
+
+@media (prefers-color-scheme: dark) {
+  .post-body [data-callout="note"],
+  .post-body [data-callout="info"],
+  .post-body [data-callout="todo"] { --callout-color: #86aed8; }
+  .post-body [data-callout="success"] { --callout-color: #93c48a; }
+  .post-body [data-callout="question"],
+  .post-body [data-callout="warning"] { --callout-color: #d9ad62; }
+  .post-body [data-callout="failure"],
+  .post-body [data-callout="danger"],
+  .post-body [data-callout="bug"] { --callout-color: #de8a84; }
+  .post-body [data-callout="example"] { --callout-color: #b3a4e0; }
+}
+
+.post-body figcaption.attachment__caption {
+  text-align: left;
+  padding-inline: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.post-body figure.attachment--preview:not(.attachment-gallery *) {
+  display: table;
+  margin-inline: auto;
+}
+
+.post-body figure.attachment--preview:not(.attachment-gallery *) figcaption {
+  display: table-caption;
+  caption-side: bottom;
+}
+
+.post-body img {
+  border-radius: 0.25rem;
+}
+
+.post-body sup[data-footnote-ref] a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.post-body ol[data-footnotes] {
+  position: relative;
+  margin-block-start: 2.5rem;
+  padding: 1.5rem 0 0 1rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.post-body ol[data-footnotes]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--line);
+}
+
+.post-body table {
+  width: 100%;
+  font-size: 0.8125rem;
+}
+
+.post-body :is(th, td) {
+  padding: 0.375rem 0.75rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  color: var(--muted);
+}
+
+.post-body th {
+  background: transparent !important;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom-color: var(--rule);
+}
+
+.post-body :is(th, td):first-child {
+  padding-left: 0;
+  color: var(--color-text);
+}
+
+.post-body th:first-child {
+  color: var(--muted);
+}
+
+.post-body :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.post-body dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem 1rem;
+  margin-block: var(--lexxy-content-margin);
+}
+
+.post-body dd {
+  margin: 0;
+  color: var(--muted);
+  text-align: right;
+}
+
+/* Post navigation: blogs.css sets 0.875em, which compounds on main's small
+   size, so the titles return to body size under tracked labels */
+.post-navigation {
+  font-size: 1em;
+}
+
+.post-navigation-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.post-navigation-previous .post-navigation-label::before { content: "← "; }
+.post-navigation-next .post-navigation-label::after { content: " →"; }
+
+/* Forms: no panel, just a muted line of text and a plain field. Covers the
+   subscribe, contact and search forms, which all carry .form */
+.form {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.email-subscriber-form {
+  max-width: none;
+  margin-inline: 0;
+}
+
+/* These forms sit in the page column, so they line up with the copy instead of
+   carrying a panel's padding, but they still need parting from it */
+.reply-form,
+.contact-form {
+  margin-block: calc(var(--lexxy-content-margin) * 2);
+}
+
+/* The reply page has no title above the form, so it starts at the top */
+.reply-form {
+  margin-block-start: 0;
+}
+
+.reply-form .form-container,
+.contact-form .form-container {
+  padding: 0;
+}
+
+.email-form-container {
+  align-items: flex-start;
+  text-align: left;
+  gap: 0.6rem;
+}
+
+.subscription-description {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.subscription-message {
+  text-align: left;
+}
+
+/* A fieldset carries browser padding and margin, which indents the field */
+.form-fieldset {
+  padding: 0;
+  margin: 0;
+}
+
+/* The subscribe pill keeps its shaded field and joined button */
+.email-subscriber-form input[type="email"] {
+  background: var(--tint);
+  border-color: var(--rule);
+}
+
+.email-subscriber-form input[type="submit"] {
+  background: transparent;
+  color: var(--color-accent);
+  border: 1px solid var(--rule);
+}
+
+.email-subscriber-form input[type="submit"]:hover {
+  background: var(--tint);
+}
+
+/* One field treatment everywhere. The labels carry the theme's voice instead */
+.contact-form :is(input:not([type="submit"]), textarea),
+.reply-form :is(input:not([type="submit"]), textarea),
+.comment-form :is(input:not([type="submit"]), textarea) {
+  background: var(--tint);
+  border-color: var(--rule);
+}
+
+.contact-form label,
+.reply-form label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.form input[type="submit"] {
+  background: transparent;
+  color: var(--color-accent);
+  border: 1px solid var(--rule);
+}
+
+.form input[type="submit"]:hover {
+  background: var(--tint);
+}
+
+/* The fields carry no box, so the actions sit closer to the last one */
+.form-actions {
+  margin-top: 1rem;
+}
+
+/* Post table: year on the left, date on the right, no rules, hover tints the row */
+.posts-titles {
+  display: grid;
+  grid-template-columns: 6.75rem 1fr;
+}
+
+.posts-titles .year-header {
+  grid-column: 1;
+  margin: 0;
+  padding: 0.45rem 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  line-height: calc(1.5 * 0.875rem);
+}
+
+.posts-titles .year-header.has-previous {
+  margin-top: 0.75rem;
+}
+
+.posts-titles .post-row {
+  grid-column: 2;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 -0.5rem;
+  padding: 0.45rem 0.5rem;
+  line-height: 1.5;
+  border-radius: 0.25rem;
+}
+
+.posts-titles .year-header.has-previous + .post-row {
+  margin-top: 0.75rem;
+}
+
+.posts-titles .post-row:hover {
+  background: var(--tint);
+}
+
+.posts-titles .post-row time {
+  order: 1;
+  width: auto;
+  color: var(--muted);
+}
+
+.posts-titles a {
+  color: var(--color-text);
+  font-weight: inherit;
+}
+
+.posts-titles a:hover {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+/* Hovering one row lets the others recede */
+.posts-titles :is(a, time),
+.posts-list :is(a, time) {
+  transition: opacity 0.14s ease;
+}
+
+@media (hover: hover) {
+  .posts-titles:hover .post-row:not(:hover) :is(a, time),
+  .posts-list:hover li:not(:hover) :is(a, time) {
+    opacity: 0.35;
+  }
+}
+
+/* Same table when {{ posts }} or {{ posts_by_year }} is embedded on a page */
+.post-body h2:has(+ .posts-list) {
+  letter-spacing: 0.04em;
+}
+
+ul.posts-list {
+  display: block;
+  margin: 0 -0.5rem var(--lexxy-content-margin);
+}
+
+.posts-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: 0.25rem;
+}
+
+.posts-list li:hover {
+  background: var(--tint);
+}
+
+.posts-list li time {
+  order: 1;
+  color: var(--muted);
+}
+
+.posts-list a {
+  font-weight: inherit;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+@media (max-width: 520px) {
+  .posts-titles {
+    grid-template-columns: 3rem 1fr;
+  }
+}
+
+/* Table of contents: a rail on the left, fixed on wide screens */
+.table-of-contents,
+.table-of-contents ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+
+.table-of-contents {
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--line);
+}
+
+.table-of-contents ol {
+  margin-block-start: 0.4rem;
+  padding-left: 0.75rem;
+}
+
+.table-of-contents li {
+  margin-block-end: 0.4rem;
+}
+
+.table-of-contents a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.table-of-contents a:hover {
+  color: var(--color-text);
+}
+
+@media (min-width: 1080px) {
+  nav {
+    position: fixed;
+    top: 5rem;
+    left: 5rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    padding: 0;
+  }
+
+  .table-of-contents {
+    position: fixed;
+    top: var(--toc-top);
+    left: 5rem;
+    max-width: 10rem;
+  }
+}
+
+@media (max-width: 1080px) {
+  .table-of-contents {
+    margin-block-end: 2rem;
+  }
+}

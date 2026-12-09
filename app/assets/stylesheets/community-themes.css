@@ -1,0 +1,104 @@
+/* Each theme on pagecord.com/themes is a full-width band in its own colours */
+
+.theme-bands {
+  display: grid;
+  gap: 2rem;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+.theme-band {
+  display: grid;
+  gap: 3rem;
+  align-items: center;
+  padding: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 4vw, 3rem);
+  background: var(--band-bg);
+  color: var(--band-text);
+  border: 1px solid color-mix(in srgb, var(--band-text) 14%, transparent);
+  border-radius: 1.75rem;
+  overflow: hidden;
+}
+
+.theme-band-name {
+  margin: 0;
+  font-family: "SourceSerif4Variable", Georgia, serif;
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--band-accent);
+  overflow-wrap: anywhere;
+}
+
+[id="theme-arcade"] { text-shadow: 0 0 0.4rem currentColor, 0 0 1.75rem #ff2bd6; }
+
+.theme-band-byline {
+  margin-top: 1.25rem;
+  font-size: 1.0625rem;
+}
+
+.theme-band-byline a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--band-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.theme-band-description {
+  max-width: 34rem;
+  margin-top: 1.5rem;
+  font-size: 1.1875rem;
+  line-height: 1.6;
+}
+
+.theme-band-button {
+  display: inline-block;
+  margin-top: 2.25rem;
+  padding: 0.65rem 1.1rem;
+  border-radius: 0.5rem;
+  background: var(--band-accent);
+  color: var(--band-bg);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.theme-band-button:hover {
+  opacity: 0.9;
+}
+
+.theme-band-button:focus-visible {
+  outline: 3px solid var(--band-accent);
+  outline-offset: 3px;
+}
+
+.theme-band-shot {
+  padding: 1rem 1.5rem 1.5rem 0.5rem;
+}
+
+.theme-band-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid color-mix(in srgb, var(--band-text) 18%, transparent);
+  border-radius: 0.75rem;
+  box-shadow: 1rem 1rem 0 var(--band-accent);
+  rotate: 1.5deg;
+}
+
+@media (min-width: 64rem) {
+  .theme-band {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .theme-bands > .theme-band:nth-child(even) .theme-band-shot {
+    order: -1;
+    padding: 1rem 0.5rem 1.5rem 1.5rem;
+  }
+
+  .theme-bands > .theme-band:nth-child(even) .theme-band-shot img {
+    box-shadow: -1rem 1rem 0 var(--band-accent);
+    rotate: -1.5deg;
+  }
+}

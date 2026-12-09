@@ -1,0 +1,7 @@
+name: Arcade
+author: Pagecord
+author_url: https://pagecord.com
+added_on: 2026-12-09
+description: A neon level-select screen. Posts are game cartridges on a glowing grid, the newest is the featured release, and a single post plays as a now-playing screen.
+layout: cards_layout
+colours: { bg: "#0b0716", text: "#e8e6ff", accent: "#00f0ff" }
