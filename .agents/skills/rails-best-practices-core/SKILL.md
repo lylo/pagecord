@@ -9,7 +9,7 @@ Use this as the default baseline for Rails work. It is distilled from 37signals 
 
 ## Core Defaults
 
-- Prefer clear, explicit code over clever abstractions. Abstractions must earn their keep; if you cannot point to three or more variations that need it, inline it.
+- Prefer clear, explicit code over clever abstractions. An abstraction earns its place with a second caller, a net deletion, or a bug it fixes; otherwise inline it.
 - Keep controllers thin and put domain behaviour in models.
 - Prefer Rails conventions and built-ins before adding gems.
 - Model state and behaviour with domain concepts, not ad hoc flags.

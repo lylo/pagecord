@@ -190,7 +190,7 @@ background. The sheet's parts are component classes in
 - Use plain branch names without category prefixes (for example `help-dialogs`, not `feature/help-dialogs` or `fix/help-dialogs`)
 - Use plain PR titles without automation prefixes (for example `Help dialogs`, not `[codex] Help dialogs`)
 - **NEVER** add "Co-Authored-By", "Generated with Claude Code", or any AI attribution to commit messages, PR descriptions, or code comments. This is a hard rule – no exceptions.
-- **NEVER** put customer data in commit messages, PR descriptions, code comments, test names, or test data: no subdomains, emails, names, user ids, or Paddle customer ids. Describe the shape of a case ("a cancellation requested weeks before it takes effect"), never the customer it came from. This is a hard rule – no exceptions.
+- Never put customer data in commit messages, PR descriptions, code comments, test names, or test data, because the repository is public: no subdomains, emails, names, user ids, or Paddle customer ids. Describe the shape of a case ("a cancellation requested weeks before it takes effect"), never the customer it came from.
 - Commit to a branch and push it without asking once the change is verified: tests
   pass, or it has been checked against real data, and rubocop is clean. Landing on
   `main` still waits for an explicit instruction.
@@ -288,7 +288,7 @@ bundle exec brakeman             # Security scanner
 - **Cancellation**: `SendCancellationEmailJob` sends appropriate email (subscriber vs free account). `DestroyUserJob` soft-deletes, records an `AccountTombstone` and cancels Paddle; the hard delete comes later (see Storage).
 
 ### Feature Toggles
-- Feature flags are stored on `users.features` as an array column. None is defined at the moment.
+- Feature flags are stored on `users.features` as an array column. `annual` is the only one defined.
 - Define one in `config/features.rb` using the `feature_toggles` gem: `feature :name do |user: nil, blog: nil| ... end`
 - `ApplicationController#current_features` returns `Rails.features.for(user: Current.user, blog: @blog)` and is exposed to controllers/views. In app code prefer `current_features.enabled?(:feature_name)`; in models check `user.features.include?("feature_name")`.
 - Feature-gated app UI should also guard direct routes with a `before_action` and redirect when disabled.
@@ -301,7 +301,7 @@ bundle exec brakeman             # Security scanner
 - **Sluggable**: URL slug generation with reserved words
 - **Taggable**: Tag management with validation, normalization, querying
 - **Verifiable**: Token-based verification with 24h expiry (EmailChangeRequest, SenderEmailAddress)
-- **CssSanitizable**: Custom CSS validation (24KB limit)
+- **CssSanitizable**: Custom CSS validation (32KB limit, `Css::Sanitizer::MAX_CSS_SIZE`)
 
 ### Media Embeds
 
