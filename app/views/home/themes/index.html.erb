@@ -1,0 +1,24 @@
+<% content_for(:title, "Community themes – Pagecord") %>
+<% content_for(:meta_description, "Free designs for Pagecord blogs, made by Pagecord writers and shared under the MIT licence.") %>
+<% content_for :og_image, dynamic_og_image_for_landing_page(title: "Pagecord community themes") %>
+<% content_for :head, stylesheet_link_tag("community-themes") %>
+
+<div class="md:mt-4 mx-auto max-w-2xl w-full ps-2 pe-4 sm:px-4">
+  <h1 class="source-serif font-semibold text-center text-4xl md:text-5xl tracking-tight">Community themes</h1>
+  <p class="mt-4 text-center text-slate-600 dark:text-slate-400">
+    Designs from the Pagecord community, made with custom CSS. Free to use under the <%= link_to "MIT licence", "https://opensource.org/license/mit", class: "underline hover:text-pagecord-accent" %>.
+  </p>
+</div>
+
+<div class="theme-bands mt-16">
+  <% @themes.each do |theme| %>
+    <%= render "band", theme: theme, href: theme_path(theme) %>
+  <% end %>
+</div>
+
+<div class="mx-auto max-w-2xl w-full px-4 py-20 text-center">
+  <h2 class="source-serif font-semibold text-3xl md:text-4xl tracking-tight">Share your theme</h2>
+  <p class="mt-4 text-lg text-slate-600 dark:text-slate-300">
+    <%= link_to "Open an issue on GitHub", "https://github.com/lylo/pagecord/issues/new?template=theme.yml", class: "underline hover:text-pagecord-accent" %> with your blog's address, or email <%= mail_to "hello@pagecord.com", class: "underline hover:text-pagecord-accent" %>. Every theme is reviewed, sometimes tidied up, and published with credit.
+  </p>
+</div>

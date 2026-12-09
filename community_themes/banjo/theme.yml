@@ -1,0 +1,7 @@
+name: Banjo
+author: Olly
+author_url: https://olly.world
+added_on: 2026-12-09
+description: Small type and no chrome. Headings are quiet tracked labels, rows tint as you hover them, and the table of contents sits on a rail beside the post. One teal accent on pale paper.
+layout: title_layout
+colours: { bg: "#fbfcfc", text: "#212121", accent: "#2f6e64" }

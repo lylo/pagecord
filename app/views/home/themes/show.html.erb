@@ -1,0 +1,29 @@
+<% content_for(:title, "#{@theme.name}, a Pagecord theme") %>
+<% content_for(:meta_description, @theme.description) %>
+<% content_for :og_image, dynamic_og_image_for_landing_page(title: "#{@theme.name}, a Pagecord theme") %>
+<% content_for :head, stylesheet_link_tag("community-themes") %>
+
+<div class="theme-bands">
+  <%= render "band", theme: @theme, href: "#use", heading: :h1 %>
+</div>
+
+<div class="mx-auto max-w-3xl w-full px-4 py-16">
+  <h2 id="use" class="source-serif font-semibold text-3xl md:text-4xl tracking-tight">Use this theme</h2>
+  <p class="mt-3 text-slate-600 dark:text-slate-300">
+    <%= @theme.name %> is copyright <%= @theme.added_on.year %> <%= @theme.author %>, free to use under the <%= link_to "MIT licence", "https://opensource.org/license/mit", class: "underline hover:text-pagecord-accent" %>. Custom CSS is a Premium feature.
+  </p>
+
+  <h3 class="mt-10 text-lg font-semibold text-slate-900 dark:text-slate-100">1. Choose the <%= @theme.layout_name %> layout</h3>
+  <p class="mt-2 text-slate-600 dark:text-slate-300">
+    In <%= link_to "Appearance", app_settings_appearance_path, class: "underline hover:text-pagecord-accent" %>, with the Classic design. The CSS sets everything else, colours and font included.
+  </p>
+
+  <h3 class="mt-10 text-lg font-semibold text-slate-900 dark:text-slate-100">2. Paste the CSS</h3>
+  <p class="mt-2 text-slate-600 dark:text-slate-300">
+    Save a copy of your current custom CSS, then paste this into <%= link_to "Custom Code", app_settings_custom_code_path, class: "underline hover:text-pagecord-accent" %> and use Preview to see it on your blog before you save. The <%= link_to "custom CSS guide", "https://help.pagecord.com/custom-css", class: "underline hover:text-pagecord-accent" %> covers changing it to suit you.
+  </p>
+  <div class="mt-4 relative" data-controller="clipboard">
+    <button type="button" class="btn-secondary absolute top-3 end-3" data-clipboard-target="button" data-action="clipboard#copy">Copy</button>
+    <pre class="max-h-[28rem] overflow-auto rounded-lg bg-slate-900 p-5 text-sm text-slate-100 dark:ring-1 dark:ring-slate-800"><code data-clipboard-target="source"><%= @theme.css %></code></pre>
+  </div>
+</div>

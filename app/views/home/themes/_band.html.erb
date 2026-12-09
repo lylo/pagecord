@@ -1,0 +1,13 @@
+<%# locals: (theme:, href:, heading: :h2) %>
+<%= tag.section class: "theme-band", style: theme.band_style, aria: { labelledby: "theme-#{theme.slug}" } do %>
+  <div class="theme-band-text">
+    <%= content_tag heading, theme.name, class: "theme-band-name", id: "theme-#{theme.slug}" %>
+    <p class="theme-band-byline">by <%= link_to theme.author, theme.author_url %></p>
+    <p class="theme-band-description"><%= theme.description %></p>
+    <%= link_to "Use this theme", href, class: "theme-band-button" %>
+  </div>
+
+  <div class="theme-band-shot">
+    <%= image_tag theme.screenshot, alt: "A blog using the #{theme.name} theme", loading: "lazy" %>
+  </div>
+<% end %>

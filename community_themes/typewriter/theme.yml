@@ -1,0 +1,7 @@
+name: Typewriter
+author: Pagecord
+author_url: https://pagecord.com
+added_on: 2026-12-09
+description: A typed manuscript. Every letter looks struck onto the page, headings are typed in bold capitals, posts are separated by a single hash, and links come out in the red half of the ribbon.
+layout: stream_layout
+colours: { bg: "#fbfbf8", text: "#1c1c1c", accent: "#c62f22" }
