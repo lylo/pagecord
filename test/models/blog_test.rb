@@ -379,6 +379,31 @@ class BlogTest < ActiveSupport::TestCase
     blog.update!(title: "New Title")
   end
 
+  test "should purge cloudflare cache when the cache server doesn't answer" do
+    blog = blogs(:joel)
+
+    Rails.stubs(:env).returns(ActiveSupport::EnvironmentInquirer.new("production"))
+    Rails.cache.stubs(:write).returns(false)
+    Rails.cache.stubs(:exist?).returns(false)
+
+    job = mock
+    job.expects(:perform_later).with(blog.id, nil).once
+    PurgeCloudflareCacheJob.expects(:set).with(wait: 5.seconds).returns(job)
+
+    blog.update!(title: "New Title")
+  end
+
+  test "should not purge cloudflare cache again while a purge is already claimed" do
+    blog = blogs(:joel)
+
+    Rails.stubs(:env).returns(ActiveSupport::EnvironmentInquirer.new("production"))
+    Rails.cache.stubs(:write).returns(false)
+    Rails.cache.stubs(:exist?).returns(true)
+    PurgeCloudflareCacheJob.expects(:set).never
+
+    blog.update!(title: "New Title")
+  end
+
   test "a renamed blog purges the cache under its old subdomain too" do
     blog = blogs(:joel)
 

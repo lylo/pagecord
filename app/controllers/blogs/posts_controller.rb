@@ -12,7 +12,7 @@ class Blogs::PostsController < Blogs::BaseController
   skip_forgery_protection only: :not_found
   rescue_from Pagy::RangeError, with: :redirect_to_last_page
 
-  prepend_before_action :ignore_accept_header, only: :index
+  prepend_before_action :ignore_accept_header, only: [ :index, :show ]
   around_action :set_timezone
 
   def index

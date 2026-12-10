@@ -9,6 +9,7 @@ class Blogs::EmbeddedPostsController < Blogs::BaseController
 
   rescue_from Pagy::RangeError, with: :head_gone
 
+  before_action { request.format = :html }
   around_action :set_timezone
 
   def index

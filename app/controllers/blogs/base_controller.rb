@@ -83,7 +83,7 @@ class Blogs::BaseController < ApplicationController
     # Custom domains are not edge-cached (they route through Caddy, not Cloudflare).
     # No-op unless Cloudflare credentials are configured.
     def set_blog_cache_headers
-      return if @blog.password_protected?
+      return if @blog.password_protected? || flash.any?
       return unless default_domain_request?
       return unless Rails.env.production? && ENV["CLOUDFLARE_ZONE_ID"].present? && ENV["CLOUDFLARE_API_TOKEN"].present?
 

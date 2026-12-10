@@ -1569,6 +1569,30 @@ class Blogs::PostsControllerTest < ActionDispatch::IntegrationTest
     assert_includes @response.headers["Cache-Control"], "s-maxage="
   end
 
+  test "should show the posts folder as HTML whatever the Accept header" do
+    @blog.update!(post_url_format: "prefix", post_url_prefix: "notes")
+
+    get "/notes", headers: { "Accept" => "application/rss+xml" }
+
+    assert_equal "text/html; charset=utf-8", @response.content_type
+  end
+
+  test "should not set cache headers while a flash message is waiting" do
+    Rack::Attack.cache.store.clear
+    post email_subscribers_path, params: { email_subscriber: { email: "reader@example.com" } }
+    assert flash.any?
+
+    Rails.stubs(:env).returns(ActiveSupport::EnvironmentInquirer.new("production"))
+    ENV.stubs(:[]).with("CLOUDFLARE_ZONE_ID").returns("zone123")
+    ENV.stubs(:[]).with("CLOUDFLARE_API_TOKEN").returns("token123")
+    ENV.stubs(:[]).with(Not(equals("CLOUDFLARE_ZONE_ID") | equals("CLOUDFLARE_API_TOKEN"))).returns(nil)
+
+    get blog_posts_path
+
+    assert_response :success
+    assert_nil @response.headers["Cache-Tag"]
+  end
+
   test "should not set cache headers on custom domain in production" do
     Rack::Attack.cache.store.clear
     @blog = blogs(:annie)

@@ -161,9 +161,15 @@ class Blog < ApplicationRecord
 
     def purge_cloudflare_cache
       return unless Rails.env.production?
-      return unless saved_change_to_subdomain? || Rails.cache.write("cf_purge:#{id}", true, expires_in: 5.seconds, unless_exist: true)
+      return unless saved_change_to_subdomain? || claim_cloudflare_purge
       # Trailing debounce: coalesce rapid updates (a bulk sync/import) into one
       # purge that fires after the burst, so the final state is never left stale.
       PurgeCloudflareCacheJob.set(wait: 5.seconds).perform_later(id, (subdomain_before_last_save if saved_change_to_subdomain?))
+    end
+
+    # A write the cache server never answered returns false too, so the purge is skipped only when the claim is there.
+    def claim_cloudflare_purge
+      key = "cf_purge:#{id}"
+      Rails.cache.write(key, true, expires_in: 5.seconds, unless_exist: true) || !Rails.cache.exist?(key)
     end
 end
