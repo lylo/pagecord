@@ -94,6 +94,36 @@ class CustomDomainTest < ActiveSupport::TestCase
     assert @blog.valid?
   end
 
+  test "a domain another account released recently is reserved" do
+    blogs(:annie).update!(custom_domain: "example.com")
+    blogs(:annie).update!(custom_domain: nil)
+
+    @blog.custom_domain = "www.example.com"
+
+    assert_not @blog.valid?
+    assert_match "used by another blog recently", @blog.errors[:custom_domain].first
+  end
+
+  test "a released domain is available once the reservation has passed" do
+    blogs(:annie).update!(custom_domain: "example.com")
+    blogs(:annie).update!(custom_domain: nil)
+
+    travel CustomDomain::RELEASED_DOMAIN_RESERVATION + 1.day do
+      @blog.custom_domain = "example.com"
+
+      assert @blog.valid?
+    end
+  end
+
+  test "the account that released a domain can use it on another of its blogs" do
+    @blog.update!(custom_domain: "example.com")
+    @blog.update!(custom_domain: nil)
+
+    blogs(:joel_notes).custom_domain = "example.com"
+
+    assert blogs(:joel_notes).valid?
+  end
+
   test "find_by_domain_with_www_fallback should return nil for blank domain" do
     result = Blog.find_by_domain_with_www_fallback("")
     assert_nil result

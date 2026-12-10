@@ -1,6 +1,8 @@
 module CustomDomain
   extend ActiveSupport::Concern
 
+  RELEASED_DOMAIN_RESERVATION = 90.days
+
   included do
     has_many :custom_domain_changes, dependent: :destroy
 
@@ -11,6 +13,7 @@ module CustomDomain
 
     validate :restricted_domain
     validate :www_variant_available, if: :custom_domain_changed?
+    validate :not_released_by_another_account, if: :custom_domain_changed?
   end
 
   class_methods do
@@ -85,6 +88,17 @@ module CustomDomain
 
       if variant && Blog.where.not(id: id).exists?(custom_domain: variant)
         errors.add(:custom_domain, :taken)
+      end
+    end
+
+    def not_released_by_another_account
+      return if custom_domain.blank?
+
+      names = [ custom_domain.downcase, self.class.www_variant(custom_domain.downcase) ].compact
+      changes = CustomDomainChange.where(custom_domain: names).where.not(blog: user.all_blogs)
+
+      if changes.any? { |change| change.released_at&.after?(RELEASED_DOMAIN_RESERVATION.ago) }
+        errors.add(:custom_domain, "was used by another blog recently. Get in touch if it's yours")
       end
     end
 
