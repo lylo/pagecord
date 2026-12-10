@@ -15,7 +15,7 @@ class AccessRequests::VerificationsController < ApplicationController
       PlausibleEventJob.perform_later("Signup verified", url: root_url, user_agent: request.user_agent.to_s, ip: request.ip)
     end
 
-    access_request.accept!
+    access_request.accept! if access_request.pending?
 
     sign_in @user
 

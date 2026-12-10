@@ -65,6 +65,16 @@ class EmailChangeRequestTest < ActiveSupport::TestCase
     assert_not_nil request.accepted_at
   end
 
+  test "accept! removes the user's login links, used or not" do
+    user = users(:joel)
+    user.access_requests.create!
+    user.access_requests.create!(accepted_at: 1.minute.ago)
+
+    EmailChangeRequest.create!(user: user, new_email: "to_accept@example.com").accept!
+
+    assert_empty user.access_requests.reload
+  end
+
   test "validates new_email is not already taken by another user" do
     request = EmailChangeRequest.new(
       user: users(:joel),

@@ -41,6 +41,14 @@ class AccessRequests::VerificationsControllerTest < ActionDispatch::IntegrationT
     assert_redirected_to app_posts_path
   end
 
+  test "reopening a used link does not extend its 5 minutes" do
+    access_request = users(:joel).access_requests.create!(accepted_at: 4.minutes.ago)
+
+    assert_no_changes -> { access_request.reload.accepted_at } do
+      get access_request_verification_url(access_request.token)
+    end
+  end
+
   test "should not re-verify access request after 5 minutes" do
     user = users(:joel)
     access_request = user.access_requests.create!(accepted_at: 6.minutes.ago)

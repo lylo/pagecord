@@ -9,7 +9,7 @@ class EmailChangeRequest < ApplicationRecord
   def accept!
     transaction do
       user.update!(email: new_email)
-      user.access_requests.pending.delete_all
+      user.access_requests.delete_all
       super
     end
   end

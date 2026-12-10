@@ -72,6 +72,17 @@ class PasswordResetsControllerTest < ActionDispatch::IntegrationTest
     assert @user.reload.authenticate("newpass123456")
   end
 
+  test "update removes the user's login links" do
+    @user.access_requests.create!(accepted_at: 1.minute.ago)
+    access_request = @user.access_requests.create!(purpose: "password_reset")
+
+    patch password_reset_url(access_request.token), params: {
+      user: { password: "newpass123456", password_confirmation: "newpass123456" }
+    }
+
+    assert_empty @user.access_requests.reload
+  end
+
   test "a password reset signs out a session started before it" do
     get access_request_verification_url(@user.access_requests.create!.token)
     get app_posts_url

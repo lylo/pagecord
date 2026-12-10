@@ -28,7 +28,7 @@ class PasswordResetsController < ApplicationController
 
   def update
     if @user.update(password_params)
-      @access_request.accept!
+      @user.access_requests.delete_all
       sign_in @user
       redirect_to app_root_path, notice: "Password updated successfully"
     else
