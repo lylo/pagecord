@@ -39,6 +39,20 @@ class Home::SpotlightControllerTest < ActionDispatch::IntegrationTest
     assert_no_match blog.subdomain, response.body
   end
 
+  test "a blog made private after its posts were picked drops out of the feed" do
+    blog = blogs(:joel)
+    ids = Blog.spotlit_posts.where(blog: blog).pluck(:id)
+    assert ids.any?
+    Rails.stubs(:cache).returns(ActiveSupport::Cache::MemoryStore.new)
+    Rails.cache.write([ "public_spotlight", "recent" ], ids)
+    blog.update!(password: "letmein")
+
+    get spotlight_path(tab: "recent", format: :rss)
+
+    assert_response :success
+    assert_no_match blog.subdomain, response.body
+  end
+
   test "excludes blogs from recently created users from recent" do
     travel_to Time.zone.parse("2026-04-07 12:00:00") do
       blog = blogs(:joel)

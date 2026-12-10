@@ -31,11 +31,11 @@ class Home::SpotlightController < ApplicationController
     end
 
     def spotlight_posts
-      Post.in_order_of(:id, spotlight_post_ids).includes(:blog)
+      Blog.spotlit_posts.in_order_of(:id, spotlight_post_ids).includes(:blog)
     end
 
     def feed_posts
-      Post.in_order_of(:id, spotlight_post_ids).for_blog_render.includes(blog: :user)
+      Blog.spotlit_posts.in_order_of(:id, spotlight_post_ids).for_blog_render.includes(blog: :user)
     end
 
     def spotlight_refresh_window
