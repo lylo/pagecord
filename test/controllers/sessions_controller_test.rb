@@ -142,6 +142,12 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_not_equal planted, session.id.to_s
   end
 
+  test "signup attribution is capped so it cannot fill the session cookie" do
+    get root_url, params: { utm_source: "r" * 3000 }
+
+    assert_equal 100, session[:signup_attribution]["utm_source"].length
+  end
+
   test "signing in keeps signup attribution across the session reset" do
     user = users(:joel)
     user.update!(password: "TestPass1234", password_confirmation: "TestPass1234")

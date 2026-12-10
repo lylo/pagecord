@@ -3,6 +3,7 @@ module AttributionTrackable
 
   SIGNUP_ATTRIBUTION_PARAMS = %w[utm_source utm_campaign].freeze
   SIGNUP_ATTRIBUTION_TTL = 24.hours
+  SIGNUP_ATTRIBUTION_MAX_LENGTH = 100
 
   included do
     before_action :capture_signup_attribution
@@ -15,6 +16,7 @@ module AttributionTrackable
       return if signup_attribution.present?
 
       attribution = params.slice(*SIGNUP_ATTRIBUTION_PARAMS).permit(*SIGNUP_ATTRIBUTION_PARAMS).to_h.compact_blank
+        .transform_values { it.first(SIGNUP_ATTRIBUTION_MAX_LENGTH) }
       return if attribution.blank?
 
       session[:signup_attribution] = attribution.merge("expires_at" => SIGNUP_ATTRIBUTION_TTL.from_now.iso8601)
