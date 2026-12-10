@@ -11,6 +11,16 @@ class CommunityThemeTest < ActiveSupport::TestCase
     end
   end
 
+  test "every theme's extras save as a blog's body code" do
+    blog = blogs(:joel)
+
+    CommunityTheme.all.filter_map(&:extras).each do |extras|
+      blog.custom_body_html = extras
+
+      assert blog.valid?, blog.errors.full_messages.to_sentence
+    end
+  end
+
   test "every theme names a blog layout" do
     CommunityTheme.all.each { assert_includes Blog.layouts.keys, it.layout, it.slug }
   end

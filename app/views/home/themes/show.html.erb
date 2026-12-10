@@ -26,4 +26,15 @@
     <button type="button" class="btn-secondary absolute top-3 end-3" data-clipboard-target="button" data-action="clipboard#copy">Copy</button>
     <pre class="max-h-[28rem] overflow-auto rounded-lg bg-slate-900 p-5 text-sm text-slate-100 dark:ring-1 dark:ring-slate-800"><code data-clipboard-target="source"><%= @theme.css %></code></pre>
   </div>
+
+  <% if @theme.extras %>
+    <h3 class="mt-10 text-lg font-semibold text-slate-900 dark:text-slate-100">One more thing</h3>
+    <p class="mt-2 text-slate-600 dark:text-slate-300">
+      Subscribers can add a score HUD, achievements and 8-bit sound. Paste this at the end of your body code in <%= link_to "Custom Code", app_settings_custom_code_path, class: "underline hover:text-pagecord-accent" %>.
+    </p>
+    <div class="mt-4 relative" data-controller="clipboard">
+      <button type="button" class="btn-secondary absolute top-3 end-3" data-clipboard-target="button" data-action="clipboard#copy">Copy</button>
+      <pre class="max-h-[28rem] overflow-auto rounded-lg bg-slate-900 p-5 text-sm text-slate-100 dark:ring-1 dark:ring-slate-800"><code data-clipboard-target="source"><%= @theme.extras %></code></pre>
+    </div>
+  <% end %>
 </div>

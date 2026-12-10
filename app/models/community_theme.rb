@@ -25,6 +25,10 @@ class CommunityTheme < Data.define(:slug, :name, :author, :author_url, :added_on
     CSS
   end
 
+  def extras
+    ROOT.join(slug, "body.html").then { it.read if it.exist? }
+  end
+
   def layout_name
     layout.delete_suffix("_layout").capitalize
   end
