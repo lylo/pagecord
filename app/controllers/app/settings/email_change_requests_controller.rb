@@ -1,4 +1,6 @@
 class App::Settings::EmailChangeRequestsController < App::BaseController
+  rate_limit to: 3, within: 1.hour, only: :create, by: -> { Current.user.id }
+
   def create
     @email_change_request = Current.user.email_change_requests.new(change_request_params)
 
