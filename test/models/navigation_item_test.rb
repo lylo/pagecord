@@ -79,6 +79,13 @@ class PageNavigationItemTest < ActiveSupport::TestCase
     assert_includes item.errors[:post], "can't be blank"
   end
 
+  test "invalid with another blog's post" do
+    item = PageNavigationItem.new(blog: blogs(:annie), post: @page)
+
+    assert_not item.valid?
+    assert item.errors.of_kind?(:post, :invalid)
+  end
+
   test "link_url returns post path with slug" do
     expected_path = Rails.application.routes.url_helpers.blog_post_path(@page.slug)
     assert_equal expected_path, @nav_item.link_url
