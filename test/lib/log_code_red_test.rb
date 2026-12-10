@@ -72,6 +72,16 @@ class LogCodeRedTest < Minitest::Test
     assert_empty LogCodeRed.alerts({}, rows)
   end
 
+  def test_counts_signups_refused_at_a_blogs_daily_cap
+    entries = subscribe("a", "full.example", "1.1.1.1", "Daily subscriber limit. Request blocked.") +
+      subscribe("b", "full.example", "2.2.2.2", "Tor exit node. Request blocked.")
+
+    row = LogCodeRed.subscribe_rows(LogCodeRed.form_submissions(entries)).first
+
+    assert_equal 2, row[:blocked]
+    assert_equal 1, row[:capped]
+  end
+
   def test_counts_tor_blocks_per_form
     entries = subscribe("a", "blog.example", "1.1.1.1", "Tor exit node. Request blocked.") +
       subscribe("b", "blog.example", "2.2.2.2", "Honeypot field completed. Request blocked.")

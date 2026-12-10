@@ -106,7 +106,7 @@ module LogCodeRed
       subscribes.group_by { |s| s[:host] }.map do |host, group|
         ips = group.map { |s| s[:ip] }.uniq.size
 
-        { host: host, attempts: group.size, ips: ips, blocked: group.count { |s| s[:block] }, confirmations: group.count { |s| s[:confirmation] }, flagged: ips >= SUBSCRIBE_IPS_PER_BLOG }
+        { host: host, attempts: group.size, ips: ips, blocked: group.count { |s| s[:block] }, capped: group.count { |s| s[:block] == "Daily subscriber limit" }, confirmations: group.count { |s| s[:confirmation] }, flagged: ips >= SUBSCRIBE_IPS_PER_BLOG }
       end.sort_by { |row| -row[:attempts] }
     end
 

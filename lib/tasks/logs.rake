@@ -1033,9 +1033,10 @@ namespace :logs do
         { label: "Attempts", width: 9, align: :right },
         { label: "IPs", width: 5, align: :right },
         { label: "Blocked", width: 8, align: :right },
+        { label: "At cap", width: 7, align: :right },
         { label: "Confirmations", width: 13, align: :right }
       ],
-      rows: subscribe_rows.first(15).map { |row| [ row[:host], row[:attempts], row[:ips], row[:blocked], row[:confirmations] ] },
+      rows: subscribe_rows.first(15).map { |row| [ row[:host], row[:attempts], row[:ips], row[:blocked], row[:capped], row[:confirmations] ] },
       highlight: ->(row) { subscribe_rows.find { |r| r[:host] == row[0] }[:flagged] }
     )
   end
