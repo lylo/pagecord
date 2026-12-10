@@ -108,6 +108,18 @@ class CustomNavigationItemTest < ActiveSupport::TestCase
     assert_includes item.errors[:label], "can't be blank"
   end
 
+  test "invalid with a script url" do
+    item = CustomNavigationItem.new(blog: @blog, label: "Test", url: " JavaScript:alert(1)")
+
+    assert_not item.valid?
+    assert_nil item.link_url
+  end
+
+  test "valid with mailto and absolute urls" do
+    assert CustomNavigationItem.new(blog: @blog, label: "Email", url: "mailto:hello@example.com").valid?
+    assert CustomNavigationItem.new(blog: @blog, label: "Site", url: "https://example.com/about").valid?
+  end
+
   test "invalid without url" do
     item = CustomNavigationItem.new(blog: @blog, label: "Test")
     assert_not item.valid?
