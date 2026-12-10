@@ -1,6 +1,8 @@
 namespace :email do
   desc "Loads .eml files from a directory (DIR) or a single file (FILE) into PostsMailbox"
   task load: :environment do
+    abort "email:load only runs in development" unless Rails.env.development?
+
     ActiveJob::Base.queue_adapter = :async
 
     ENV["PAGECORD_RECIPIENT"] ="joel_gf35jsue@post.pagecord.com"
