@@ -194,7 +194,6 @@ GEM
       multipart-post (~> 2.0)
     faraday-net_http (3.5.0)
       net-http (~> 0.5)
-    fastimage (2.4.3)
     feature_toggles (1.2.1)
     ffi (1.17.4-aarch64-linux-gnu)
     ffi (1.17.4-aarch64-linux-musl)
@@ -553,7 +552,6 @@ DEPENDENCIES
   debug
   discard (~> 2.0)
   faker
-  fastimage
   feature_toggles
   htmlentities
   httparty

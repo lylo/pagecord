@@ -1,41 +1,28 @@
 require "test_helper"
-require "mocha/minitest"
 
 class Html::ImageUnfurlTest < ActiveSupport::TestCase
   test "should unfurl image url from plain text" do
-    FastImage.stubs(:size).returns([ 800, 600 ])
-    FastImage.stubs(:type).returns(:jpeg)
-
     unfurl = Html::ImageUnfurl.new
     html = unfurl.transform("https://example.com/image.jpg")
     assert_equal "<img src=\"https://example.com/image.jpg\" pagecord=\"true\">", html
   end
 
   test "should unfurl image url from HTML" do
-    FastImage.stubs(:size).returns([ 800, 600 ])
-    FastImage.stubs(:type).returns(:jpeg)
-
     unfurl = Html::ImageUnfurl.new
     html = unfurl.transform("<div><a href=\"https://example.com/image.jpg\">https://example.com/image.jpg</a></div>")
     assert_equal "<div><img src=\"https://example.com/image.jpg\" pagecord=\"true\"></div>", html
   end
 
-  test "should not unfurl enormous image" do
-    FastImage.stubs(:size).returns([ 5001, 600 ])
-    FastImage.stubs(:type).returns(:jpeg)
+  test "should not unfurl a link that doesn't end in an image extension" do
+    html = "<div><a href=\"https://example.com/image\">https://example.com/image</a></div>"
 
-    unfurl = Html::ImageUnfurl.new
-    html = unfurl.transform("<div><a href=\"https://example.com/image.jpg\">https://example.com/image.jpg</a></div>")
-    assert_equal "<div><a href=\"https://example.com/image.jpg\">https://example.com/image.jpg</a></div>", html
+    assert_equal html, Html::ImageUnfurl.new.transform(html)
   end
 
-  test "should not unfurl unknown image type" do
-    FastImage.stubs(:size).returns([ 800, 600 ])
-    FastImage.stubs(:type).returns(:blah)
-
-    unfurl = Html::ImageUnfurl.new
-    html = unfurl.transform("<div><a href=\"https://example.com/image.jpg\">https://example.com/image.jpg</a></div>")
-    assert_equal "<div><a href=\"https://example.com/image.jpg\">https://example.com/image.jpg</a></div>", html
+  test "should not unfurl an image at an IP address or a local hostname" do
+    %w[ http://127.0.0.1/image.jpg http://[::1]/image.jpg http://localhost/image.jpg http://intranet/image.jpg ].each do |url|
+      assert_equal url, Html::ImageUnfurl.new.transform(url)
+    end
   end
 
   test "should not unfurl URLs without a host" do

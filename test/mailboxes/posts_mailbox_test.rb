@@ -193,9 +193,6 @@ class PostsMailboxTest < ActionMailbox::TestCase
   end
 
   test "should correctly store blank subject, image in HTML body" do
-    FastImage.stubs(:size).returns([ 800, 600 ])
-    FastImage.stubs(:type).returns(:jpeg)
-
     user = users(:joel)
 
     mail = Mail.new do

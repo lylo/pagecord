@@ -1,7 +1,8 @@
-require "fastimage"
-
 module Html
   class ImageUnfurl < Transformation
+    IMAGE_PATH = /\.(jpe?g|png|gif|webp|svg)\z/i
+    HOSTNAME = /\A([a-z0-9-]+\.)+[a-z]{2,}\z/i
+
     def transform(html)
       document = Nokogiri::HTML.fragment(html)
 
@@ -10,11 +11,11 @@ module Html
 
         if node.text? && node.parent&.name != "a"
           URI.extract(node.content, [ "http", "https" ]).each do |url|
-            if valid_image?(url)
+            if image_url?(url)
               replace_url_with_image(document, node, url)
             end
           end
-        elsif node.name == "a" && href.present? && node.content.include?(href) && valid_image?(href)
+        elsif node.name == "a" && href.present? && node.content.include?(href) && image_url?(href)
           replace_anchor_with_image(document, node)
         end
       end
@@ -24,33 +25,11 @@ module Html
 
     private
 
-      MAX_WIDTH = 5000
-      MAX_HEIGHT = 5000
-
-      def valid_image?(url)
-        sanitized_url = sanitize_url(url)
-        return false if sanitized_url.blank?
-
-        # Ensure URL has a valid host before making HTTP request
-        uri = URI.parse(sanitized_url)
-        return false if uri.host.blank?
-
-        size = FastImage.size(sanitized_url)
-        type = FastImage.type(sanitized_url)
-
-        valid_type = %i[jpeg jpg webp png gif svg].include?(type)
-        valid_size = size.present? && size[0] <= MAX_WIDTH && size[1] <= MAX_HEIGHT
-
-        valid_type && valid_size
-      rescue FastImage::UnknownImageType, FastImage::ImageFetchFailure, URI::InvalidURIError
-        false
-      end
-
-      def sanitize_url(url)
+      def image_url?(url)
         uri = URI.parse(url)
-        CGI.escapeHTML(uri.to_s)
-      rescue URI::Error
-        ""
+        uri.is_a?(URI::HTTP) && uri.host.to_s.match?(HOSTNAME) && uri.path.match?(IMAGE_PATH)
+      rescue URI::InvalidURIError
+        false
       end
 
       def replace_url_with_image(document, node, url)
