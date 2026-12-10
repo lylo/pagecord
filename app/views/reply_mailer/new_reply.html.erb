@@ -18,7 +18,7 @@
   </p>
 
   <div>
-    <%= auto_link(simple_format(@reply.message)) %>
+    <%= auto_link(simple_format(@reply.message, {}, sanitize_options: { tags: [] })) %>
   </div>
 </div>
 

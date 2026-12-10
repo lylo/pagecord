@@ -31,6 +31,14 @@ class ReplyMailerTest < ActionMailer::TestCase
     assert_match "Great post! Keep it up.\r\n\r\nI especially liked", text_part.body.encoded
   end
 
+  test "a reply's markup is removed" do
+    reply = post_replies(:test)
+    reply.update!(message: '<a href="https://evil.example">https://pagecord.com</a><img src="https://evil.example/open.gif">')
+    html = ReplyMailer.with(reply: reply).new_reply.html_part.body.to_s
+
+    assert_no_match "evil.example", html
+  end
+
   test "renders in the blog's language" do
     reply = post_replies(:test)
     reply.post.blog.update!(locale: "es")

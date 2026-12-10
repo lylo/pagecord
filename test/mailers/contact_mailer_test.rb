@@ -35,6 +35,16 @@ class ContactMailerTest < ActionMailer::TestCase
     assert_match "Hello, I love your blog!", email.text_part.body.to_s
   end
 
+  test "a message's markup is removed and its plain urls still link" do
+    @contact_message.update!(message: '<div style="font-size:20px">Payment failed</div><a href="https://evil.example">https://pagecord.com</a><img src="https://evil.example/open.gif"> see https://example.com/page')
+    html = ContactMailer.with(contact_message: @contact_message).new_message.html_part.body.to_s
+
+    assert_no_match "evil.example", html
+    assert_no_match "font-size", html
+    assert_match "Payment failed", html
+    assert_match '<a href="https://example.com/page"', html
+  end
+
   test "renders in the blog's language" do
     @contact_message.blog.update!(locale: "es")
 

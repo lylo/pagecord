@@ -13,7 +13,7 @@
   </p>
 
   <div>
-    <%= auto_link(simple_format(@contact_message.message)) %>
+    <%= auto_link(simple_format(@contact_message.message, {}, sanitize_options: { tags: [] })) %>
   </div>
 </div>
 
