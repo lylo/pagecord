@@ -29,6 +29,19 @@ class Blogs::AccessControllerTest < ActionDispatch::IntegrationTest
     assert_no_match post.title, response.body
   end
 
+  test "the gate leaves out the blog's custom head and body code" do
+    @blog.update!(password: "letmein", custom_head_html: "<meta name=\"owner-head\">", custom_body_html: "<div id=\"owner-body\"></div>")
+
+    get blog_posts_path
+    assert_no_match "owner-head", response.body
+    assert_no_match "owner-body", response.body
+
+    post blog_access_path, params: { password: "letmein" }
+    get blog_posts_path
+    assert_match "owner-head", response.body
+    assert_match "owner-body", response.body
+  end
+
   test "the gate is in the blog's language" do
     @blog.update!(password: "letmein", locale: "pt")
 

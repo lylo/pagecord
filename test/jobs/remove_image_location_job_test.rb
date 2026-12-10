@@ -46,6 +46,16 @@ class RemoveImageLocationJobTest < ActiveSupport::TestCase
     end
   end
 
+  test "removes GPS from a photo uploaded as image/jpg" do
+    blob = ActiveStorage::Blob.create_and_upload!(io: file_fixture("gps.jpg").open, filename: "gps.jpg", content_type: "image/jpg", identify: false)
+
+    RemoveImageLocationJob.perform_now(blob)
+
+    blob.reload.open do |file|
+      assert_empty Vips::Image.new_from_file(file.path).get_fields.grep(/\Aexif-ifd3-/)
+    end
+  end
+
   test "leaves a photo without location untouched" do
     blob = upload "tiny.jpg"
     ActiveStorage::Blob.any_instance.expects(:upload).never

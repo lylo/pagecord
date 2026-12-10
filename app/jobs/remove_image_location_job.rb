@@ -3,7 +3,7 @@
 class RemoveImageLocationJob < ApplicationJob
   class UnwritableImage < StandardError; end
 
-  CONTENT_TYPES = %w[ image/jpeg image/png image/webp ].freeze
+  CONTENT_TYPES = %w[ image/jpeg image/jpg image/png image/webp ].freeze
 
   # Reads stdin and writes stdout, so exiftool goes by the bytes rather than a filename that may not match them
   REMOVE_GPS = %w[ exiftool -quiet -ignoreMinorErrors -gps:all= -xmp:gps*= -o - - ].freeze
