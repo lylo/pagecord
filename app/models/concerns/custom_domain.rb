@@ -10,6 +10,7 @@ module CustomDomain
     validates :custom_domain, uniqueness: true, allow_blank: true, format: { with: /\A(?!:\/\/)([a-zA-Z0-9](?:[a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}\z/ }
 
     validate :restricted_domain
+    validate :www_variant_available, if: :custom_domain_changed?
   end
 
   class_methods do
@@ -19,9 +20,12 @@ module CustomDomain
       blog = kept.find_by(custom_domain: domain)
       return blog if blog
 
-      return unless root_domain?(domain)
+      variant = www_variant(domain)
+      kept.find_by(custom_domain: variant) if variant
+    end
 
-      kept.find_by(custom_domain: variant_domain(domain))
+    def www_variant(domain)
+      variant_domain(domain) if root_domain?(domain)
     end
 
     private
@@ -73,6 +77,14 @@ module CustomDomain
 
       if restricted_domains.include?(custom_domain)
         errors.add(:custom_domain, "is restricted")
+      end
+    end
+
+    def www_variant_available
+      variant = self.class.www_variant(custom_domain.downcase) if custom_domain.present?
+
+      if variant && Blog.where.not(id: id).exists?(custom_domain: variant)
+        errors.add(:custom_domain, :taken)
       end
     end
 

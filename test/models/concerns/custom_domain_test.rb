@@ -54,6 +54,46 @@ class CustomDomainTest < ActiveSupport::TestCase
     assert_nil result
   end
 
+  test "the www variant of another blog's domain is taken" do
+    blogs(:annie).update!(custom_domain: "example.com")
+
+    @blog.custom_domain = "WWW.example.com"
+
+    assert_not @blog.valid?
+    assert @blog.errors.of_kind?(:custom_domain, :taken)
+  end
+
+  test "the apex of another blog's www domain is taken" do
+    blogs(:annie).update!(custom_domain: "www.example.co.uk")
+
+    @blog.custom_domain = "example.co.uk"
+
+    assert_not @blog.valid?
+  end
+
+  test "a discarded blog still holds its domain's www variant" do
+    blogs(:annie).update!(custom_domain: "example.com")
+    blogs(:annie).discard!
+
+    @blog.custom_domain = "www.example.com"
+
+    assert_not @blog.valid?
+  end
+
+  test "a blog can move between the apex and www of its own domain" do
+    @blog.update!(custom_domain: "example.com")
+
+    assert @blog.update(custom_domain: "www.example.com")
+  end
+
+  test "a subdomain beside another blog's subdomain is available" do
+    blogs(:annie).update!(custom_domain: "blog.example.com")
+
+    @blog.custom_domain = "www.blog.example.com"
+
+    assert @blog.valid?
+  end
+
   test "find_by_domain_with_www_fallback should return nil for blank domain" do
     result = Blog.find_by_domain_with_www_fallback("")
     assert_nil result
