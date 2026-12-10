@@ -6,6 +6,20 @@ class EmailSubscriberTest < ActiveSupport::TestCase
     assert subscriber.token.present?
   end
 
+  test "a country that is not a two letter code is dropped" do
+    subscriber = EmailSubscriber.new(country: '=HYPERLINK("https://example.com")')
+
+    assert_nil subscriber.country
+    assert_equal "GB", EmailSubscriber.new(country: "GB").country
+  end
+
+  test "the export keeps a spreadsheet from reading a cell as a formula" do
+    blog = blogs(:joel)
+    blog.email_subscribers.create!(email: "=sum@example.com")
+
+    assert_includes blog.email_subscribers.to_csv, "'=sum@example.com"
+  end
+
   test "should be unique for a given blog" do
     blog = blogs(:joel)
 

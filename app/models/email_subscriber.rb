@@ -14,10 +14,12 @@ class EmailSubscriber < ApplicationRecord
     CSV.generate do |csv|
       csv << %w[ email confirmed_at country ]
       order(:created_at).each do |subscriber|
-        csv << [ subscriber.email, subscriber.confirmed_at&.iso8601, subscriber.country ]
+        csv << [ subscriber.email, subscriber.confirmed_at&.iso8601, subscriber.country ].map { it.to_s.sub(/\A(?=[=+\-@\t\r])/, "'") }
       end
     end
   end
+
+  normalizes :country, with: -> { it[/\A[A-Z]{2}\z/] }
 
   validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :email, uniqueness: { scope: :blog_id, message: "is already subscribed to this blog" }
