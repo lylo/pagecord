@@ -91,6 +91,59 @@ class Billing::PaddleEventsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "sub_replacement", subscription.reload.paddle_subscription_id
   end
 
+  test "a new subscription naming another user without their token leaves that user alone" do
+    subscription = subscriptions(:one)
+
+    payload = payload_for("subscription.created", subscription.user)
+    payload["data"]["id"] = "sub_forged"
+    payload["data"]["custom_data"]["user_token"] = users(:vivian).signed_id(purpose: :checkout)
+
+    assert_no_changes -> { subscription.reload.attributes } do
+      post_event payload
+    end
+  end
+
+  test "a new subscription without a token is refused once the changeover has passed" do
+    user = users(:vivian)
+    payload = payload_for("subscription.created", user)
+    payload["data"]["custom_data"].delete("user_token")
+
+    travel_to Billing::PaddleEventsController::UNSIGNED_CHECKOUTS_UNTIL - 1.minute do
+      assert_difference -> { Subscription.where(user: user).count }, 1 do
+        post_event payload
+      end
+    end
+
+    user.subscription.destroy!
+
+    travel_to Billing::PaddleEventsController::UNSIGNED_CHECKOUTS_UNTIL + 1.minute do
+      assert_no_difference -> { Subscription.where(user: user).count } do
+        post_event payload
+      end
+    end
+  end
+
+  test "the plan a checkout names is ignored" do
+    user = users(:vivian)
+    payload = payload_for("subscription.created", user)
+    payload["data"]["custom_data"]["plan"] = "complimentary"
+
+    post_event payload
+
+    assert user.subscription.reload.monthly?
+  end
+
+  test "a payment for another subscription leaves this one alone" do
+    subscription = subscriptions(:one)
+
+    payload = payload_for("transaction.completed", subscription.user)
+    payload["data"]["subscription_id"] = "sub_someone_elses"
+
+    assert_no_changes -> { subscription.reload.next_billed_at } do
+      post_event payload
+    end
+  end
+
   test "a cancellation for a subscription the user has since replaced leaves the new one alone" do
     subscription = subscriptions(:one)
 
@@ -231,10 +284,10 @@ class Billing::PaddleEventsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 3000, user.subscription.reload.unit_price
   end
 
-  test "should set annual plan on subscription.created with annual custom_data" do
+  test "should set annual plan on subscription.created from the price paid" do
     user = users(:vivian)
     payload = payload_for("subscription.created", user)
-    payload["data"]["custom_data"]["plan"] = "annual"
+    payload["data"]["items"][0]["price"]["id"] = Subscription.price_id(:annual)
     json_payload = payload.to_json
 
     post billing_paddle_events_url,
@@ -248,9 +301,10 @@ class Billing::PaddleEventsControllerTest < ActionDispatch::IntegrationTest
     assert user.subscription.reload.annual?
   end
 
-  test "should set monthly plan on subscription.created with monthly custom_data" do
+  test "should set monthly plan on subscription.created from the price paid" do
     user = users(:vivian)
     payload = payload_for("subscription.created.monthly", user)
+    payload["data"]["items"][0]["price"]["id"] = Subscription.price_id(:monthly)
     json_payload = payload.to_json
 
     post billing_paddle_events_url,
@@ -261,26 +315,6 @@ class Billing::PaddleEventsControllerTest < ActionDispatch::IntegrationTest
       }
 
     assert_response :success
-    assert user.subscription.reload.monthly?
-  end
-
-  test "should detect monthly plan from billing cycle when no custom_data plan" do
-    user = users(:vivian)
-    payload = payload_for("subscription.created", user)
-    # Remove the plan from custom_data
-    payload["data"]["custom_data"].delete("plan")
-    # The billing_cycle is already month/1 in the fixture
-    json_payload = payload.to_json
-
-    post billing_paddle_events_url,
-      params: json_payload,
-      headers: {
-        "Content-Type" => "application/json",
-        "Paddle-Signature" => paddle_signature_for(json_payload)
-      }
-
-    assert_response :success
-    # Should fall back to monthly detection based on billing_cycle
     assert user.subscription.reload.monthly?
   end
 
@@ -347,7 +381,7 @@ class Billing::PaddleEventsControllerTest < ActionDispatch::IntegrationTest
   test "should set supporter plan and send welcome email on subscription.created" do
     user = users(:vivian)
     payload = payload_for("subscription.created", user)
-    payload["data"]["custom_data"]["plan"] = "supporter"
+    payload["data"]["items"][0]["price"]["id"] = Subscription.price_id(:supporter)
     json_payload = payload.to_json
 
     assert_enqueued_emails 1 do
@@ -697,11 +731,23 @@ class Billing::PaddleEventsControllerTest < ActionDispatch::IntegrationTest
       assert_response :success
     end
 
+    def post_event(payload)
+      json_payload = payload.to_json
+
+      post billing_paddle_events_url,
+        params: json_payload,
+        headers: { "Content-Type" => "application/json", "Paddle-Signature" => paddle_signature_for(json_payload) }
+
+      assert_response :success
+    end
+
     def payload_for(event_type, user)
       json_payload = File.read(Rails.root.join("test", "fixtures", "billing", "#{event_type}.json"))
       data = JSON.parse(json_payload)
       data["data"]["custom_data"] ||= {}
       data["data"]["custom_data"]["user_id"] = user.id
+      data["data"]["custom_data"]["user_token"] = user.signed_id(purpose: :checkout)
+      data["data"]["subscription_id"] = user.subscription.paddle_subscription_id if data["data"]["subscription_id"] && user.subscription&.paddle_subscription_id
       data["data"]["custom_data"]["blog_subdomain"] = user.blog.subdomain
 
       # Set next_billed_at to be 1 month from now

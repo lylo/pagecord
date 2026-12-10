@@ -40,7 +40,7 @@ module SubscriptionsHelper
         items: [ { priceId: price_id(plan), quantity: 1 } ].to_json,
         allow_logout: false,
         success_url: app_settings_subscriptions_thanks_url(plan: plan),
-        custom_data: { user_id: Current.user.id, blog_subdomain: Current.blog.subdomain, plan: plan }.to_json
+        custom_data: { user_id: Current.user.id, user_token: Current.user.signed_id(purpose: :checkout), blog_subdomain: Current.blog.subdomain, plan: plan }.to_json
       }
     end
 end

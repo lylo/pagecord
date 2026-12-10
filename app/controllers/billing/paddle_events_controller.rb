@@ -7,6 +7,9 @@ module Billing
 
     PADDLE_CONFIG = Rails.application.config_for(:paddle)
 
+    # Checkouts opened before the user token was added carry none. Remove once past.
+    UNSIGNED_CHECKOUTS_UNTIL = Time.utc(2026, 12, 14)
+
     HANDLERS = {
       "subscription.created" => :subscription_created,
       "subscription.updated" => :subscription_updated,
@@ -64,7 +67,7 @@ module Billing
       end
 
       def load_user
-        if (user_id = payload.user_id).present?
+        if (user_id = payload.user_id).present? && checkout_signed?
           @user = User.find_by(id: user_id.to_i)
           @subscription = @user&.subscription
         end
@@ -77,6 +80,15 @@ module Billing
         end
 
         @user
+      end
+
+      # custom_data comes from the buyer's browser, so a new subscription is tied to a
+      # user only by the token signed for them when the checkout was rendered.
+      def checkout_signed?
+        return true unless params[:event_type] == "subscription.created"
+        return Time.current < UNSIGNED_CHECKOUTS_UNTIL if payload.user_token.blank?
+
+        User.find_signed(payload.user_token, purpose: :checkout)&.id == payload.user_id.to_i
       end
 
       def process_event(event)
@@ -94,13 +106,14 @@ module Billing
       end
 
       def for_another_subscription?(event)
-        event.start_with?("subscription.") && event != "subscription.created" &&
+        event != "subscription.created" &&
           @subscription&.paddle_subscription_id.present? &&
+          payload.subscription_id.present? &&
           payload.subscription_id != @subscription.paddle_subscription_id
       end
 
       def subscription_created
-        plan = detect_plan
+        plan = Subscription.plan_from_price_id(payload.price_id)
         @subscription = @user.subscription || Subscription.create!(user: @user, plan: plan)
 
         Rails.logger.info "New subscription #{@user.id} (subscription id: #{@subscription.id})"
@@ -262,12 +275,6 @@ module Billing
         return unless @subscription.saved_change_to_plan? && @subscription.supporter?
 
         Subscription::SupporterWelcomeMailer.welcome(@subscription).deliver_later
-      end
-
-      def detect_plan
-        return payload.checkout_plan if payload.checkout_plan.present?
-
-        payload.monthly_billing_cycle? ? "monthly" : "annual"
       end
 
       def payload

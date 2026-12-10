@@ -65,6 +65,7 @@ module PaddleSimulator
     d = data["data"]
     d["custom_data"] ||= {}
     d["custom_data"]["user_id"] = user.id
+    d["custom_data"]["user_token"] = user.signed_id(purpose: :checkout)
     d["custom_data"]["blog_subdomain"] = user.blog.subdomain
     d["custom_data"]["plan"] = plan if plan.present?
 

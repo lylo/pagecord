@@ -5,7 +5,7 @@ class PaddlePayload
   end
 
   def subscription_id
-    @data[:id]
+    @event_type.to_s.start_with?("transaction.") ? @data[:subscription_id] : @data[:id]
   end
 
   def customer_id
@@ -16,8 +16,8 @@ class PaddlePayload
     @data.dig(:custom_data, :user_id)
   end
 
-  def checkout_plan
-    @data.dig(:custom_data, :plan)
+  def user_token
+    @data.dig(:custom_data, :user_token)
   end
 
   def next_billed_at
@@ -58,12 +58,6 @@ class PaddlePayload
 
   def transaction_unit_price
     required(:details, :line_items, 0, :unit_totals, :total).to_i
-  end
-
-  def monthly_billing_cycle?
-    cycle = @data[:billing_cycle] || @data.dig(:items, 0, :price, :billing_cycle)
-
-    cycle&.dig(:interval) == "month" && cycle&.dig(:frequency) == 1
   end
 
   # Paddle sends a cancellation that runs to the end of the term as an update
