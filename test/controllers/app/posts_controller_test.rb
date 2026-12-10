@@ -396,6 +396,17 @@ class App::PostsControllerTest < ActionDispatch::IntegrationTest
     assert post.reload.open_graph_image.attached?
   end
 
+  test "an open graph image that is not an image is refused" do
+    user = users(:joel)
+    login_as user
+    post = user.blog.posts.first
+
+    patch app_post_url(post), params: { post: { open_graph_image: fixture_file_upload("document.pdf", "image/png") } }
+
+    assert_response :unprocessable_entity
+    assert_not post.reload.open_graph_image.attached?
+  end
+
   test "should update post with open_graph_image_suppressed" do
     user = users(:joel)
     login_as user

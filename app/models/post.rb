@@ -26,6 +26,7 @@ class Post < ApplicationRecord
   validate :content_present
   validate :content_size_within_limit, if: -> { content.changed? }
   validates_with UploadQuota::Validator
+  validate :open_graph_image_format
   validate :title_present_for_pages
   validate :one_home_page, on: :create
   validates :link_url, format: { with: %r{\Ahttps?://\S+\z}, message: "must be a full web address, starting with https://" }, allow_nil: true
@@ -266,6 +267,15 @@ class Post < ApplicationRecord
       # A home page is a landing page, never scheduled — a future published_at
       # would make it pending and drop the blog to its empty "nothing to read" state.
       self.published_at = Time.current if home_page? && published_at&.future?
+    end
+
+    def open_graph_image_format
+      return unless open_graph_image.attachment&.new_record?
+
+      limit = UploadLimits::CONTENT_TYPES[open_graph_image.blob.content_type]
+      unless Blog::AVATAR_CONTENT_TYPES.include?(open_graph_image.blob.content_type) && open_graph_image.blob.byte_size <= limit
+        errors.add(:open_graph_image, "must be a JPEG, PNG or WebP image of 10MB or less")
+      end
     end
 
     def content_size_within_limit
