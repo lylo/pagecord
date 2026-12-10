@@ -1,6 +1,6 @@
 Hi 👋
 
-Your email address (<%= @sender_email_address.email %>) has been added as a sender address for <%= @blog.display_name %>. Please click the link below to accept this request:
+Your email address (<%= @sender_email_address.email %>) has been added as a sender address for the Pagecord blog <%= @blog.subdomain %>. Please click the link below to accept this request:
 
 <%= app_settings_sender_email_addresses_verification_url(token: @sender_email_address.token_digest) %>
 

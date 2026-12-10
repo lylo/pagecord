@@ -5,7 +5,7 @@ class SenderEmailAddressMailer < CloudflareMailer
 
     mail(
       to: @sender_email_address.email,
-      subject: "Verify your sender email address for #{@blog.display_name}"
+      subject: "Verify your sender email address for the Pagecord blog #{@blog.subdomain}"
     )
   end
 end
