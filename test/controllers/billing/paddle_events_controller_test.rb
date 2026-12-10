@@ -103,23 +103,13 @@ class Billing::PaddleEventsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a new subscription without a token is refused once the changeover has passed" do
+  test "a new subscription without a token is refused" do
     user = users(:vivian)
     payload = payload_for("subscription.created", user)
     payload["data"]["custom_data"].delete("user_token")
 
-    travel_to Billing::PaddleEventsController::UNSIGNED_CHECKOUTS_UNTIL - 1.minute do
-      assert_difference -> { Subscription.where(user: user).count }, 1 do
-        post_event payload
-      end
-    end
-
-    user.subscription.destroy!
-
-    travel_to Billing::PaddleEventsController::UNSIGNED_CHECKOUTS_UNTIL + 1.minute do
-      assert_no_difference -> { Subscription.where(user: user).count } do
-        post_event payload
-      end
+    assert_no_difference -> { Subscription.where(user: user).count } do
+      post_event payload
     end
   end
 
@@ -141,6 +131,16 @@ class Billing::PaddleEventsControllerTest < ActionDispatch::IntegrationTest
 
     assert_no_changes -> { subscription.reload.next_billed_at } do
       post_event payload
+    end
+  end
+
+  test "an event for a Paddle subscription leaves a user without one alone" do
+    subscription = subscriptions(:one)
+    subscription.update!(plan: :complimentary, paddle_subscription_id: nil)
+
+    assert_no_changes -> { subscription.reload.attributes } do
+      post_event payload_for("subscription.updated.plan_change", subscription.user)
+      post_event payload_for("subscription.canceled", subscription.user)
     end
   end
 

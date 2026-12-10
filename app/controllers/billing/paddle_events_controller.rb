@@ -7,9 +7,6 @@ module Billing
 
     PADDLE_CONFIG = Rails.application.config_for(:paddle)
 
-    # Checkouts opened before the user token was added carry none. Remove once past.
-    UNSIGNED_CHECKOUTS_UNTIL = Time.utc(2026, 12, 14)
-
     HANDLERS = {
       "subscription.created" => :subscription_created,
       "subscription.updated" => :subscription_updated,
@@ -86,7 +83,6 @@ module Billing
       # user only by the token signed for them when the checkout was rendered.
       def checkout_signed?
         return true unless params[:event_type] == "subscription.created"
-        return Time.current < UNSIGNED_CHECKOUTS_UNTIL if payload.user_token.blank?
 
         User.find_signed(payload.user_token, purpose: :checkout)&.id == payload.user_id.to_i
       end
@@ -107,7 +103,7 @@ module Billing
 
       def for_another_subscription?(event)
         event != "subscription.created" &&
-          @subscription&.paddle_subscription_id.present? &&
+          @subscription.present? &&
           payload.subscription_id.present? &&
           payload.subscription_id != @subscription.paddle_subscription_id
       end
