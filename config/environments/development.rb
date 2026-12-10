@@ -109,6 +109,6 @@ Rails.application.configure do
   # allow any host in dev
   config.hosts.clear
 
-  # Allow web console from Docker host
-  config.web_console.allowed_ips = %w[172.0.0.0/8 10.0.0.0/8 192.168.0.0/16]
+  # In Docker every request comes from the gateway, and docker-compose.yml publishes the port on this machine only.
+  config.web_console.allowed_ips = %w[172.16.0.0/12 10.0.0.0/8 192.168.0.0/16] if ENV["RUNNING_IN_DOCKER"]
 end
