@@ -27,6 +27,14 @@ class Blogs::PageViewsControllerTest < ActionDispatch::IntegrationTest
     assert page_view.is_unique?
   end
 
+  test "ignores a path too long to be a real url" do
+    assert_no_enqueued_jobs do
+      post blog_page_views_path, params: { path: "/#{"a" * 3000}" }.to_json, headers: json_headers
+    end
+
+    assert_response :no_content
+  end
+
   test "counts a visitor's day in UTC whatever the author's timezone" do
     @blog.user.update!(timezone: "Helsinki")
 
