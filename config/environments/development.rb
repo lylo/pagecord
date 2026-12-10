@@ -106,8 +106,8 @@ Rails.application.configure do
   # Raise error when a before_action's only/except options reference missing actions
   config.action_controller.raise_on_missing_callback_actions = true
 
-  # allow any host in dev
-  config.hosts.clear
+  # Rails already allows localhost and its subdomains. Any other name must be ours, or a blog's custom domain.
+  config.hosts += [ ".#{config.x.domain}", ".pagecord.net", ->(host) { Blog.exists?(custom_domain: host.split(":").first) } ]
 
   # In Docker every request comes from the gateway, and docker-compose.yml publishes the port on this machine only.
   config.web_console.allowed_ips = %w[172.16.0.0/12 10.0.0.0/8 192.168.0.0/16] if ENV["RUNNING_IN_DOCKER"]
