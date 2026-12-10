@@ -6,6 +6,12 @@ class CustomDomains::VerificationsControllerTest < ActionDispatch::IntegrationTe
     assert_response :ok
   end
 
+  test "answers only the proxy on this machine" do
+    get custom_domain_verification_path, params: { domain: "annie.blog" }, env: { "REMOTE_ADDR" => "203.0.113.9" }
+
+    assert_response :not_found
+  end
+
   test "should return not found for nonexistent custom domain" do
     get custom_domain_verification_path, params: { domain: "nonexistent.com" }
     assert_response :unprocessable_content
