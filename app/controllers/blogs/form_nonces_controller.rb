@@ -6,7 +6,7 @@ class Blogs::FormNoncesController < Blogs::BaseController
   # used, and the browser sends it back as a cookie when the form is submitted.
   def create
     session[:form_nonce] ||= SecureRandom.hex(16)
-    cookies[:form_nonce] = session[:form_nonce]
+    cookies[SpamPrevention::FORM_NONCE_COOKIE] = session[:form_nonce]
     head :no_content
   end
 end

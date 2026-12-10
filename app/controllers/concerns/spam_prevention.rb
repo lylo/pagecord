@@ -4,6 +4,7 @@ module SpamPrevention
   include TurnstileHelper
 
   DEFAULT_MINIMUM_FORM_COMPLETION_TIME = 3.seconds
+  FORM_NONCE_COOKIE = Rails.application.config.force_ssl ? "__Host-form_nonce" : "form_nonce"
 
   included do
     before_action :tor_exit_node_check, :form_complete_time_check, :honeypot_check, :suspicious_email_check,
@@ -65,7 +66,7 @@ module SpamPrevention
     # client posting fields scraped from the HTML never does. Blog form
     # controllers declare `before_action :form_nonce_check`.
     def form_nonce_check
-      nonce = cookies[:form_nonce].to_s
+      nonce = cookies[FORM_NONCE_COOKIE].to_s
       return if nonce.present? && ActiveSupport::SecurityUtils.secure_compare(nonce, session[:form_nonce].to_s)
 
       Rails.logger.warn "Form nonce missing. Request blocked."
