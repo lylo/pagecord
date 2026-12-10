@@ -1,25 +1,26 @@
 class Blogs::EmailSubscribers::UnsubscribesController < Blogs::BaseController
-  before_action :load_subscriber, :set_locale
+  before_action :load_subscriber
+  before_action :redirect_to_blog_host, except: :one_click
+  before_action :set_locale
   skip_before_action :load_blog, :validate_user, :enforce_custom_domain, :require_blog_access
   skip_forgery_protection only: [ :one_click ]
+
+  rate_limit to: 20, within: 1.minute, except: :one_click
 
   def show
   end
 
   def create
-    unsubscribe_subscriber
+    @subscriber.destroy!
+    render :show
   end
 
   def one_click
-    unsubscribe_subscriber
+    @subscriber.destroy!
+    head :ok
   end
 
   private
-
-    def unsubscribe_subscriber
-      @subscriber.destroy!
-      render :show
-    end
 
     def load_subscriber
       if @subscriber = EmailSubscriber.find_by(token: params[:token])

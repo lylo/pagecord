@@ -27,7 +27,27 @@ class Blogs::EmailSubscribers::UnsubscribesControllerTest < ActionDispatch::Inte
     end
 
     assert_response :success
-    assert_includes @response.body, "You&#39;re now unsubscribed"
+    assert_empty response.body
+  end
+
+  test "the unsubscribe page moves to the subscriber's own blog from another host" do
+    token = @blog.email_subscribers.first.token
+    host! "#{blogs(:annie).subdomain}.#{Rails.application.config.x.domain}"
+
+    get email_subscriber_unsubscribe_path(token: token)
+
+    assert_redirected_to "http://#{@blog.host}/email_subscribers/#{token}/unsubscribe"
+  end
+
+  test "one click unsubscribe works from a host the blog no longer uses" do
+    token = @blog.email_subscribers.first.token
+    host! "renamed.#{Rails.application.config.x.domain}"
+
+    assert_difference -> { @blog.email_subscribers.count }, -1 do
+      post email_subscriber_one_click_unsubscribe_path(token: token)
+    end
+
+    assert_response :success
   end
 
   test "should show unsubscribe page for a password protected blog without the password" do

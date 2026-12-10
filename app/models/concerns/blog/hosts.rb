@@ -5,6 +5,10 @@ module Blog::Hosts
     custom_domain.presence || "#{subdomain}.#{Rails.application.config.x.domain}"
   end
 
+  def served_on?(host)
+    hosts.include?(host.downcase)
+  end
+
   def external_url?(url)
     url = url.to_s
     uri = URI.parse(url.start_with?("//") ? "https:#{url}" : url)

@@ -15,6 +15,16 @@ class Blogs::EmailSubscribers::ConfirmationsControllerTest < ActionDispatch::Int
     assert_includes @response.body, "Your subscription to"
   end
 
+  test "a confirmation link opened on another blog's host moves to its own blog" do
+    subscriber = blogs(:joel).email_subscribers.create!(email: "new@test.com")
+    host! "#{blogs(:annie).subdomain}.#{Rails.application.config.x.domain}"
+
+    get email_subscriber_confirmation_path(token: subscriber.token)
+
+    assert_redirected_to "http://#{blogs(:joel).host}/email_subscribers/#{subscriber.token}/confirm"
+    assert subscriber.reload.unconfirmed?
+  end
+
   test "should confirm email subscription in the blog's locale" do
     @blog = blogs(:joel)
     @blog.update!(locale: "fr")

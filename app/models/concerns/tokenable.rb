@@ -14,7 +14,7 @@ module Tokenable
 
     def generate_unique_token
       loop do
-        token = SecureRandom.hex(4)
+        token = SecureRandom.hex(16)
         break token unless self.class.exists?(token: token)
       end
     end

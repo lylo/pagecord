@@ -9,6 +9,10 @@ module Blogs::DomainRedirection
       redirect_from_lapsed_custom_domain || redirect_from_default_domain || redirect_to_canonical_custom_domain
     end
 
+    def redirect_to_blog_host
+      redirect_to "#{request.protocol}#{@blog.host}#{request.fullpath}", allow_other_host: true unless @blog.served_on?(request.host)
+    end
+
     def redirect_from_lapsed_custom_domain
       return false unless custom_domain_request? && @blog.custom_domain.present?
       return false if @blog.user.custom_domain_access?
