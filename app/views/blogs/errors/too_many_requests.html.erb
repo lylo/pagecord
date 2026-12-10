@@ -1,4 +1,4 @@
-<%= render "blogs/header", hide_email_form: true, hide_bio: true %>
+<%= render "blogs/header", hide_email_form: true, hide_bio: true if blog_access_granted? %>
 
 <div class="lexxy-content">
   <article class="overflow-auto break-words">

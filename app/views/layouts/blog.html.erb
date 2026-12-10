@@ -7,8 +7,6 @@
     <%= csp_meta_tag %>
     <title><%= page_title %></title>
 
-    <meta name="description" content="<%= meta_description %>">
-
     <% if @blog&.google_site_verification.present? %>
     <meta name="google-site-verification" content="<%= @blog.google_site_verification %>" />
     <% end %>
@@ -17,27 +15,31 @@
     <meta property="og:type" content="<%= page_type %>">
     <meta property="og:url" content="<%= request.original_url %>">
     <meta property="og:title" content="<%= page_title %>">
-    <meta property="og:description" content="<%= meta_description %>">
 
     <meta property="twitter:url" content="<%= request.original_url %>">
     <meta property="twitter:title" content="<%= page_title %>">
-    <meta property="twitter:description" content="<%= meta_description %>">
 
-    <% if has_open_graph_image? %>
-      <meta property="og:image" content="<%= open_graph_image %>">
-      <meta property="twitter:image" content="<%= open_graph_image %>">
-      <% if (image_alt = open_graph_image_alt).present? %>
-        <meta property="og:image:alt" content="<%= image_alt %>">
-        <meta property="twitter:image:alt" content="<%= image_alt %>">
+    <% if blog_access_granted? %>
+      <meta name="description" content="<%= meta_description %>">
+      <meta property="og:description" content="<%= meta_description %>">
+      <meta property="twitter:description" content="<%= meta_description %>">
+
+      <% if has_open_graph_image? %>
+        <meta property="og:image" content="<%= open_graph_image %>">
+        <meta property="twitter:image" content="<%= open_graph_image %>">
+        <% if (image_alt = open_graph_image_alt).present? %>
+          <meta property="og:image:alt" content="<%= image_alt %>">
+          <meta property="twitter:image:alt" content="<%= image_alt %>">
+        <% end %>
+        <meta property="twitter:card" content="summary_large_image">
+      <% else %>
+        <meta property="twitter:card" content="summary">
       <% end %>
-      <meta property="twitter:card" content="summary_large_image">
-    <% else %>
-      <meta property="twitter:card" content="summary">
+
+      <%= render "layouts/structured_data" %>
+
+      <%= render "layouts/identity_links" %>
     <% end %>
-
-    <%= render "layouts/structured_data" %>
-
-    <%= render "layouts/identity_links" %>
     <%= yield :fediverse %>
 
     <link rel="canonical" href="<%= canonical_url %>" />

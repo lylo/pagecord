@@ -171,6 +171,36 @@ class Blogs::AccessControllerTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
+  test "the gate keeps the bio and profile links out of the page head" do
+    @blog.update!(password: "letmein", bio: "Notes for the family only")
+
+    get blog_posts_path
+
+    assert_response :unauthorized
+    assert_no_match "Notes for the family only", response.body
+    assert_select "link[rel=me]", false
+    assert_select "script[type='application/ld+json']", false
+  end
+
+  test "an error page behind the gate leaves out the blog header" do
+    @blog.update!(password: "letmein")
+
+    post blog_access_path, params: { password: "a\r\nb" }
+
+    assert_response :not_found
+    assert_no_match posts(:about).title, response.body
+  end
+
+  test "an unlocked reader's feed is never stored by a cache" do
+    @blog.update!(password: "letmein")
+    post blog_access_path, params: { password: "letmein", return_to: "/" }
+
+    get blog_feed_xml_path
+
+    assert_response :success
+    assert_equal "no-store", response.headers["Cache-Control"]
+  end
+
   test "the gate does not leak the feed token" do
     @blog.update!(password: "letmein")
 

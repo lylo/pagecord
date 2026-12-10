@@ -15,6 +15,7 @@ class Blogs::BaseController < ApplicationController
   # host is moved on rather than shown a password form.
   before_action :load_blog, :set_locale, :validate_user, :enforce_custom_domain, :require_blog_access, :reject_malicious_params
   after_action :set_noindex_header, if: -> { @blog && !@blog.search_indexable? }
+  after_action :no_store, if: -> { @blog&.password_protected? }
 
   rescue_from ActiveRecord::RecordNotFound, with: :render_blog_not_found
   rescue_from ActionController::TooManyRequests, with: :render_too_many_requests
