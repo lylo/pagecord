@@ -1,5 +1,5 @@
 class CloudflareCacheApi
-  def purge_blog(blog)
+  def purge_blog(blog, previous_subdomain = nil)
     zone_id = ENV["CLOUDFLARE_ZONE_ID"]
     api_token = ENV["CLOUDFLARE_API_TOKEN"]
     return unless zone_id.present? && api_token.present?
@@ -10,7 +10,7 @@ class CloudflareCacheApi
         "Authorization" => "Bearer #{api_token}",
         "Content-Type" => "application/json"
       },
-      body: { tags: [ blog.subdomain ] }.to_json
+      body: { tags: [ blog.subdomain, previous_subdomain ].compact }.to_json
     )
 
     unless response.success?

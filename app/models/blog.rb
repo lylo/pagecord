@@ -47,7 +47,7 @@ class Blog < ApplicationRecord
   validate :within_blog_limit, on: :create
 
   before_validation :downcase_subdomain
-  after_commit :purge_cloudflare_cache, on: :update
+  after_commit :purge_cloudflare_cache, on: [ :create, :update ]
 
   validates :subdomain, presence: true, uniqueness: true, length: { minimum: Subdomain::MIN_LENGTH, maximum: Subdomain::MAX_LENGTH }
   validate  :subdomain_valid
@@ -161,9 +161,9 @@ class Blog < ApplicationRecord
 
     def purge_cloudflare_cache
       return unless Rails.env.production?
-      return unless Rails.cache.write("cf_purge:#{id}", true, expires_in: 5.seconds, unless_exist: true)
+      return unless saved_change_to_subdomain? || Rails.cache.write("cf_purge:#{id}", true, expires_in: 5.seconds, unless_exist: true)
       # Trailing debounce: coalesce rapid updates (a bulk sync/import) into one
       # purge that fires after the burst, so the final state is never left stale.
-      PurgeCloudflareCacheJob.set(wait: 5.seconds).perform_later(id)
+      PurgeCloudflareCacheJob.set(wait: 5.seconds).perform_later(id, (subdomain_before_last_save if saved_change_to_subdomain?))
     end
 end
