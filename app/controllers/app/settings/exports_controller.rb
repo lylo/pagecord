@@ -1,5 +1,5 @@
 class App::Settings::ExportsController < App::BaseController
-  rate_limit to: 5, within: 1.day, only: :create, with: :export_limit_reached
+  rate_limit to: 5, within: 1.day, only: :create, by: -> { @blog.id }, with: :export_limit_reached
 
   def index
     @exports = @blog.exports
