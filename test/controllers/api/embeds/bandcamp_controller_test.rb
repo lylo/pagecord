@@ -149,6 +149,17 @@ class Api::Embeds::BandcampControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "should not return a player that isn't on Bandcamp" do
+    bandcamp_url = "https://artist.bandcamp.com/album/test-album"
+    mock_html = %(<html><head><meta property="og:video" content="https://example.com/EmbeddedPlayer/album=1"></head></html>)
+    URI.stubs(:open).with(bandcamp_url, uri_open_options).returns(StringIO.new(mock_html))
+
+    get "/api/embeds/bandcamp", params: { url: bandcamp_url }
+
+    assert_response :unprocessable_entity
+    assert_no_match "example.com", response.body
+  end
+
   test "should reject non-Bandcamp URLs" do
     URI.expects(:open).never
 
