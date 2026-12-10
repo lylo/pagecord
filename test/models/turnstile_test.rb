@@ -46,6 +46,14 @@ class TurnstileTest < ActiveSupport::TestCase
   # page would otherwise parse to a String and block every request.
   test "true when siteverify returns a 502" do
     stub_siteverify(success: false, body: "<html>bad gateway</html>")
+    Sentry.expects(:capture_message).never
+
+    assert Turnstile.verify?("a-token", remote_ip: "203.0.113.1")
+  end
+
+  test "true, and reported, when siteverify refuses the secret key" do
+    stub_siteverify(success: false, code: 400, body: { "success" => false, "error-codes" => [ "missing-input-secret" ] }.to_json)
+    Sentry.expects(:capture_message).with(regexp_matches(/400.*missing-input-secret/))
 
     assert Turnstile.verify?("a-token", remote_ip: "203.0.113.1")
   end
@@ -58,9 +66,10 @@ class TurnstileTest < ActiveSupport::TestCase
 
   private
 
-    def stub_siteverify(success:, body:)
+    def stub_siteverify(success:, body:, code: success ? 200 : 502)
       response = mock("response")
       response.stubs(:success?).returns(success)
+      response.stubs(:code).returns(code)
       response.stubs(:body).returns(body)
       HTTParty.stubs(:post).returns(response)
     end
