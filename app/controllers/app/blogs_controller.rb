@@ -12,7 +12,7 @@ class App::BlogsController < App::BaseController
   def create
     @new_blog = Current.user.blogs.build(blog_params)
 
-    if @new_blog.save
+    if Current.user.with_lock { @new_blog.save }
       session[:current_blog_id] = @new_blog.id
       redirect_to app_root_path, notice: "Blog created"
     else
