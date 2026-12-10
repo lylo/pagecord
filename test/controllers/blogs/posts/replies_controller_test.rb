@@ -14,6 +14,14 @@ class Blogs::Posts::RepliesControllerTest < ActionDispatch::IntegrationTest
     assert_select "textarea#reply_message.autogrow"
   end
 
+  test "a deleted post has no reply form" do
+    @post.discard!
+
+    get new_post_reply_path(@post)
+
+    assert_response :not_found
+  end
+
   test "should get new reply form for custom domain" do
     post = posts(:four)
 
