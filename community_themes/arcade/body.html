@@ -1,0 +1,260 @@
+<style>
+/* Arcade: HUD, CRT, achievements and 8-bit sound */
+body { padding-top: 2.75rem; }
+#crt {
+  position: fixed; inset: 0; z-index: 9990; pointer-events: none;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0,0,0,.2) 3px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.5));
+  animation: crt-flicker 7s infinite;
+}
+@keyframes crt-flicker { 0%, 100% { opacity: 1; } 48% { opacity: 1; } 50% { opacity: .85; } 52% { opacity: 1; } }
+
+#hud {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 9991;
+  display: flex; align-items: center; gap: 1.1rem; padding: .6rem 1rem;
+  font: .55rem/1 "Press Start 2P", monospace; color: #e8e6ff;
+  background: rgba(11,7,22,.94); border-bottom: 2px solid #00f0ff;
+  box-shadow: 0 0 18px rgba(0,240,255,.35);
+}
+#hud b { color: #ffe600; font-weight: 400; }
+#hud .lv b { color: #ff2bd6; }
+#hud .xp { flex: 1; max-width: 13rem; height: .75rem; padding: 2px; border: 2px solid #39ff14; }
+#hud .xp i { display: block; height: 100%; width: 0; background: #39ff14; box-shadow: 0 0 8px #39ff14; transition: width .5s steps(8); }
+#hud button {
+  margin-left: auto; font: inherit; color: #00f0ff; background: none; cursor: pointer;
+  border: 2px solid #00f0ff; padding: .4rem .55rem;
+}
+#hud button[aria-pressed="true"] { color: #0b0716; background: #00f0ff; }
+#hud .rp { position: absolute; left: 0; bottom: -5px; height: 3px; width: 0; background: #ff2bd6; box-shadow: 0 0 8px #ff2bd6; }
+@media (max-width: 40rem) { #hud { gap: .7rem; } #hud .lbl { display: none; } }
+
+#ach {
+  position: fixed; left: 1rem; bottom: 1rem; z-index: 9992; max-width: 19rem;
+  padding: .9rem 1rem; background: #120a26; border: 3px solid #ffe600;
+  box-shadow: 6px 6px 0 #ff2bd6, 0 0 24px rgba(255,230,0,.4);
+  font: .5rem/1.9 "Press Start 2P", monospace; color: #ffe600;
+  transform: translateY(160%); transition: transform .35s steps(6); pointer-events: none;
+}
+#ach.on { transform: none; }
+#ach strong { display: block; color: #00f0ff; font-weight: 400; font-size: .6rem; }
+#ach span { display: block; font: 600 .85rem/1.4 "Chakra Petch", sans-serif; color: #e8e6ff; }
+
+#boot {
+  position: fixed; inset: 0; z-index: 10000; cursor: pointer;
+  display: grid; place-content: center; gap: 1.6rem; text-align: center;
+  background:
+    linear-gradient(rgba(0,240,255,.07) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(0,240,255,.07) 1px, transparent 1px) 0 0 / 32px 32px, #0b0716;
+  font-family: "Press Start 2P", monospace; color: #00f0ff;
+  transition: opacity .4s, transform .4s;
+}
+#boot h2 { margin: 0; font-size: clamp(1.6rem, 7vw, 3.4rem); font-weight: 400; line-height: 1.3;
+  color: #00f0ff; text-shadow: 5px 5px 0 #ff2bd6, 0 0 30px rgba(0,240,255,.7); }
+#boot p { margin: 0; font-size: .7rem; color: #ffe600; animation: arc-blink 1s steps(1) infinite; }
+#boot small { font-size: .5rem; color: #9a93c9; }
+#boot.out { opacity: 0; transform: scale(1.08); pointer-events: none; }
+@keyframes arc-blink { 50% { opacity: 0; } }
+
+body.god .blog-container { animation: god-hue 2.5s linear infinite; }
+@keyframes god-hue { to { filter: hue-rotate(360deg); } }
+
+.heading-toast {
+  border-radius: 0; background: #00f0ff; color: #0b0716;
+  font: .5rem/1.6 "Press Start 2P", monospace; box-shadow: 4px 4px 0 #ff2bd6;
+}
+.heading-link { border-radius: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  #crt, #boot p, body.god .blog-container { animation: none; }
+  #ach, #hud .xp i { transition: none; }
+}
+@media print { #crt, #hud, #ach, #boot { display: none; } body { padding-top: 0; } }
+</style>
+
+<script>
+if (!window.arcadeReady) {
+  window.arcadeReady = true;
+  (function () {
+    var KEY = "pagecord-arcade", PER_LEVEL = 250;
+    var S = { score: 0, visits: 0, read: [], ach: [], snd: false };
+    try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+    var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* ---- 8-bit sound (off until the player turns it on) ---- */
+    var ac;
+    function sfx(notes) {
+      if (!S.snd) return;
+      try {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        var t = ac.currentTime;
+        notes.forEach(function (n) {
+          var o = ac.createOscillator(), g = ac.createGain();
+          o.type = "square"; o.frequency.value = n[0];
+          g.gain.setValueAtTime(0.05, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + n[1]);
+          o.connect(g); g.connect(ac.destination);
+          o.start(t); o.stop(t + n[1]); t += n[1] * 0.85;
+        });
+      } catch (e) {}
+    }
+    var BLIP = [[1046, .04]], COIN = [[988, .08], [1319, .3]],
+        FANFARE = [[523, .1], [659, .1], [784, .1], [1047, .35]],
+        LEVELUP = [[392, .08], [523, .08], [659, .08], [784, .08], [1047, .08], [1568, .3]];
+
+    /* ---- Achievements ---- */
+    var ACH = {
+      start:   ["PLAYER ONE READY", "You entered the arcade"],
+      coin:    ["INSERT COIN", "You pressed START"],
+      first:   ["FIRST CLEAR", "Finished your first post"],
+      combo:   ["COMBO x5", "Finished five posts"],
+      explore: ["EXPLORER", "Visited 10 screens"],
+      owl:     ["NIGHT OWL", "Reading past midnight"],
+      chip:    ["CHIPTUNE", "Turned the sound on"],
+      konami:  ["CHEATER!", "Entered the Konami code"]
+    };
+    var queue = [], busy = false;
+    function toast(title, name, desc) {
+      queue.push([title, name, desc]);
+      if (!busy) nextToast();
+    }
+    function nextToast() {
+      var el = document.getElementById("ach"), item = queue.shift();
+      if (!el || !item) { busy = false; return; }
+      busy = true;
+      el.innerHTML = item[0] + "<strong></strong><span></span>";
+      el.querySelector("strong").textContent = item[1];
+      el.querySelector("span").textContent = item[2];
+      el.classList.add("on"); sfx(FANFARE);
+      setTimeout(function () { el.classList.remove("on"); setTimeout(nextToast, 450); }, 3200);
+    }
+    function unlock(id, bonus) {
+      if (S.ach.indexOf(id) > -1) return;
+      S.ach.push(id);
+      toast("🏆 ACHIEVEMENT UNLOCKED", ACH[id][0], ACH[id][1]);
+      addScore(bonus || 50);
+    }
+
+    /* ---- Score & level ---- */
+    function level() { return Math.floor(S.score / PER_LEVEL) + 1; }
+    function addScore(n) {
+      var before = level();
+      S.score += n; save(); render();
+      if (level() > before) { sfx(LEVELUP); toast("⬆ LEVEL UP", "LEVEL " + level(), "Keep reading to level up again"); }
+    }
+    function render() {
+      var hud = document.getElementById("hud");
+      if (!hud) return;
+      hud.querySelector(".sc b").textContent = String(S.score).padStart(6, "0");
+      hud.querySelector(".lv b").textContent = String(level()).padStart(2, "0");
+      hud.querySelector(".xp i").style.width = (S.score % PER_LEVEL) / PER_LEVEL * 100 + "%";
+      var btn = hud.querySelector("button");
+      btn.textContent = S.snd ? "♪ ON" : "♪ OFF";
+      btn.setAttribute("aria-pressed", S.snd);
+    }
+
+    /* ---- Reading progress on posts ---- */
+    var loadedAt = 0;
+    function progress() {
+      var art = document.querySelector('body[data-page-type="post"] article.post'),
+          bar = document.querySelector("#hud .rp");
+      if (!art || !bar) return;
+      var r = art.getBoundingClientRect();
+      var p = Math.min(1, Math.max(0, (innerHeight - r.top) / r.height));
+      bar.style.width = p * 100 + "%";
+      var slug = document.body.dataset.slug;
+      if (p >= 0.98 && slug && S.read.indexOf(slug) < 0 && Date.now() - loadedAt > 3000) {
+        S.read.push(slug);
+        toast("★ STAGE CLEAR", "+100 POINTS", "You read to the end");
+        addScore(100);
+        if (S.read.length === 1) unlock("first");
+        if (S.read.length === 5) unlock("combo", 200);
+      }
+    }
+    addEventListener("scroll", progress, { passive: true });
+
+    /* ---- Boot screen, once per session ---- */
+    function boot() {
+      var seen;
+      try { seen = sessionStorage.getItem(KEY); sessionStorage.setItem(KEY, 1); } catch (e) { seen = 1; }
+      if (seen || calm) return false;
+      var b = document.createElement("div"), t = document.querySelector(".blog-title a");
+      b.id = "boot";
+      b.innerHTML = "<h2></h2><p>INSERT COIN</p><small>PRESS ANY KEY · © " + new Date().getFullYear() + "</small>";
+      b.querySelector("h2").textContent = (t ? t.textContent.trim() : "ARCADE").toUpperCase();
+      document.body.append(b);
+      var done = false;
+      function go() {
+        if (done) return; done = true; sfx(COIN);
+        b.classList.add("out"); setTimeout(function () { b.remove(); }, 450);
+        removeEventListener("keydown", go);
+      }
+      b.addEventListener("click", go);
+      addEventListener("keydown", go);
+      setTimeout(go, 2600);
+      return true;
+    }
+
+    /* ---- Build the HUD on every Turbo page load ---- */
+    function mount() {
+      var body = document.body;
+      if (!document.getElementById("crt")) {
+        var crt = document.createElement("div"); crt.id = "crt"; body.append(crt);
+        var hud = document.createElement("div"); hud.id = "hud";
+        hud.innerHTML = '<span class="sc"><span class="lbl">1UP </span><b>000000</b></span>' +
+          '<span class="lv"><span class="lbl">LV </span><b>01</b></span>' +
+          '<span class="xp" title="XP to next level"><i></i></span>' +
+          '<button type="button" aria-pressed="false" title="Toggle 8-bit sound">♪ OFF</button>' +
+          '<span class="rp"></span>';
+        body.append(hud);
+        var a = document.createElement("div"); a.id = "ach"; a.setAttribute("role", "status"); body.append(a);
+        hud.querySelector("button").addEventListener("click", function () {
+          S.snd = !S.snd; save(); render();
+          if (S.snd) { sfx(COIN); unlock("chip"); }
+        });
+      }
+      if (window.arcadeGod) body.classList.add("god");
+      S.visits++; addScore(10);
+      loadedAt = Date.now();
+      setTimeout(progress, 3100); progress();
+      var booted = boot();
+      setTimeout(function () {
+        unlock("start");
+        if (S.visits >= 10) unlock("explore");
+        var h = new Date().getHours(); if (h < 5) unlock("owl");
+      }, booted ? 3100 : 900);
+      if (queue.length && !busy) nextToast();
+    }
+    document.addEventListener("turbo:load", mount);
+
+    /* ---- Sounds for hovering and pressing ---- */
+    var lastHover;
+    document.addEventListener("mouseover", function (e) {
+      var el = e.target.closest && e.target.closest(".post-card, nav a, .custom-footer a, .tag-link");
+      if (el && el !== lastHover) sfx(BLIP);
+      lastHover = el;
+    });
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest) return;
+      if (e.target.closest(".custom-footer a")) { sfx(COIN); unlock("coin"); }
+      else if (e.target.closest(".post-card")) sfx(COIN);
+    });
+
+    /* ---- Konami code: ↑ ↑ ↓ ↓ ← → ← → B A ---- */
+    var code = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"], pos = 0;
+    document.addEventListener("keydown", function (e) {
+      var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      pos = k === code[pos] ? pos + 1 : (k === code[0] ? 1 : 0);
+      if (pos === code.length) {
+        pos = 0;
+        window.arcadeGod = !window.arcadeGod;
+        document.body.classList.toggle("god", window.arcadeGod);
+        sfx(LEVELUP);
+        if (window.arcadeGod) toast("⚡ CHEAT MODE", "99 LIVES", "Konami code accepted. Enter it again to switch off");
+        unlock("konami", 500);
+      }
+    });
+  })();
+}
+</script>
