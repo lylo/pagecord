@@ -72,6 +72,28 @@ class PasswordResetsControllerTest < ActionDispatch::IntegrationTest
     assert @user.reload.authenticate("newpass123456")
   end
 
+  test "a password reset signs out a session started before it" do
+    get access_request_verification_url(@user.access_requests.create!.token)
+    get app_posts_url
+    assert_response :success
+
+    @user.update!(password: "newpass123456")
+    get app_posts_url
+
+    assert_redirected_to login_path
+  end
+
+  test "the browser that resets the password stays signed in" do
+    access_request = @user.access_requests.create!(purpose: "password_reset")
+
+    patch password_reset_url(access_request.token), params: {
+      user: { password: "newpass123456", password_confirmation: "newpass123456" }
+    }
+    get app_posts_url
+
+    assert_response :success
+  end
+
   test "update rejects expired token" do
     access_request = @user.access_requests.create!(purpose: "password_reset")
     access_request.update!(expires_at: 2.days.ago)

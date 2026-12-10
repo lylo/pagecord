@@ -18,6 +18,33 @@ class App::Settings::EmailChangeRequests::VerificationsControllerTest < ActionDi
     assert_not_nil request.reload.accepted_at
   end
 
+  test "the browser that confirms an email change stays signed in" do
+    request = @user.email_change_requests.create!(new_email: "new_email@example.com")
+
+    get app_settings_email_change_requests_verification_path(request.token_digest)
+    get edit_app_settings_account_path
+
+    assert_response :success
+  end
+
+  test "an email change signs out a session started before it" do
+    @user.email_change_requests.create!(new_email: "new_email@example.com").accept!
+
+    get edit_app_settings_account_path
+
+    assert_redirected_to login_path
+  end
+
+  test "an email change cancels login links sent to the old address" do
+    login_link = @user.access_requests.create!
+    reset_link = @user.access_requests.create!(purpose: "password_reset")
+
+    @user.email_change_requests.create!(new_email: "new_email@example.com").accept!
+
+    assert_not AccessRequest.exists?(login_link.id)
+    assert_not AccessRequest.exists?(reset_link.id)
+  end
+
   test "should not verify already accepted email change request" do
     request = @user.email_change_requests.create!(
       new_email: "new_email@example.com",

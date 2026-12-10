@@ -14,7 +14,10 @@ module Authentication
     return if session[:user_id].blank?
 
     if user = User.kept.find_by(id: session[:user_id])
-      Current.user = user
+      # Remove after December 2027, once every session started without a fingerprint has expired.
+      session[:credentials] ||= user.credentials_fingerprint
+
+      Current.user = user if session[:credentials] == user.credentials_fingerprint
     end
   end
 
@@ -33,6 +36,7 @@ module Authentication
     carried.each { |key, value| session[key] = value }
 
     session[:user_id] = user.id
+    session[:credentials] = user.credentials_fingerprint
   end
 
   def sign_out

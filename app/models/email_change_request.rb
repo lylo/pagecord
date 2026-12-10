@@ -7,8 +7,11 @@ class EmailChangeRequest < ApplicationRecord
   validate :new_email_not_taken
 
   def accept!
-    user.update!(email: new_email)
-    super
+    transaction do
+      user.update!(email: new_email)
+      user.access_requests.pending.delete_all
+      super
+    end
   end
 
   private

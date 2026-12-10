@@ -14,6 +14,11 @@ module PasswordSecured
     password_digest.present?
   end
 
+  # A session is signed out once this no longer matches the one it was started with.
+  def credentials_fingerprint
+    Digest::SHA256.hexdigest("#{email}:#{password_digest}")
+  end
+
   private
 
     def password_within_byte_limit
