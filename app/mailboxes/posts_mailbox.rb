@@ -2,15 +2,10 @@ class PostsMailbox < ApplicationMailbox
   def process
     return unless mail.to.present? && mail.from.present?
 
-    recipient = ENV["PAGECORD_RECIPIENT"] || mail.to.first.downcase
+    recipient = development_override("PAGECORD_RECIPIENT") || mail.to.first.downcase
     status = recipient.sub!(/\+draft@/, "@") ? :draft : :published
-    from = ENV["PAGECORD_FROM"] || mail.from.first.downcase
-
-    reply_to = if ENV["PAGECORD_REPLYTO"]
-      ENV["PAGECORD_REPLYTO"]
-    else
-      mail.reply_to&.first&.downcase
-    end
+    from = development_override("PAGECORD_FROM") || mail.from.first.downcase
+    reply_to = development_override("PAGECORD_REPLYTO") || mail.reply_to&.first&.downcase
 
     if reply_to.present? && reply_to != from
       Rails.logger.warn "Reply-To and From are inconsistent" and return
@@ -54,6 +49,10 @@ class PostsMailbox < ApplicationMailbox
   end
 
   private
+
+    def development_override(name)
+      ENV[name] if Rails.env.development?
+    end
 
     # Tags, not just context: Sentry aggregates tags on the issue page, so the
     # sender and blog are visible without opening an event and reading the job

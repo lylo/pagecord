@@ -54,7 +54,7 @@ class Api::Embeds::BandcampControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     json_response = JSON.parse(response.body)
-    assert_equal "Network error", json_response["error"]
+    assert_equal "Couldn't load that Bandcamp page", json_response["error"]
   end
 
   test "should work on custom domains" do
@@ -178,6 +178,7 @@ class Api::Embeds::BandcampControllerTest < ActionDispatch::IntegrationTest
 
     def uri_open_options
       {
+        redirect: false,
         open_timeout: 2,
         read_timeout: 3
       }

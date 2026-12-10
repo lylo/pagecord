@@ -64,6 +64,9 @@ class Blogs::Posts::CommentsController < Blogs::BaseController
     # is called here because the spam checks run before it.
     def reject_submission
       load_post
+      ensure_comments_visible
+      return if performed?
+
       @rejected = true
       load_comments
       render :index, status: :unprocessable_entity

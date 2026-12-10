@@ -109,7 +109,7 @@ module SpamPrevention
       return if submitted_email.blank?
 
       if SuspiciousEmail.new(submitted_email).suspicious?
-        Rails.logger.warn "Suspicious email blocked: #{submitted_email}"
+        Rails.logger.warn "Suspicious email blocked: #{submitted_email.to_s.squish}"
         reject_submission
       end
     end

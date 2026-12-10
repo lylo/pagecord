@@ -19,7 +19,7 @@ class McpConnection < ApplicationRecord
   def self.exchange(code, client_id:, redirect_uri:, code_verifier:)
     transaction do
       connection = lock.find_by_code(code)
-      connection.issue_token! if connection&.client_id == client_id && connection.redirect_uri == redirect_uri && connection.verifies?(code_verifier)
+      connection.issue_token! if connection && connection.client_id == client_id && connection.redirect_uri == redirect_uri && connection.verifies?(code_verifier)
     end
   end
 

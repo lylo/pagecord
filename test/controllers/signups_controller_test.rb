@@ -15,6 +15,18 @@ class SignupsControllerTest < ActionDispatch::IntegrationTest
     assert_not User.last.marketing_consent
   end
 
+  test "should not create a user while signups are disabled" do
+    ENV["DISABLE_SIGNUPS"] = "true"
+
+    assert_no_difference("User.count") do
+      post signups_url, params: { user: { email: "test@example.com", blogs_attributes: [ { subdomain: "testuser" } ] }, rendered_at: signed_rendered_at }
+    end
+
+    assert_redirected_to new_signup_path
+  ensure
+    ENV.delete("DISABLE_SIGNUPS")
+  end
+
   test "a blog name from the home page is already written in the letter" do
     get new_signup_path, params: { title: "Harbour Light" }
 

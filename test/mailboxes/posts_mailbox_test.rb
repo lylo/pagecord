@@ -21,6 +21,17 @@ class PostsMailboxTest < ActionMailbox::TestCase
     assert_equal "email", user.blog.posts.last.source
   end
 
+  test "should ignore the development sender override outside development" do
+    user = users(:joel)
+    ENV["PAGECORD_FROM"] = user.email
+
+    assert_no_difference -> { user.blog.posts.count } do
+      receive_inbound_email_from_mail to: user.blog.delivery_email, from: "stranger@example.com", subject: "Hello", body: "Hello?"
+    end
+  ensure
+    ENV.delete("PAGECORD_FROM")
+  end
+
   test "should save as draft when delivered to the +draft address" do
     user = users(:joel)
 

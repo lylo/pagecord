@@ -16,8 +16,8 @@ class Api::Embeds::BandcampController < ApplicationController
     else
       render json: { error: "No og:video found" }, status: :unprocessable_entity
     end
-  rescue => e
-    render json: { error: e.message }, status: :unprocessable_entity
+  rescue
+    render json: { error: "Couldn't load that Bandcamp page" }, status: :unprocessable_entity
   end
 
   private
@@ -31,7 +31,7 @@ class Api::Embeds::BandcampController < ApplicationController
 
     def og_video_attribute(url)
       Rails.cache.fetch([ "bandcamp_embed", url ], expires_in: 7.days, race_condition_ttl: 10.seconds, skip_nil: true) do
-        doc = Nokogiri::HTML(URI.open(url, open_timeout: 2, read_timeout: 3))
+        doc = Nokogiri::HTML(URI.open(url, redirect: false, open_timeout: 2, read_timeout: 3))
         embed_url = doc.at("meta[property=\"og:video\"]")&.attr("content")
         embed_url if bandcamp_url?(embed_url.to_s)
       end

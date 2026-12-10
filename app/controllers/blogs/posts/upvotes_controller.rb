@@ -15,6 +15,6 @@ class Blogs::Posts::UpvotesController < Blogs::BaseController
   private
 
     def load_post
-      @post = @blog.posts.find_by!(token: params[:post_token])
+      @post = @blog.posts.kept.published.released.find_by!(token: params[:post_token])
     end
 end

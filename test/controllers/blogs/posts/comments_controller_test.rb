@@ -163,6 +163,14 @@ class Blogs::Posts::CommentsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  test "a rejected submission shows no comments when the blog has comments disabled" do
+    @post.blog.update!(comments_enabled: false)
+
+    post post_comments_path(@post), params: comment_params.merge(email_confirmation: "bot@example.com")
+
+    assert_response :not_found
+  end
+
   test "does not create a comment when the honeypot is populated" do
     params = comment_params.merge(spam_prevention_params(@post)).merge(email_confirmation: "bot@example.com")
 

@@ -21,4 +21,13 @@ class Blogs::Posts::UpvotesControllerTest < ActionDispatch::IntegrationTest
     end
     assert_response :success
   end
+
+  test "should not create an upvote for a post that is no longer published" do
+    @post.update!(status: :draft)
+
+    assert_no_difference("Upvote.count") do
+      post post_upvotes_path(@post), as: :turbo_stream
+    end
+    assert_response :not_found
+  end
 end

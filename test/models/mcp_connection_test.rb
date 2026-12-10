@@ -1,6 +1,10 @@
 require "test_helper"
 
 class McpConnectionTest < ActiveSupport::TestCase
+  test "an unknown code is not exchanged, even with no client id" do
+    assert_nil McpConnection.exchange("unknown", client_id: nil, redirect_uri: nil, code_verifier: nil)
+  end
+
   test "a code is exchanged once for a token" do
     connection = mcp_connections(:joel_pending)
     code = connection.issue_code!

@@ -44,6 +44,8 @@ module Pagecord
 
     config.exceptions_app = self.routes
 
+    config.action_cable.mount_path = nil
+
     # Cloudflare fronts the app and cloudflare-rails walks X-Forwarded-For past
     # its edges, so a Client-IP header disagreeing with it is routine, not an
     # attack. See config/initializers/rack_request.rb for the companion setting.

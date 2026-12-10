@@ -4,6 +4,8 @@ class SignupsController < ApplicationController
   rate_limit to: 10, within: 1.hour, only: [ :create ], name: "signup-create"
   rate_limit to: 20, within: 1.minute, only: [ :new ], name: "signup-new"
 
+  before_action -> { redirect_to new_signup_path if ENV["DISABLE_SIGNUPS"] }, only: :create
+
   layout "letter"
 
   def index
