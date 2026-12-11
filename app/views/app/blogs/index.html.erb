@@ -31,7 +31,7 @@
           <div class="min-w-0">
             <div class="truncate font-semibold text-slate-900 dark:text-slate-100"><%= blog.display_name %></div>
             <div class="truncate text-sm text-slate-500 dark:text-slate-400">
-              <%= blog.subdomain %>.pagecord.com · <%= pluralize(blog.posts.count, "post") %><% if current %> · <span class="font-semibold text-pagecord-accent-deep">Current</span><% end %>
+              <%= blog.subdomain %>.pagecord.com · <%= pluralize(blog.posts.count, "post") %><% if current %> · <span class="font-semibold text-strong">Current</span><% end %>
             </div>
           </div>
         </div>

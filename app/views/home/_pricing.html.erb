@@ -14,7 +14,7 @@
       <%= render "letters/stamp", code: "FREE", free: true %>
       <div class="text-center">
         <h3 class="text-2xl font-semibold mb-2">Classic</h3>
-        <div class="text-4xl font-bold text-pagecord-accent-deep mb-1">FREE</div>
+        <div class="text-4xl font-bold text-pagecord-accent-fill mb-1">FREE</div>
         <p class="text-slate-600 dark:text-slate-400 mb-6">Your blogging basics. Free forever!</p>
 
         <%= link_to "Get started for free", new_signup_path, class: "btn-primary w-full justify-center py-3 text-base" %>
@@ -86,7 +86,7 @@
       <%= render "letters/stamp" %>
       <div class="text-center">
         <h3 class="text-2xl font-semibold mb-2">Premium</h3>
-        <div class="text-4xl font-bold text-pagecord-accent-deep mb-1">
+        <div class="text-4xl font-bold text-pagecord-accent-fill mb-1">
           $<%= localised_price %><span class="text-lg font-normal text-slate-600 dark:text-slate-400"> /year or $<%= localised_price(:monthly) %>/mo</span>
         </div>
         <p class="text-slate-600 dark:text-slate-400 mb-6">Everything you could possibly need.</p>
