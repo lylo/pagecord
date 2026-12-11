@@ -8,8 +8,13 @@
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-muted active:brightness-95 disabled:pointer-events-none disabled:opacity-50;
   }
 
+  /* Turbo disables a form's submit button while the form submits. */
+  form[aria-busy="true"] :is(.btn-primary, .btn-optional, .btn-secondary, .btn-danger):disabled {
+    opacity: 1;
+  }
+
   .btn-primary {
-    @apply text-sm inline-flex items-center border border-transparent px-4 py-2 font-medium text-center text-on-accent bg-pagecord-accent-fill rounded-lg hover:bg-pagecord-accent-fill-hover cursor-pointer;
+    @apply text-sm inline-flex items-center border border-transparent px-4 py-2 font-medium text-center text-on-accent bg-pagecord-accent-strong rounded-lg hover:bg-pagecord-accent-strong-hover cursor-pointer;
   }
 
   .btn-optional {

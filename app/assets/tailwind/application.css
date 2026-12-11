@@ -8,9 +8,8 @@
 
 @theme {
   --color-pagecord-accent: #5cc7ab;
-  --color-pagecord-accent-hover: #4fbd9c;
-  --color-pagecord-accent-fill: #37a585;
-  --color-pagecord-accent-fill-hover: #2b9879;
+  --color-pagecord-accent-strong: #37a585;
+  --color-pagecord-accent-strong-hover: #2b9879;
   --font-hand: "CaveatVariable", cursive;
 
   /* The app's grey scale: slate's lightness steps on the accent's hue, kept under the slate name. */
@@ -26,7 +25,7 @@
   --color-slate-900: oklch(20.8% 0.012 170);
   --color-slate-950: oklch(13.5% 0.01 170);
 
-  /* Colours named by the job they do. Each has its dark value below, so a view needs no dark: class. */
+  /* Colours named by the job they do. Their dark values are in the dark block below. */
   --color-strong: var(--color-slate-900);
   --color-body: var(--color-slate-600);
   --color-muted: var(--color-slate-500);
@@ -42,9 +41,8 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --color-pagecord-accent: oklch(78% 0.075 172);
-    --color-pagecord-accent-hover: oklch(83% 0.075 172);
-    --color-pagecord-accent-fill: var(--color-pagecord-accent);
-    --color-pagecord-accent-fill-hover: var(--color-pagecord-accent-hover);
+    --color-pagecord-accent-strong: var(--color-pagecord-accent);
+    --color-pagecord-accent-strong-hover: oklch(83% 0.075 172);
 
     --color-slate-50: oklch(97% 0.002 237);
     --color-slate-100: oklch(94% 0.003 237);
