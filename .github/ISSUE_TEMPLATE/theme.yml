@@ -1,0 +1,41 @@
+name: Share a theme
+description: Suggest your blog's design for pagecord.com/themes
+labels: [ "theme" ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tell us where your design lives. We'll take the CSS and layout from your blog, review them, and may tidy things up before adding the theme with credit and a link to your blog. Themes are CSS only, with no scripts. Please don't open a pull request.
+  - type: input
+    id: blog
+    attributes:
+      label: Blog address
+      placeholder: https://yourblog.pagecord.com
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Theme name
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe it in a sentence or two
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: Name to credit
+      description: Your name or a handle, shown on the theme page and as the copyright holder at the top of its CSS.
+    validations:
+      required: true
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Licence
+      options:
+        - label: I made this design, the blog above is mine, and I license the theme under the MIT licence.
+          required: true

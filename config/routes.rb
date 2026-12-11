@@ -231,6 +231,7 @@ Rails.application.routes.draw do
     get "/spotlight", to: "home/spotlight#show"
     get "/spotlight/trending.xml", to: "home/spotlight#show", defaults: { format: :rss }, as: :spotlight_trending_feed
     get "/shuffle", to: "home/shuffle#show"
+    resources :themes, only: [ :index, :show ], controller: "home/themes"
 
     get "/@:name", to: redirect("/%{name}")
 
