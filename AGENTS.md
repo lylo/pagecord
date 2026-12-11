@@ -148,10 +148,10 @@ background. The sheet's parts are component classes in
   | Sheets, menus | `bg-surface` | white | `slate-900` |
   | Hairlines and dividers | `border-line`, `divide-line` | `slate-200` | `slate-800` |
   | Error text | `text-danger` | `red-600` | `red-400` |
-  | Accent fill behind text | `bg-pagecord-accent-fill` | deeper jade | the accent |
+  | Accent fill behind text, chart lines | `pagecord-accent-fill` | deeper jade | the accent |
   | Text on that fill | `text-on-accent` | white | `slate-950` |
-  | Accent as text, chart lines | `pagecord-accent-deep` | deep jade | the accent |
-  | Selected borders, tints, progress bars | `pagecord-accent` | jade | light jade |
+  | Accent as text | `pagecord-accent-deep` | deep jade | the accent |
+  | Selected borders, tints, progress bars | `pagecord-accent` | the logo's green | light jade |
 
 - **`slate-*` is Pagecord's own grey scale**, not Tailwind's: `application.css`
   replaces every value. Light mode is a grey with a hint of the jade, dark mode is

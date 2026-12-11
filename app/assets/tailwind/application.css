@@ -7,8 +7,8 @@
 @custom-variant hotkey-mode (&:where([data-hotkey-mode] *));
 
 @theme {
-  --color-pagecord-accent: #4fbd9c;
-  --color-pagecord-accent-hover: #4bb193;
+  --color-pagecord-accent: #5cc7ab;
+  --color-pagecord-accent-hover: #4fbd9c;
   --color-pagecord-accent-fill: #37a585;
   --color-pagecord-accent-fill-hover: #2b9879;
   --color-pagecord-accent-deep: #298368;
