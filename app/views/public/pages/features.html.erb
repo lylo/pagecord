@@ -5,8 +5,8 @@
 <% content_for :meta_description, "Pagecord gives you everything a personal website actually needs: blog posts, pages, RSS, email subscriptions, comments, simple analytics, a custom domain, full site export, and integrations with Obsidian and iA Writer." %>
 
 <section class="md:mt-4 -mb-6 md:-mb-12 mx-auto max-w-4xl px-4 text-center flex flex-col items-center gap-6">
-  <h1 class="source-serif font-semibold text-4xl md:text-6xl tracking-tight leading-tight text-slate-900 dark:text-slate-100">Pagecord has everything you need</h1>
-  <p class="md:text-xl leading-relaxed text-slate-600 dark:text-slate-300">
+  <h1 class="source-serif font-semibold text-4xl md:text-6xl tracking-tight leading-tight text-strong">Pagecord has everything you need</h1>
+  <p class="md:text-xl leading-relaxed text-body">
     Pagecord gives you everything a personal website actually needs: blog posts, pages, RSS, email subscriptions, comments, simple analytics, a custom domain, full site export, and integrations with popular writing tools like Obsidian and iA Writer.
   </p>
 </section>
@@ -40,8 +40,8 @@
 
 <section id="walkthrough" class="mt-20 md:mt-28 mx-auto max-w-6xl px-4 grid md:grid-cols-[2fr_3fr] gap-10 md:gap-16 items-center">
   <div class="flex flex-col gap-5">
-    <h2 class="source-serif font-semibold text-3xl md:text-4xl tracking-tight leading-tight text-slate-900 dark:text-slate-100">Watch a Pagecord walkthrough</h2>
-    <p class="text-lg md:text-xl leading-relaxed text-slate-600 dark:text-slate-300">
+    <h2 class="source-serif font-semibold text-3xl md:text-4xl tracking-tight leading-tight text-strong">Watch a Pagecord walkthrough</h2>
+    <p class="text-lg md:text-xl leading-relaxed text-body">
       Join Pagecord creator Olly for a 20-minute tour of everything Pagecord can do, or work through the
       <%= link_to "tutorial playlist", "https://www.youtube.com/playlist?list=PLWmBHyKikHFs", class: "home-link" %>
       for shorter videos on individual features.
@@ -58,7 +58,7 @@
 </section>
 
 <section id="compare" class="mt-20 md:mt-28 mx-auto max-w-5xl px-4">
-  <h2 class="mb-8 text-center source-serif font-semibold text-3xl md:text-4xl tracking-tight text-slate-900 dark:text-slate-100">Classic and Premium, side by side</h2>
+  <h2 class="mb-8 text-center source-serif font-semibold text-3xl md:text-4xl tracking-tight text-strong">Classic and Premium, side by side</h2>
 
   <% included = capture do %>
     <%= inline_svg_tag "icons/check.svg", class: "inline w-5 h-5 text-pagecord-accent", aria_hidden: true %><span class="sr-only">Included</span>
@@ -67,18 +67,18 @@
     <span aria-hidden="true" class="text-slate-300 dark:text-slate-600">–</span><span class="sr-only">Not included</span>
   <% end %>
 
-  <div class="rounded-xl ring-1 ring-slate-200 dark:ring-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+  <div class="rounded-xl ring-1 ring-slate-200 dark:ring-slate-800 bg-surface overflow-hidden">
     <table class="w-full text-left">
       <thead>
-        <tr class="border-b border-slate-200 dark:border-slate-800">
+        <tr class="border-b border-line">
           <th class="px-4 md:px-8 py-5"><span class="sr-only">Feature</span></th>
           <th class="w-24 md:w-40 py-5 text-center align-top">
-            <span class="block text-lg md:text-xl font-semibold text-slate-900 dark:text-slate-100">Classic</span>
-            <span class="block text-sm font-normal text-slate-500 dark:text-slate-400">FREE!</span>
+            <span class="block text-lg md:text-xl font-semibold text-strong">Classic</span>
+            <span class="block text-sm font-normal text-muted">FREE!</span>
           </th>
           <th class="w-24 md:w-40 py-5 text-center align-top">
-            <span class="block text-lg md:text-xl font-semibold text-slate-900 dark:text-slate-100">Premium</span>
-            <span class="block text-sm font-normal text-slate-500 dark:text-slate-400">Only <b class="text-slate-900 dark:text-slate-100">$<%= localised_price %> per year!</b></span>
+            <span class="block text-lg md:text-xl font-semibold text-strong">Premium</span>
+            <span class="block text-sm font-normal text-muted">Only <b class="text-strong">$<%= localised_price %> per year!</b></span>
           </th>
         </tr>
       </thead>
@@ -120,13 +120,13 @@
       ].each do |group, rows| %>
         <tbody>
           <tr>
-            <th colspan="3" scope="rowgroup" class="px-4 md:px-8 py-3 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400"><%= group %></th>
+            <th colspan="3" scope="rowgroup" class="px-4 md:px-8 py-3 bg-slate-50 dark:bg-slate-800/50 border-b border-line text-xs font-semibold uppercase tracking-widest text-muted"><%= group %></th>
           </tr>
           <% rows.each do |name, description, classic, premium| %>
             <tr class="border-b border-slate-100 dark:border-slate-800 last:border-0">
               <th scope="row" class="px-4 md:px-8 py-4 font-normal">
-                <span class="block font-semibold text-slate-900 dark:text-slate-100"><%= name %></span>
-                <span class="hidden sm:block mt-0.5 text-sm text-slate-500 dark:text-slate-400"><%= description %></span>
+                <span class="block font-semibold text-strong"><%= name %></span>
+                <span class="hidden sm:block mt-0.5 text-sm text-muted"><%= description %></span>
               </th>
               <% [ classic, premium ].each do |value| %>
                 <td class="py-4 text-center text-slate-700 dark:text-slate-300">
@@ -140,7 +140,7 @@
     </table>
   </div>
 
-  <p class="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
+  <p class="mt-6 text-center text-sm text-muted">
     Every new account starts with a 14-day free trial of Premium. <%= link_to "See pricing", root_path(anchor: "pricing"), class: "home-link" %>
   </p>
 </section>

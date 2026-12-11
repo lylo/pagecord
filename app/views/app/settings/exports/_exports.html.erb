@@ -1,11 +1,11 @@
-<div class="divide-y divide-slate-200 dark:divide-slate-800">
+<div class="divide-y divide-line">
   <% @exports.each do |export| %>
     <div class="flex items-center justify-between gap-3 py-4">
       <div class="min-w-0">
-        <div class="font-medium text-slate-900 dark:text-slate-100">
+        <div class="font-medium text-strong">
           <%= export.display_format %>
         </div>
-        <div class="text-sm text-slate-500 dark:text-slate-400">
+        <div class="text-sm text-muted">
           <%= export.created_at.to_formatted_s(:short) %> · <%= export.status.titleize %>
         </div>
       </div>

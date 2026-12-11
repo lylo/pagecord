@@ -33,7 +33,7 @@
             </span>
             <div class="min-w-0 flex-1">
               <div>
-                <a href="<%= post_url(post) %>" class="font-medium text-slate-900 dark:text-slate-100 hover:text-pagecord-accent transition-colors" target="_blank"><%= post.display_title %></a>
+                <a href="<%= post_url(post) %>" class="font-medium text-strong hover:text-pagecord-accent transition-colors" target="_blank"><%= post.display_title %></a>
                 <a href="<%= blog_home_url(post.blog) %>" class="text-muted hover:text-pagecord-accent transition-colors" target="_blank">(<%= blog_home_url(post.blog) %>)</a>
               </div>
               <time datetime="<%= post.published_at.iso8601 %>" class="text-sm text-muted">
@@ -44,11 +44,11 @@
         <% end %>
       </ol>
     <% else %>
-      <p class="text-center py-12 text-slate-500 dark:text-slate-400">No posts to show right now. Check back soon!</p>
+      <p class="text-center py-12 text-muted">No posts to show right now. Check back soon!</p>
     <% end %>
   </div>
 
-  <p class="mt-6 text-center text-slate-500 dark:text-slate-400">
+  <p class="mt-6 text-center text-muted">
     Follow trending Spotlight posts by <%= link_to "RSS", spotlight_trending_feed_path, class: "font-medium text-slate-700 dark:text-slate-300 hover:text-pagecord-accent transition-colors underline" %>. Check out
     Pagecord <%= link_to "supporters", supporters_path, class: "font-medium text-slate-700 dark:text-slate-300 hover:text-pagecord-accent transition-colors underline" %>.
   </p>

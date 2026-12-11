@@ -32,7 +32,7 @@
 
         <% if @blog.api_key? %>
           <div class="bg-slate-100 dark:bg-slate-700 p-4 rounded-xl">
-            Your API key ending in <code class="text-sm text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 px-1.5 py-0.5 rounded font-mono">...<%= @blog.api_key_hint %></code> is active.
+            Your API key ending in <code class="text-sm text-body bg-white dark:bg-slate-800 px-1.5 py-0.5 rounded font-mono">...<%= @blog.api_key_hint %></code> is active.
           </div>
           <div class="flex gap-2">
             <%= button_to app_settings_api_path, method: :post, class: "btn-primary", data: { turbo_confirm: "This will replace your current API key. Continue?" } do %>
@@ -100,8 +100,8 @@ curl -X POST https://api.pagecord.com/attachments \
         <% @connections.each do |connection| %>
           <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
             <div class="min-w-0">
-              <span class="text-sm text-slate-900 dark:text-slate-100"><%= connection.client_name %></span>
-              <span class="text-sm text-slate-500 dark:text-slate-400">connected <%= time_ago_in_words(connection.created_at) %> ago</span>
+              <span class="text-sm text-strong"><%= connection.client_name %></span>
+              <span class="text-sm text-muted">connected <%= time_ago_in_words(connection.created_at) %> ago</span>
             </div>
             <%= button_to "Disconnect", app_settings_mcp_connection_path(connection), method: :delete, class: "btn-danger", form_class: "contents",
                   data: { turbo_confirm: "Disconnect #{connection.client_name}? It will no longer be able to manage your blog." } %>

@@ -23,7 +23,7 @@
         <%= render partial: "navigation_item", collection: @navigation_items %>
       </div>
     <% else %>
-      <p class="py-8 text-center text-slate-600 dark:text-slate-300">
+      <p class="py-8 text-center text-body">
         No navigation links yet. Add one below.
       </p>
     <% end %>
@@ -97,7 +97,7 @@
               value: @navigation_item&.label || "Blog",
               class: "w-full rounded-lg border-slate-300 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200" %>
           <div class="field-error"><%= @navigation_item.errors[:label].to_sentence if @navigation_item&.errors&.[](:label)&.any? %></div>
-          <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p class="mt-1 text-sm text-muted">
             Links to all your posts. Rename it to suit your blog.
           </p>
         </div>
@@ -126,7 +126,7 @@
               </div>
               <div>
                 <%= form.label :use_icon, "Show a custom icon", for: "use-icon", class: "text-slate-800 dark:text-slate-100" %>
-                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Add SVG code for a custom logo, shown beside the label or on its own.</p>
+                <p class="mt-1 text-sm text-muted">Add SVG code for a custom logo, shown beside the label or on its own.</p>
               </div>
             </div>
 
@@ -138,7 +138,7 @@
                     placeholder: "<svg viewBox=\"0 0 24 24\">…</svg>",
                     class: "autogrow min-h-20 max-h-60 w-full rounded-lg border-slate-300 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 font-mono text-sm" %>
                 <div class="field-error"><%= @navigation_item.errors[:icon_svg].to_sentence if @navigation_item&.errors&.[](:icon_svg)&.any? %></div>
-                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                <p class="mt-1 text-sm text-muted">
                   <%= link_to "Simple Icons", "https://simpleicons.org", class: "underline", target: "_blank", rel: "noopener" %> has brand logos and
                   <%= link_to "Phosphor", "https://phosphoricons.com", class: "underline", target: "_blank", rel: "noopener" %> has everything else.
                   <%= link_to "Help with icons", "https://help.pagecord.com/setting-up-navigation#adding-a-custom-icon", class: "underline", target: "_blank", rel: "noopener" %>
@@ -182,7 +182,7 @@
         </div>
 
         <div data-navigation-form-target="searchFields" class="<%= 'hidden' if selected_type != 'search' %>">
-          <p class="text-sm text-slate-500 dark:text-slate-400">
+          <p class="text-sm text-muted">
             Adds a search icon to your navigation, linking to your blog's search page.
           </p>
         </div>

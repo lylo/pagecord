@@ -103,7 +103,7 @@ hr {
 }
 
 .pagy a[aria-current="page"] { /* current page */
-  @apply bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100 cursor-default;
+  @apply bg-slate-100 text-strong dark:bg-slate-800 cursor-default;
 }
 
 .pagy label {

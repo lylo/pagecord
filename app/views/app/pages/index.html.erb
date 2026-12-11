@@ -30,7 +30,7 @@
               link: blog_post_preview_url(page.signed_id(purpose: :preview), host: page.blog.host), link_title: "Preview draft" %>
       <% end %>
       <% if @drafts.empty? %>
-        <p class="py-6 text-center text-slate-600 dark:text-slate-300">No drafts.</p>
+        <p class="py-6 text-center text-body">No drafts.</p>
       <% end %>
     </div>
   <% else %>
@@ -39,7 +39,7 @@
         <%= render "page", page: page, link: post_url(page), link_title: "View this page" %>
       <% end %>
       <% if @pages.empty? %>
-        <p class="py-6 text-center text-slate-600 dark:text-slate-300">Nothing published yet.</p>
+        <p class="py-6 text-center text-body">Nothing published yet.</p>
       <% end %>
     </div>
   <% end %>

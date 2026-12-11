@@ -27,7 +27,7 @@ export default class extends Controller {
     .catch(() => {
       this.element.querySelector(".payment-method-error")?.remove()
       this.linkTarget.insertAdjacentHTML("afterend",
-        '<p class="payment-method-error pb-3 text-sm text-red-600 dark:text-red-400">Sorry, we couldn\'t open your card details just now. Please try again.</p>')
+        '<p class="payment-method-error pb-3 text-sm text-danger">Sorry, we couldn\'t open your card details just now. Please try again.</p>')
     });
   }
 }

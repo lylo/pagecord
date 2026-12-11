@@ -1,6 +1,6 @@
 <%# locals: (form:, question:) %>
 <fieldset class="space-y-2">
-  <legend class="mb-3 font-semibold text-slate-900 dark:text-slate-100">
+  <legend class="mb-3 font-semibold text-strong">
     <%= question %>
   </legend>
 
@@ -14,6 +14,6 @@
 </fieldset>
 
 <div>
-  <%= form.label :feedback, "Is there anything I could have done better?", class: "mb-2 block font-semibold text-slate-900 dark:text-slate-100" %>
+  <%= form.label :feedback, "Is there anything I could have done better?", class: "mb-2 block font-semibold text-strong" %>
   <%= form.text_area :feedback, rows: 4, maxlength: 2000, class: "form-field w-full" %>
 </div>

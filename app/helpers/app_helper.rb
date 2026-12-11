@@ -6,7 +6,7 @@ module AppHelper
   end
 
   def pill(text, **options)
-    tag.span text, **options, class: [ "rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-700 dark:text-slate-300", options[:class] ]
+    tag.span text, **options, class: [ "rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-body dark:bg-slate-700", options[:class] ]
   end
 
   def shortcut(mac, other)

@@ -48,12 +48,12 @@
           <label class="option-card flex-1 flex-col">
             <%= form.radio_button :email_delivery_mode, "digest", disabled: email_disabled, class: "sr-only" %>
             <span class="block text-sm">Weekly Digest</span>
-            <span class="block text-xs text-slate-500 dark:text-slate-400 mt-1">Subscribers receive a weekly roundup of your latest posts on Tuesday mornings.</span>
+            <span class="block text-xs text-muted mt-1">Subscribers receive a weekly roundup of your latest posts on Tuesday mornings.</span>
           </label>
           <label class="option-card flex-1 flex-col">
             <%= form.radio_button :email_delivery_mode, "individual", disabled: email_disabled, class: "sr-only" %>
             <span class="block text-sm">Individual</span>
-            <span class="block text-xs text-slate-500 dark:text-slate-400 mt-1">You choose which posts to send, one at a time, whenever you like.</span>
+            <span class="block text-xs text-muted mt-1">You choose which posts to send, one at a time, whenever you like.</span>
           </label>
         </div>
       <% end %>
@@ -81,7 +81,7 @@
           <%= styled_text_field(form, :subscription_description, placeholder: t("email_subscribers.form.subscribe_description.#{@blog.email_delivery_mode}", locale: @blog.locale), maxlength: 200, disabled: email_disabled, class: "w-full", data: { subscription_settings_target: "dependent" }) %>
           <%= field_error(@blog, :subscription_description) %>
         </fieldset>
-        <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+        <p class="mt-2 text-sm text-muted">
           Replaces the line above the email field. Leave blank to keep the default.
         </p>
       <% end %>

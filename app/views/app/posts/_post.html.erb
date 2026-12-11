@@ -2,7 +2,7 @@
 <% show_comments = @blog.accepts_comments? && post.comments_count.positive? %>
 
 <div class="group flex gap-x-2 -mx-2 px-2 py-1 rounded-md hover:bg-slate-50 dark:hover:bg-slate-800/60">
-  <div class="text-slate-500 dark:text-slate-400 <%= local_assigns[:show_year] ? 'w-26' : 'w-16' %> flex-shrink-0">
+  <div class="text-muted <%= local_assigns[:show_year] ? 'w-26' : 'w-16' %> flex-shrink-0">
     <% date = post.display_date.to_date %>
     <%= local_assigns[:show_year] ? date.strftime("%d %b %Y") : date.to_fs(:short) %>
   </div>

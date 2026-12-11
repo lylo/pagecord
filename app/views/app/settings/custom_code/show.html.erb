@@ -32,8 +32,8 @@
 
       <% if @blog.theme_template %>
         <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 p-4 dark:bg-slate-800/60">
-          <p class="text-slate-600 dark:text-slate-300">
-            Using the <strong class="text-slate-900 dark:text-slate-100"><%= @blog.theme_template.name %></strong> design. Your CSS goes on top of it.
+          <p class="text-body">
+            Using the <strong class="text-strong"><%= @blog.theme_template.name %></strong> design. Your CSS goes on top of it.
           </p>
           <div class="flex gap-2">
             <%= link_to "View CSS", stylesheet_path(@blog.design_stylesheet), class: "btn-secondary text-sm", target: "_blank" %>
@@ -53,7 +53,7 @@
         Add a small HTML snippet to the bottom of your blog for badges, webrings, links, or copyright text.
       </p>
 
-      <p class="text-sm text-slate-500 dark:text-slate-400 italic">
+      <p class="text-sm text-muted italic">
         Only basic, safe HTML is supported. Scripts, embeds, forms, iframes, and inline styles are not supported. Read <%= help_link.call("custom-footer") %> to get started.
       </p>
     <% end %>
@@ -68,7 +68,7 @@
         analytics, or for a verification tag another service has asked them to add.
       </p>
 
-      <p class="text-sm text-slate-500 dark:text-slate-400 italic">
+      <p class="text-sm text-muted italic">
         Only <code>&lt;script&gt;</code>, <code>&lt;style&gt;</code>, <code>&lt;link&gt;</code>, <code>&lt;meta&gt;</code>, <code>&lt;noscript&gt;</code> and <code>&lt;template&gt;</code> tags can go here. Customer support for debugging custom code is not possible. Read <%= help_link.call("custom-code") %> to get started.
       </p>
     <% end %>
@@ -81,7 +81,7 @@
         see, like chat widgets and embedded forms.
       </p>
 
-      <p class="text-sm text-slate-500 dark:text-slate-400 italic">
+      <p class="text-sm text-muted italic">
         Any HTML can go here. Customer support for debugging custom code is not possible. Read <%= help_link.call("custom-code") %> to get started.
       </p>
     <% end %>
@@ -95,7 +95,7 @@
           </div>
           <div>
             <%= form.label :custom_code_enabled, "Head and body code enabled", class: "text-slate-800 dark:text-slate-100" %>
-            <p class="text-slate-500 dark:text-slate-400 text-sm">
+            <p class="text-muted text-sm">
               Switch your code off without deleting it, so you can rule it out when something looks wrong on
               your blog.
             </p>

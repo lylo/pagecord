@@ -1,4 +1,4 @@
-<div class="flex items-center justify-center w-20 h-20 border border-slate-200 dark:border-slate-800 shadow-sm rounded-full">
+<div class="flex items-center justify-center w-20 h-20 border border-line shadow-sm rounded-full">
   <% if blog.avatar&.attached? %>
     <%= image_tag resized_image_url(blog.avatar, width: 160, height: 160), class: "object-cover rounded-full w-full h-full", alt: "#{blog.title} Avatar" %>
   <% else %>

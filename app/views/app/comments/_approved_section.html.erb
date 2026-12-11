@@ -1,9 +1,9 @@
 <% if @approved.any? %>
-  <div class="divide-y divide-slate-200 dark:divide-slate-800">
+  <div class="divide-y divide-line">
     <%= render partial: "app/comments/approved_comment", collection: @approved, as: :comment %>
   </div>
 
   <%= render "app/shared/pagy_nav" %>
 <% else %>
-  <p class="py-8 text-center text-slate-600 dark:text-slate-300">No approved comments yet.</p>
+  <p class="py-8 text-center text-body">No approved comments yet.</p>
 <% end %>

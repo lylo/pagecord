@@ -26,7 +26,7 @@
 
   <%= settings_section "Your Exports", description: "Exports are automatically deleted after 7 days." do %>
     <% if @exports.empty? %>
-      <p class="py-8 text-center text-slate-600 dark:text-slate-300">You have no exports yet.</p>
+      <p class="py-8 text-center text-body">You have no exports yet.</p>
     <% else %>
       <%= render "exports" %>
     <% end %>
