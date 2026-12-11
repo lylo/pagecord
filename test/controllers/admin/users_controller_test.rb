@@ -9,6 +9,13 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     login_as @user
   end
 
+  test "the account menu links to the app in place of Admin" do
+    get admin_users_path
+
+    assert_select "a[href='#{app_root_path}']", text: "App"
+    assert_select "a", text: "Admin", count: 0
+  end
+
   test "should show the screening on the account page" do
     user = users(:annie)
     user.create_screening!(failed_checks: { cleantalk: "FORBIDDEN BL" })
