@@ -148,9 +148,8 @@ background. The sheet's parts are component classes in
   | Sheets, menus | `bg-surface` | white | `slate-900` |
   | Hairlines and dividers | `border-line`, `divide-line` | `slate-200` | `slate-800` |
   | Error text | `text-danger` | `red-600` | `red-400` |
-  | Accent fill behind text, chart lines | `pagecord-accent-fill` | deeper jade | the accent |
+  | Buttons and small labels, chart lines, large accent text | `pagecord-accent-fill` | deeper jade | the accent |
   | Text on that fill | `text-on-accent` | white | `slate-950` |
-  | Accent as text | `pagecord-accent-deep` | deep jade | the accent |
   | Selected borders, tints, progress bars | `pagecord-accent` | the logo's green | light jade |
 
 - **`slate-*` is Pagecord's own grey scale**, not Tailwind's: `application.css`
@@ -161,10 +160,11 @@ background. The sheet's parts are component classes in
   `red` is for danger, `amber` for warnings, `sky` for information and `emerald`
   for success. The avatar palette in `_blog_avatar` is the one place other hues
   appear.
-- **Contrast**: text needs 4.5:1 against what is behind it, chart lines and focus
-  outlines 3:1. `slate-400` in light mode is for decorative icons and placeholders,
-  never words. White on `pagecord-accent-fill` is a deliberate exception at 3:1.
-  Never signal anything by colour alone.
+- **Contrast**: text needs 4.5:1 against what is behind it; large text, chart
+  lines and focus outlines need 3:1. Small text is never the accent. `slate-400`
+  in light mode is for decorative icons and placeholders, never words. White on
+  `pagecord-accent-fill` is a deliberate exception at 3:1. Never signal anything
+  by colour alone.
 - **Consistency rule**: follow the treatment already used on Posts, Comments and
   Settings before inventing a new one.
 - **The Annual is a deliberate exception**: its pages and its banner have their own

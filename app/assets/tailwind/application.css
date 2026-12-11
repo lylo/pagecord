@@ -11,7 +11,6 @@
   --color-pagecord-accent-hover: #4fbd9c;
   --color-pagecord-accent-fill: #37a585;
   --color-pagecord-accent-fill-hover: #2b9879;
-  --color-pagecord-accent-deep: #298368;
   --font-hand: "CaveatVariable", cursive;
 
   /* The app's grey scale: slate's lightness steps on the accent's hue, kept under the slate name. */
@@ -46,7 +45,6 @@
     --color-pagecord-accent-hover: oklch(83% 0.075 172);
     --color-pagecord-accent-fill: var(--color-pagecord-accent);
     --color-pagecord-accent-fill-hover: var(--color-pagecord-accent-hover);
-    --color-pagecord-accent-deep: oklch(78% 0.075 172);
 
     --color-slate-50: oklch(97% 0.002 237);
     --color-slate-100: oklch(94% 0.003 237);
