@@ -7,8 +7,8 @@ class PaddleApi
     checked { get "subscriptions/#{id}#{"?include=#{include}" if include}" }
   end
 
-  def cancel_subscription(id)
-    checked { post "subscriptions/#{id}/cancel", { effective_from: "next_billing_period" }.to_json }
+  def cancel_subscription(id, effective_from:)
+    checked { post "subscriptions/#{id}/cancel", { effective_from: effective_from }.to_json }
   end
 
   def update_subscription_items(subscription_id, price_id, proration_billing_mode: "prorated_immediately")

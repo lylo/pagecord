@@ -88,6 +88,16 @@ class Subscription < ApplicationRecord
     update!(unit_price: charge) if charge
   end
 
+  # Paddle starts a new billing period before charging for it, so a past-due subscription
+  # ends immediately. Webhooks can arrive out of order, so Paddle is asked for the status.
+  def cancel!
+    paddle = PaddleApi.new
+    unpaid = paddle.get_subscription(paddle_subscription_id).dig("data", "status") == "past_due"
+    cancelled = paddle.cancel_subscription(paddle_subscription_id, effective_from: unpaid ? "immediately" : "next_billing_period").fetch("data")
+
+    update!({ cancelled_at: Time.current, next_billed_at: cancelled["canceled_at"], paddle_status: cancelled["status"] }.compact)
+  end
+
   def extend_to(date)
     new_date = Time.zone.parse(date.to_s)
     response = PaddleApi.new.patch("subscriptions/#{paddle_subscription_id}", {

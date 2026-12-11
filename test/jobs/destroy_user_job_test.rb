@@ -27,9 +27,21 @@ class DestroyUserJobTest < ActiveJob::TestCase
   test "cancels a paid subscription in Paddle in a job of its own" do
     user = users(:joel)
 
-    assert_enqueued_with(job: CancelPaddleSubscriptionJob, args: [ user.subscription.paddle_subscription_id ]) do
+    assert_enqueued_with(job: CancelPaddleSubscriptionJob, args: [ user.subscription ]) do
       DestroyUserJob.perform_now(user.id)
     end
+  end
+
+  test "the job it queues cancels the subscription" do
+    user = users(:joel)
+    PaddleApi.any_instance.stubs(:get_subscription).returns({ "data" => { "status" => "active" } })
+    PaddleApi.any_instance.stubs(:cancel_subscription).returns({ "data" => { "status" => "active" } })
+
+    perform_enqueued_jobs(only: CancelPaddleSubscriptionJob) do
+      DestroyUserJob.perform_now(user.id)
+    end
+
+    assert user.subscription.reload.cancelled?
   end
 
   test "leaves a subscription that is already cancelled alone" do

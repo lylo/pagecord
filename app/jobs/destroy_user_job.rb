@@ -15,7 +15,7 @@ class DestroyUserJob < ApplicationJob
       user.blogs.find_each(&:touch)
 
       if user.subscription&.active_paid?
-        CancelPaddleSubscriptionJob.perform_later(user.subscription.paddle_subscription_id)
+        CancelPaddleSubscriptionJob.perform_later(user.subscription)
       end
 
       MarketingAutomation::DeleteContactJob.perform_later(user_id) if reason.to_s == "spam"

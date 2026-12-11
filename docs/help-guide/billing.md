@@ -47,7 +47,7 @@ If you need to update your payment details:
 
 After cancelling:
 
-- You keep Premium features until your current billing period ends
+- You keep Premium features until your current billing period ends. If your last payment didn't go through, your subscription ends straight away instead, and you won't be charged
 - Your account then moves to Classic, the free plan
 - Nothing you've made is taken away. Your posts, pages, themes, custom CSS, footer, crawler rules and every upload carry on exactly as they are, though you'll need a subscription to edit the CSS, footer and crawler rules again
 - What stops is the ongoing work: custom domains, email subscribers, analytics, the API, the contact form, reply by email and human customer support

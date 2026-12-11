@@ -1,7 +1,7 @@
 class CancelPaddleSubscriptionJob < ApplicationJob
   queue_as :default
 
-  def perform(paddle_subscription_id)
-    PaddleApi.new.cancel_subscription(paddle_subscription_id)
+  def perform(subscription)
+    subscription.cancel! unless subscription.cancelled?
   end
 end

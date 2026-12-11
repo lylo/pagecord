@@ -140,6 +140,39 @@ class SubscriptionTest < ActiveSupport::TestCase
     end
   end
 
+  test "cancelling ends a subscription Paddle reports as past due, whatever status is stored" do
+    subscription = subscriptions(:one)
+    ended_at = 1.second.ago.change(usec: 0)
+    stub_paddle_subscription(status: "past_due")
+    PaddleApi.any_instance.expects(:cancel_subscription)
+      .with(subscription.paddle_subscription_id, effective_from: "immediately")
+      .returns({ "data" => { "status" => "canceled", "canceled_at" => ended_at.iso8601 } })
+
+    subscription.cancel!
+
+    assert subscription.cancelled?
+    assert_equal ended_at, subscription.next_billed_at
+    assert_equal "canceled", subscription.paddle_status
+    assert_not subscription.user.subscribed?
+  end
+
+  test "cancelling keeps the paid period when Paddle reports a stored past-due subscription as active" do
+    subscription = subscriptions(:one)
+    subscription.update!(paddle_status: "past_due")
+    stub_paddle_subscription(status: "active")
+    PaddleApi.any_instance.expects(:cancel_subscription)
+      .with(subscription.paddle_subscription_id, effective_from: "next_billing_period")
+      .returns({ "data" => { "status" => "active", "canceled_at" => nil } })
+
+    assert_no_changes -> { subscription.next_billed_at } do
+      subscription.cancel!
+    end
+
+    assert subscription.cancelled?
+    assert_not subscription.past_due?
+    assert subscription.user.subscribed?
+  end
+
   private
 
     def stub_paddle_subscription(data)

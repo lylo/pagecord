@@ -16,10 +16,27 @@ class App::Settings::Subscriptions::CancellationsControllerTest < ActionDispatch
     assert_response :success
   end
 
+  test "the confirmation says a past-due subscription ends straight away" do
+    @user.subscription.update!(paddle_status: "past_due")
+
+    get new_app_settings_subscriptions_cancellation_path
+
+    assert_select "p", text: /will end as soon as you cancel/
+    assert_select "p", text: /you will stay on Pagecord Premium until/, count: 0
+  end
+
+  test "cancelling after a failed renewal ends Premium and says so" do
+    paddle_cancels "past_due", status: "canceled", canceled_at: 1.second.ago.iso8601
+
+    post app_settings_subscriptions_cancellation_url, params: @params
+
+    assert_redirected_to app_settings_path
+    assert_match "you won't be charged", flash[:notice]
+    assert_not @user.reload.subscribed?
+  end
+
   test "should cancel subscription and schedule cancellation email" do
-    mock_api = mock
-    mock_api.expects(:cancel_subscription).with(@user.subscription.paddle_subscription_id).returns(true)
-    PaddleApi.stubs(:new).returns(mock_api)
+    paddle_cancels "active"
 
     assert_enqueued_with(job: SendCancellationEmailJob, args: [ @user.id, { subscriber: true } ]) do
       post app_settings_subscriptions_cancellation_url, params: @params
@@ -45,9 +62,7 @@ class App::Settings::Subscriptions::CancellationsControllerTest < ActionDispatch
   end
 
   test "should log the cancellation with the price they were paying" do
-    mock_api = mock
-    mock_api.stubs(:cancel_subscription).returns(true)
-    PaddleApi.stubs(:new).returns(mock_api)
+    paddle_cancels "active"
 
     io = StringIO.new
     previous = Rails.logger
@@ -77,6 +92,7 @@ class App::Settings::Subscriptions::CancellationsControllerTest < ActionDispatch
   end
 
   test "a cancellation Paddle refuses sends them back to try again" do
+    paddle_cancels "active"
     PaddleApi.any_instance.stubs(:cancel_subscription).raises(PaddleApi::Error, "boom")
 
     assert_no_enqueued_jobs(only: SendCancellationEmailJob) do
@@ -87,4 +103,11 @@ class App::Settings::Subscriptions::CancellationsControllerTest < ActionDispatch
     assert_match "couldn't cancel", flash[:error]
     assert_not @user.subscription.reload.cancelled?
   end
+
+  private
+
+    def paddle_cancels(status, cancelled = {})
+      PaddleApi.any_instance.stubs(:get_subscription).returns({ "data" => { "status" => status } })
+      PaddleApi.any_instance.stubs(:cancel_subscription).returns({ "data" => { "status" => status }.merge(cancelled.stringify_keys) })
+    end
 end

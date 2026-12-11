@@ -14,6 +14,18 @@ class CancellationMailerTest < ActionMailer::TestCase
     end
   end
 
+  test "subscriber_cancellation says Premium has ended when the subscription stopped straight away" do
+    user = users(:annie)
+    user.subscription.update!(next_billed_at: 4.hours.ago)
+    email = CancellationMailer.with(user: user).subscriber_cancellation
+
+    [ email.html_part, email.text_part ].each do |part|
+      body = part.body.to_s
+      assert_match "Your Premium access ended on", body
+      assert_no_match "You have Premium access until", body
+    end
+  end
+
   test "free_account_cancellation asks about the reason given" do
     user = users(:annie)
     user.cancellations.create!(kind: :account, reason: :moving_platform)
