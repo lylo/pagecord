@@ -34,7 +34,7 @@
         admin_deliverability_purge_path,
         disabled: @issues.empty?,
         data: { turbo_confirm: "Delete every subscription for #{@issues.size} #{"address".pluralize(@issues.size)}? This cannot be undone." },
-        class: "btn-danger py-1.5 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed" %>
+        class: "btn-danger py-1.5 whitespace-nowrap" %>
   </div>
 
   <%= render "table", issues: @issues %>

@@ -8,8 +8,8 @@ lexxy-editor .lexxy-editor__content::before {
 }
 
 lexxy-editor {
-  --lexxy-color-accent-dark: var(--color-pagecord-accent);
-  --lexxy-color-accent-medium: var(--color-pagecord-accent-hover);
+  --lexxy-color-accent-dark: var(--color-pagecord-accent-strong);
+  --lexxy-color-accent-medium: var(--color-pagecord-accent-strong-hover);
 
   &:focus-within {
     border: 1px solid var(--color-slate-400);

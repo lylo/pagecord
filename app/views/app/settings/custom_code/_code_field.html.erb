@@ -18,8 +18,8 @@
             controller: "save-button",
             action: "turbo:submit-end->save-button#showMessage"
           } do |form| %>
-      <div class="space-y-4 <%= 'opacity-50' if disabled %>">
-        <div <%= tag.attributes(data: editor_data) %>>
+      <div class="space-y-4">
+        <div <%= tag.attributes(data: editor_data, class: ("opacity-50" if disabled)) %>>
           <%= form.text_area attribute, rows: 6, disabled: disabled,
               spellcheck: false, autocapitalize: "off", autocorrect: "off", autocomplete: "off",
               class: "w-full min-h-36 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200 font-mono text-sm focus:border-slate-500 dark:focus:border-slate-400 focus:ring-0 [field-sizing:content]",
@@ -28,7 +28,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <%= form.submit "Save #{title}", disabled: disabled, data: { save_button_target: "button" }, class: "btn-primary disabled:opacity-100" %>
+          <%= form.submit "Save #{title}", disabled: disabled, data: { save_button_target: "button" }, class: "btn-primary" %>
 
           <% if local_assigns[:preview_path].present? && !disabled %>
             <%= form.submit "Preview", formaction: preview_path, formtarget: "_blank",

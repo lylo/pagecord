@@ -19,7 +19,7 @@
               <div class="hidden md:block bg-slate-200 dark:bg-slate-700 rounded-full h-2 w-20">
                 <% max_visits = @country_data.first[:count] %>
                 <% width = (country[:count].to_f / max_visits * 100).round(1) %>
-                <div class="bg-pagecord-accent rounded-full h-2 transition-all duration-300" style="width: <%= width %>%"></div>
+                <div class="bg-pagecord-accent-strong rounded-full h-2 transition-all duration-300" style="width: <%= width %>%"></div>
               </div>
               <span class="text-sm font-semibold text-strong min-w-[3rem] text-right">
                 <%= format_number(country[:count]) %>
