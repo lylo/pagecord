@@ -8,6 +8,7 @@ Ruby on Rails blogging app (Pagecord). Ruby, CSS, YAML, JavaScript.
 - **Minimal code**: Fewer lines when clarity is maintained. Simple over clever. No over-engineering or premature abstraction.
 - **Reuse existing code**: Before adding a helper, predicate, query object, or host/routing check, search for an existing app concept that already expresses it. Prefer calling the existing method over duplicating the logic.
 - **Idiomatic**: Follow Ruby and Rails conventions throughout. Fat models, skinny controllers, RESTful routes.
+- **Jobs take records**: pass the Active Record object to `perform_later`, not its id. Active Job stores a reference and fetches the row again when the job runs. Most existing jobs still take an id; convert one when you're changing it anyway, and let it accept both for one deploy if it can be queued ahead or retried.
 - **Default Rails baseline**: For Rails coding, refactoring, debugging, migrations, and review tasks, apply the `rails-best-practices-core` skill unless a more specific instruction conflicts.
 - **Extractions must be paid for**: a new class, concern, or scope earns its place with a second caller, a net deletion, or a bug it fixes. Tidiness is not a payer; single-caller logic stays with its caller.
 - **Refactoring plans are hypotheses**: verify each claimed fact and claimed benefit against the code before building it. A plan's confidence is not evidence.
