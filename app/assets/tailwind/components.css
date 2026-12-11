@@ -5,7 +5,7 @@
   .btn-optional,
   .btn-secondary,
   .btn-danger {
-    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-muted active:brightness-95 disabled:pointer-events-none disabled:opacity-50;
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-muted active:translate-y-px disabled:pointer-events-none disabled:opacity-50;
   }
 
   /* Turbo disables a form's submit button while the form submits. */
