@@ -7,7 +7,7 @@
         <% @country_data.each_with_index do |country, index| %>
           <div class="flex items-center justify-between py-2 px-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/60">
             <div class="flex items-center space-x-3 flex-1 min-w-0">
-              <span class="text-sm text-slate-400 w-6 text-center flex-shrink-0">
+              <span class="text-sm text-muted w-6 text-center flex-shrink-0">
                 <%= index + 1 %>
               </span>
               <span class="text-lg flex-shrink-0" title="<%= country[:name] %>"><%= country[:flag] %></span>

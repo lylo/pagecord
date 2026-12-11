@@ -17,7 +17,7 @@
 
     <div class="sheet-header mb-6 flex-wrap justify-between gap-x-3 gap-y-2 writing-mode:hidden">
       <div class="flex items-center gap-x-2 min-w-0">
-        <span class="hidden sm:flex flex-wrap gap-x-2 text-slate-400 dark:text-slate-500" data-settings-panel-target="tags">
+        <span class="hidden sm:flex flex-wrap gap-x-2 text-muted" data-settings-panel-target="tags">
           <% @post.tag_list.first(3).each do |tag| %>
             <span>#<%= tag %></span>
           <% end %>

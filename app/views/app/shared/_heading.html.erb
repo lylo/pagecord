@@ -10,7 +10,7 @@
     <div data-toggle-target="element" class="hidden absolute right-0 mt-2 w-64 bg-white dark:bg-slate-900 rounded-lg shadow-md dark:shadow-black/40 border border-slate-200 dark:border-slate-800 z-50">
       <div class="py-2">
         <% if Current.user.blogs.size > 1 %>
-          <p class="px-4 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">Switch blog</p>
+          <p class="px-4 pb-1 text-xs font-semibold uppercase tracking-wide text-muted">Switch blog</p>
         <% end %>
 
         <% Current.user.blogs.order(:created_at).each.with_index(1) do |blog, position| %>
@@ -21,7 +21,7 @@
             <% if key %>
               <%= hotkey key, class: "ms-auto" %>
             <% else %>
-              <span class="ml-auto text-xs text-slate-400">Current</span>
+              <span class="ml-auto text-xs text-muted">Current</span>
             <% end %>
           <% end %>
         <% end %>

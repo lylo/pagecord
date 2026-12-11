@@ -27,14 +27,14 @@
           <%= render "app/shared/blog_avatar", blog: blog %>
           <div class="min-w-0">
             <div class="font-medium text-slate-900 dark:text-slate-100 group-hover:text-pagecord-accent transition-colors"><%= blog.display_name %></div>
-            <div class="text-sm text-slate-400 dark:text-slate-500 truncate"><%= blog.host %></div>
+            <div class="text-sm text-muted truncate"><%= blog.host %></div>
           </div>
         </a>
       </li>
     <% end %>
   </ul>
 
-  <p class="mt-4 md:px-20 text-sm text-slate-400 dark:text-slate-500">
+  <p class="mt-4 md:px-20 text-sm text-muted">
     <em>(This list is in no particular order and it shuffles occasionally).</em>
   </p>
 

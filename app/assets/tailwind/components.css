@@ -1,20 +1,27 @@
 @layer components {
   /* ---- APP COMPONENTS ---- */
 
+  .btn-primary,
+  .btn-optional,
+  .btn-secondary,
+  .btn-danger {
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-muted active:brightness-95 disabled:pointer-events-none disabled:opacity-50;
+  }
+
   .btn-primary {
-    @apply text-sm inline-flex items-center border border-transparent px-4 py-2 font-medium text-center text-white dark:text-slate-950 bg-pagecord-accent rounded-lg hover:bg-pagecord-accent-hover focus:ring-4 focus:outline-none focus:ring-pagecord-accent/30 cursor-pointer;
+    @apply text-sm inline-flex items-center border border-transparent px-4 py-2 font-medium text-center text-on-accent bg-pagecord-accent-fill rounded-lg hover:bg-pagecord-accent-fill-hover cursor-pointer;
   }
 
   .btn-optional {
-    @apply text-sm inline-flex items-center px-4 py-2 font-medium text-center text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 focus:ring-4 focus:outline-none focus:ring-slate-300 dark:hover:bg-slate-800 dark:focus:ring-slate-800 cursor-pointer;
+    @apply text-sm inline-flex items-center px-4 py-2 font-medium text-center text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer;
   }
 
   .btn-secondary {
-    @apply text-sm inline-flex items-center border border-transparent px-4 py-2 font-medium text-center text-slate-800 dark:text-slate-100 bg-slate-200 dark:bg-slate-600 rounded-lg hover:bg-slate-300 dark:hover:bg-slate-500 cursor-pointer;
+    @apply text-sm inline-flex items-center border border-transparent px-4 py-2 font-medium text-center text-slate-800 dark:text-slate-100 bg-slate-200 dark:bg-slate-600 rounded-lg hover:bg-slate-300 dark:hover:bg-slate-700 cursor-pointer;
   }
 
   .btn-danger {
-    @apply text-sm inline-flex items-center border border-transparent px-4 py-2 font-medium text-center text-slate-800 hover:text-white dark:text-slate-100 bg-slate-200 rounded-lg hover:bg-red-500 focus:ring-4 focus:outline-none focus:ring-slate-300 dark:bg-slate-600 dark:hover:bg-red-700 dark:focus:ring-slate-800 cursor-pointer;
+    @apply text-sm inline-flex items-center border border-transparent px-4 py-2 font-medium text-center text-slate-800 hover:text-white dark:text-slate-100 bg-slate-200 rounded-lg hover:bg-red-600 dark:bg-slate-600 dark:hover:bg-red-700 cursor-pointer;
   }
 
   /* A quiet underline for links inside body copy: comment bylines, timestamps,
@@ -27,7 +34,7 @@
      its edges, such as an editor's header and toolbar, use .sheet-bleed. */
   .sheet {
     --sheet-padding: --spacing(4);
-    @apply bg-white dark:bg-slate-900 -mx-4;
+    @apply bg-surface -mx-4;
     padding: var(--sheet-padding);
 
     @media (width >= 40rem) {
@@ -50,7 +57,7 @@
 
   /* The header row every screen starts with, flush to the sheet's top edge. */
   .sheet-header {
-    @apply flex min-h-16 items-center border-b border-slate-200 py-3 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-300;
+    @apply flex min-h-16 items-center border-b border-line py-3 text-sm text-slate-500 dark:text-slate-300;
     margin-block-start: calc(-1 * var(--sheet-padding));
     margin-inline: calc(-1 * var(--sheet-padding));
     padding-inline: --spacing(4);
@@ -58,19 +65,19 @@
 
   /* The title every screen carries, beneath its header row. */
   .page-title {
-    @apply text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100;
+    @apply text-3xl font-bold tracking-tight text-strong;
   }
 
   /* A shaded, full-bleed section: the heading band on a settings section. */
   .sheet-band {
-    @apply border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/60;
+    @apply border-b border-line bg-slate-50 dark:bg-slate-800/60;
     margin-inline: calc(-1 * var(--sheet-padding));
     padding-inline: var(--sheet-padding);
   }
 
   /* A shaded, full-bleed band flush to the sheet's top edge, above the header row. */
   .sheet-top-band {
-    @apply border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/60;
+    @apply border-b border-line bg-slate-50 dark:bg-slate-800/60;
     margin-block: calc(-1 * var(--sheet-padding)) var(--sheet-padding);
     margin-inline: calc(-1 * var(--sheet-padding));
     padding-inline: --spacing(4);
@@ -82,7 +89,7 @@
   }
 
   .sheet-divider {
-    @apply border-t border-slate-200 dark:border-slate-800;
+    @apply border-t border-line;
     margin-inline: calc(-1 * var(--sheet-padding));
     padding-inline: var(--sheet-padding);
   }
@@ -107,15 +114,15 @@
      Pagy's nav wears the same shell; its links are styled in application.css. */
   .btn-group,
   .pagy {
-    @apply inline-flex divide-x divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:divide-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300;
+    @apply inline-flex divide-x divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-surface text-sm font-medium text-body shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:divide-slate-700 dark:border-slate-700;
   }
 
   .btn-group-item {
-    @apply inline-flex h-full cursor-pointer items-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800;
+    @apply inline-flex h-full cursor-pointer items-center gap-1.5 px-4 py-2 text-sm font-medium text-body hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-muted dark:hover:bg-slate-800;
   }
 
   .btn-group-item-active {
-    @apply bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100;
+    @apply bg-slate-100 text-strong dark:bg-slate-800;
   }
 
   .form-field {
@@ -148,7 +155,7 @@
   }
 
   .field-error:not(:empty) {
-    @apply mt-1 text-sm text-red-500;
+    @apply mt-1 text-sm text-danger;
   }
 
   dialog::backdrop {

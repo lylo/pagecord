@@ -10,10 +10,12 @@ export default class extends Controller {
     const originalText = this.buttonTarget.value
     this.buttonTarget.value = this.messageValue
     this.buttonTarget.disabled = true
+    this.buttonTarget.classList.add("disabled:opacity-100")
 
     setTimeout(() => {
       this.buttonTarget.value = originalText
       this.buttonTarget.disabled = false
+      this.buttonTarget.classList.remove("disabled:opacity-100")
     }, 2000)
   }
 }
