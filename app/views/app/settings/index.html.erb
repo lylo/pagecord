@@ -20,13 +20,13 @@
   <div class="mt-6 grid sm:grid-cols-2 gap-4">
     <% sections.each do |section| %>
       <%= link_to section[:path], **hotkey_options(section[:hotkey], data: section[:data]) do %>
-        <div class="relative h-full rounded-lg border border-slate-200 p-5 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800">
+        <div class="relative h-full rounded-lg border border-line p-5 hover:bg-slate-50 dark:hover:bg-slate-800">
           <div class="mb-4">
             <span class="text-4xl"><%= section[:icon] %></span>
           </div>
-          <%= hotkey section[:hotkey], class: "absolute top-4 end-4 text-slate-500 dark:text-slate-400" %>
-          <h3 class="mb-2 text-xl font-bold text-slate-900 dark:text-slate-100"><%= section[:title] %></h3>
-          <p class="text-slate-600 dark:text-slate-300"><%= section[:description] %></p>
+          <%= hotkey section[:hotkey], class: "absolute top-4 end-4 text-muted" %>
+          <h3 class="mb-2 text-xl font-bold text-strong"><%= section[:title] %></h3>
+          <p class="text-body"><%= section[:description] %></p>
         </div>
       <% end %>
     <% end %>

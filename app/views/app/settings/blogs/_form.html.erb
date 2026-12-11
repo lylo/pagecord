@@ -32,11 +32,11 @@
 
         <% unless disabled %>
           <% if @blog.custom_domain.present? && @blog.errors[:custom_domain].empty? %>
-            <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            <p class="mt-2 text-sm text-muted">
               To remove your custom domain, clear the box above and click Update. Don't forget to remove the records from your DNS!
             </p>
           <% else %>
-            <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            <p class="mt-2 text-sm text-muted">
               You'll need to configure your DNS first – read <a href="https://help.pagecord.com/custom-domains" class="font-medium underline">the help guide</a> for details.
             </p>
           <% end %>
@@ -48,7 +48,7 @@
           <%= render "language_select", form: form %>
           <%= field_error(@blog, :locale) %>
         </fieldset>
-        <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+        <p class="mt-2 text-sm text-muted">
           Used for subscription forms and interface copy on your blog.
         </p>
       <% end %>
@@ -58,7 +58,7 @@
           <%= form.select :date_format, date_format_options(@blog), {}, { class: "form-field block w-full md:w-80" } %>
           <%= field_error(@blog, :date_format) %>
         </fieldset>
-        <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+        <p class="mt-2 text-sm text-muted">
           How dates appear on your blog and in emails to subscribers.
         </p>
       <% end %>
@@ -83,7 +83,7 @@
             </div>
             <div>
               <%= form.label :use_password, "Password protect this blog", for: "use-password", class: "text-slate-800 dark:text-slate-100" %>
-              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              <p class="mt-1 text-sm text-muted">
                 When checked, visitors will need to enter a password to read and subscribe to your blog.
               </p>
             </div>
@@ -115,7 +115,7 @@
 
       <% saved_robots = @blog.custom_robots_txt.present? %>
       <%= settings_row "Discoverability", stacked: true do %>
-        <p class="hidden group-has-[[id=use-password]:checked]/privacy:block text-sm text-slate-500 dark:text-slate-400">
+        <p class="hidden group-has-[[id=use-password]:checked]/privacy:block text-sm text-muted">
           Password protected blogs are always kept out of search engines, the Pagecord Spotlight and Shuffle.
         </p>
 
@@ -138,7 +138,7 @@
             </div>
             <div>
               <%= form.label :use_custom_robots_txt, "Use custom crawler rules", for: "use-custom-robots-txt", class: "text-slate-800 dark:text-slate-100" %>
-              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              <p class="mt-1 text-sm text-muted">
                 <% if disabled %>
                   Customising crawler rules is available with a subscription.
                 <% else %>
@@ -173,20 +173,20 @@
           <%= styled_text_field(form, :seo_title, placeholder: "e.g. #{@blog.display_name} - Personal Blog", class: "w-full") %>
           <%= field_error(@blog, :seo_title) %>
         </fieldset>
-        <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+        <p class="mt-2 text-sm text-muted">
           Overrides your blog name in the HTML title used by search engines and social sharing.
         </p>
       <% end %>
 
       <%= settings_row "Post URLs", stacked: true do %>
         <div class="group">
-          <p class="mb-3 text-sm text-slate-500 dark:text-slate-400">
+          <p class="mb-3 text-sm text-muted">
             Where your post URLs live. Pages like <tt>/about</tt> are never affected. Changing this is safe – links to the old URLs redirect automatically.
           </p>
           <div class="flex flex-col gap-2">
             <label class="flex items-center gap-3 text-slate-800 dark:text-slate-100">
               <%= form.radio_button :post_url_format, "flat", class: "form-radio text-slate-600 border-slate-300 focus:ring focus:ring-slate-300 focus:ring-offset-0 dark:border-slate-600 dark:bg-slate-700 dark:focus:ring-slate-600" %>
-              <span><tt><%= @blog.host %>/my-post</tt> <span class="text-sm text-slate-500 dark:text-slate-400">(default)</span></span>
+              <span><tt><%= @blog.host %>/my-post</tt> <span class="text-sm text-muted">(default)</span></span>
             </label>
             <label class="flex items-center gap-3 text-slate-800 dark:text-slate-100">
               <%= form.radio_button :post_url_format, "prefix", id: "post-url-format-prefix", class: "form-radio text-slate-600 border-slate-300 focus:ring focus:ring-slate-300 focus:ring-offset-0 dark:border-slate-600 dark:bg-slate-700 dark:focus:ring-slate-600" %>
@@ -210,7 +210,7 @@
 
       <%= settings_row "Fediverse Author Attribution" do %>
         <%= styled_text_field(form, :fediverse_author_attribution, placeholder: "e.g. @you@mastodon.social", class: "w-full") %>
-        <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+        <p class="mt-2 text-sm text-muted">
           Your full Fediverse handle, not your profile URL. Mastodon will show you as the author when someone shares one of your posts. This doesn't verify your blog. The green tick needs a <code>rel="me"</code> link, and the easiest way to get one is to add a social link in <%= link_to "Navigation", app_settings_navigation_items_path, class: "underline font-medium" %>.
         </p>
       <% end %>
@@ -221,11 +221,11 @@
           <%= field_error(@blog, :google_site_verification) %>
         </fieldset>
         <% if @blog.google_site_verification.present? %>
-          <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+          <p class="mt-2 text-sm text-muted">
             To remove your Google site verification, clear the box above and click Update.
           </p>
         <% else %>
-          <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+          <p class="mt-2 text-sm text-muted">
             Adds a <code>google-site-verification</code> meta tag to your blog's HTML.
           </p>
         <% end %>

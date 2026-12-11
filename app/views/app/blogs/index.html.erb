@@ -1,6 +1,6 @@
 <div class="flex grow flex-col">
   <h1 class="page-title">Your blogs</h1>
-  <p class="mt-2 text-slate-600 dark:text-slate-300">Each blog has its own posts, pages and settings. Switch between them any time.</p>
+  <p class="mt-2 text-body">Each blog has its own posts, pages and settings. Switch between them any time.</p>
 
   <div class="mt-5 flex flex-wrap items-center gap-2">
     <% if @blogs.count < Current.user.blog_limit %>
@@ -22,15 +22,15 @@
     </div>
   <% end %>
 
-  <div class="divide-y divide-slate-200 dark:divide-slate-800">
+  <div class="divide-y divide-line">
     <% @blogs.each do |blog| %>
       <% current = blog.id == @blog.id %>
       <div class="group sheet-bleed flex items-center justify-between gap-3 border-s-2 py-5 <%= current ? "border-s-pagecord-accent" : "border-s-transparent" %>">
         <div class="flex min-w-0 items-center gap-3">
           <%= render "app/shared/blog_avatar", blog: blog, size: "md" %>
           <div class="min-w-0">
-            <div class="truncate font-semibold text-slate-900 dark:text-slate-100"><%= blog.display_name %></div>
-            <div class="truncate text-sm text-slate-500 dark:text-slate-400">
+            <div class="truncate font-semibold text-strong"><%= blog.display_name %></div>
+            <div class="truncate text-sm text-muted">
               <%= blog.subdomain %>.pagecord.com · <%= pluralize(blog.posts.count, "post") %><% if current %> · <span class="font-semibold text-strong">Current</span><% end %>
             </div>
           </div>

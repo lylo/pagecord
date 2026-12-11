@@ -41,7 +41,7 @@
           </div>
         <% end %>
 
-        <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+        <p class="mt-2 text-sm text-muted">
           You'll receive a verification email at the new address to confirm the change.
         </p>
       <% end %>
@@ -66,11 +66,11 @@
     <%= settings_row "Password", stacked: true do %>
       <% if Current.user.has_password? %>
         <p>
-          To change your password, use the <%= link_to "forgot password", new_password_reset_path, class: "text-slate-900 dark:text-slate-100 underline" %> flow.
+          To change your password, use the <%= link_to "forgot password", new_password_reset_path, class: "text-strong underline" %> flow.
         </p>
       <% else %>
         <p>
-          By default Pagecord uses magic link emails for logging in. You can <%= link_to "set a password", new_password_reset_path, class: "text-slate-900 dark:text-slate-100 underline" %> if you prefer to log in that way.
+          By default Pagecord uses magic link emails for logging in. You can <%= link_to "set a password", new_password_reset_path, class: "text-strong underline" %> if you prefer to log in that way.
         </p>
       <% end %>
     <% end %>
@@ -90,7 +90,7 @@
             <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-3">
-                  <span class="text-sm text-slate-900 dark:text-slate-100 truncate"><%= sender.email %></span>
+                  <span class="text-sm text-strong truncate"><%= sender.email %></span>
                   <% if sender.accepted? %>
                     <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200">
                       ✓ Verified
@@ -125,7 +125,7 @@
         </div>
       <% end %>
 
-      <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+      <p class="mt-2 text-sm text-muted">
         You'll need to verify the address before it can post.
       </p>
     <% end %>
@@ -134,13 +134,13 @@
       <% quota = Current.user.upload_quota %>
       <div class="inline-block rounded-lg bg-slate-50 px-4 py-3 dark:bg-slate-800/60">
         <% if quota.unlimited? %>
-          <p class="text-slate-600 dark:text-slate-300">
+          <p class="text-body">
             Currently using
-            <span class="font-medium text-slate-900 dark:text-slate-100"><%= number_to_human_size(quota.used_bytes, precision: 2) %></span>
+            <span class="font-medium text-strong"><%= number_to_human_size(quota.used_bytes, precision: 2) %></span>
           </p>
         <% else %>
-          <p class="tabular-nums text-slate-600 dark:text-slate-300">
-            <span class="font-medium text-slate-900 dark:text-slate-100"><%= quota.used %> of <%= UploadQuota::FREE_LIMIT %></span>
+          <p class="tabular-nums text-body">
+            <span class="font-medium text-strong"><%= quota.used %> of <%= UploadQuota::FREE_LIMIT %></span>
             uploads used
           </p>
 
@@ -148,7 +148,7 @@
             <div class="h-full rounded-full bg-pagecord-accent" style="width: <%= quota.percent_used %>%"></div>
           </div>
 
-          <p class="mt-3 text-sm text-slate-500 dark:text-slate-400">
+          <p class="mt-3 text-sm text-muted">
             <%= link_to "Subscribe", app_settings_subscriptions_path, class: "underline hover:text-slate-900 dark:hover:text-slate-100" %> to upload more.
           </p>
         <% end %>
@@ -160,7 +160,7 @@
     <%= settings_row "Delete Account", stacked: true do %>
       <%= link_to "Delete account", new_app_settings_account_deletion_path, class: "btn-danger" %>
 
-      <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+      <p class="mt-2 text-sm text-muted">
         Your Pagecord account will be permanently deleted. Sorry to see you go!
       </p>
     <% end %>

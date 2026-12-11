@@ -103,7 +103,7 @@
   }
 
   .btn-icon {
-    @apply flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100;
+    @apply flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100;
   }
 
   .hotkey {
@@ -183,17 +183,17 @@
   }
 
   .home-nav-item[aria-current] {
-    @apply text-slate-900 underline dark:text-slate-100 md:bg-slate-800 md:text-white md:no-underline md:hover:bg-slate-800 md:hover:text-white md:dark:bg-slate-100 md:dark:text-slate-900 md:dark:hover:bg-slate-100 md:dark:hover:text-slate-900;
+    @apply text-strong underline md:bg-slate-800 md:text-white md:no-underline md:hover:bg-slate-800 md:hover:text-white md:dark:bg-slate-100 md:dark:text-slate-900 md:dark:hover:bg-slate-100 md:dark:hover:text-slate-900;
   }
 
   /* Pricing is a section of the home page: selected while scrolled into view, or while the URL targets it where scroll markers aren't supported. */
   .home-nav-item:target-current {
-    @apply text-slate-900 underline dark:text-slate-100 md:bg-slate-800 md:text-white md:no-underline md:hover:bg-slate-800 md:hover:text-white md:dark:bg-slate-100 md:dark:text-slate-900 md:dark:hover:bg-slate-100 md:dark:hover:text-slate-900;
+    @apply text-strong underline md:bg-slate-800 md:text-white md:no-underline md:hover:bg-slate-800 md:hover:text-white md:dark:bg-slate-100 md:dark:text-slate-900 md:dark:hover:bg-slate-100 md:dark:hover:text-slate-900;
   }
 
   @supports not selector(:target-current) {
     :root:has(#pricing:target) .home-nav-item[href$="#pricing"] {
-      @apply text-slate-900 underline dark:text-slate-100 md:bg-slate-800 md:text-white md:no-underline md:hover:bg-slate-800 md:hover:text-white md:dark:bg-slate-100 md:dark:text-slate-900 md:dark:hover:bg-slate-100 md:dark:hover:text-slate-900;
+      @apply text-strong underline md:bg-slate-800 md:text-white md:no-underline md:hover:bg-slate-800 md:hover:text-white md:dark:bg-slate-100 md:dark:text-slate-900 md:dark:hover:bg-slate-100 md:dark:hover:text-slate-900;
     }
   }
 

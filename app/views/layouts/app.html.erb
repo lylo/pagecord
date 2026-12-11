@@ -36,7 +36,7 @@
       <% end %>
       <div class="w-full px-4 py-3 relative flex items-center justify-between text-slate-950 dark:text-slate-50">
         <div class="relative md:static" data-controller="toggle">
-          <button type="button" class="flex items-center gap-1.5 cursor-pointer rounded-full py-1 px-2.5 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-colors hover:bg-slate-50 dark:hover:bg-slate-800 md:hidden" title="Sections" aria-label="Sections" data-toggle-target="button" data-action="toggle#toggle click@window->toggle#hide keydown.esc@window->toggle#hide">
+          <button type="button" class="flex items-center gap-1.5 cursor-pointer rounded-full py-1 px-2.5 bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-colors hover:bg-slate-50 dark:hover:bg-slate-800 md:hidden" title="Sections" aria-label="Sections" data-toggle-target="button" data-action="toggle#toggle click@window->toggle#hide keydown.esc@window->toggle#hide">
             <%= inline_svg_tag "logo-mark.svg", class: "h-7 w-7" %>
             <%= inline_svg_tag "icons/chevron-down.svg", class: "h-3.5 w-3.5 text-slate-400" %>
           </button>
@@ -62,7 +62,7 @@
       </div>
     </main>
 
-    <footer class="writing-mode:hidden mx-auto w-full max-w-3xl px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+    <footer class="writing-mode:hidden mx-auto w-full max-w-3xl px-4 py-10 text-center text-sm text-muted">
       <div class="flex items-center justify-center gap-x-5">
         <%= link_to "Help", "https://help.pagecord.com", class: "hover:text-slate-800 dark:hover:text-slate-200" %>
         <%= link_to "FAQ", faq_path, class: "hover:text-slate-800 dark:hover:text-slate-200" %>
@@ -73,7 +73,7 @@
       </div>
 
       <%= link_to app_root_path, "aria-label": "Pagecord home" do %>
-        <%= inline_svg_tag "logo.svg", class: "mt-6 w-[100px] inline-flex text-slate-900 dark:text-slate-100" %>
+        <%= inline_svg_tag "logo.svg", class: "mt-6 w-[100px] inline-flex text-strong" %>
       <% end %>
     </footer>
   </body>

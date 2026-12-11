@@ -8,7 +8,7 @@
   <h1 class="page-title">Deleted pages</h1>
   <% if @trashed_pages.any? %><%= pill @trashed_pages.size, class: "mt-1" %><% end %>
 </div>
-<p class="mt-2 text-slate-600 dark:text-slate-300">Deleted pages are kept for 30 days before being permanently removed.</p>
+<p class="mt-2 text-body">Deleted pages are kept for 30 days before being permanently removed.</p>
 
 <% if @trashed_pages.any? %>
   <div class="mt-5 flex flex-wrap items-center gap-2">
@@ -21,17 +21,17 @@
 
 <% if @trashed_pages.empty? %>
   <div class="flex grow flex-col items-center pt-8 pb-16 sm:pt-14">
-    <p class="max-w-md text-slate-600 dark:text-slate-300">Your trash is empty.</p>
+    <p class="max-w-md text-body">Your trash is empty.</p>
   </div>
 <% else %>
-  <div class="divide-y divide-slate-200 dark:divide-slate-800">
+  <div class="divide-y divide-line">
     <% @trashed_pages.each do |page| %>
       <div class="sheet-bleed flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 py-5">
         <div class="min-w-0">
-          <div class="font-medium [overflow-wrap:anywhere] text-slate-900 dark:text-slate-100">
+          <div class="font-medium [overflow-wrap:anywhere] text-strong">
             <%= page.display_title %>
           </div>
-          <div class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+          <div class="mt-0.5 text-sm text-muted">
             Deleted <%= time_ago_in_words(page.discarded_at) %> ago
           </div>
         </div>
