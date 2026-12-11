@@ -78,10 +78,10 @@ updated when a model is added – a trap the code genuinely can't express.
 
 ## CSS & Styling
 
-- **App views**: Tailwind utility classes with dark mode variants (`dark:bg-slate-800`, etc.)
+- **App views**: Tailwind utility classes. Colours come from the roles in the Design System; add a `dark:` variant only where no role fits
 - **Blog views**: Semantic CSS classes, NOT Tailwind. Layout: `layouts/blog.html.erb`. Typography uses `em` units for scaling.
 - **Logical properties**: Prefer `margin-inline-start` over `margin-left` for RTL support
-- Primary button colour: `btn-primary`, filled with `bg-pagecord-accent-fill`
+- Primary button colour: `btn-primary`, filled with `bg-pagecord-accent-strong`
 
 ## Design System
 
@@ -135,7 +135,7 @@ background. The sheet's parts are component classes in
   rows fill full-bleed; compact rows (posts, pages) fill an inset rounded strip.
 - **Dark mode** keeps the page at `slate-950` and every surface, including the nav
   and menus, at `slate-900`; the sheet gets a 1px `slate-800` ring in place of a
-  shadow. Structural hairlines are `dark:border-slate-800`; inputs and option
+  shadow. Structural hairlines are `border-line`; inputs and option
   cards keep `dark:border-slate-700` for affordance.
 - **Colour roles**: colours are named by the job they do, and each carries its own
   dark value. Use them in new views and when editing old ones, with no `dark:` class:
@@ -148,9 +148,9 @@ background. The sheet's parts are component classes in
   | Sheets, menus | `bg-surface` | white | `slate-900` |
   | Hairlines and dividers | `border-line`, `divide-line` | `slate-200` | `slate-800` |
   | Error text | `text-danger` | `red-600` | `red-400` |
-  | Buttons and small labels, chart lines, large accent text | `pagecord-accent-fill` | deeper jade | the accent |
+  | Buttons, small labels, bars, chart lines, large accent text | `pagecord-accent-strong` | deeper jade | the accent |
   | Text on that fill | `text-on-accent` | white | `slate-950` |
-  | Selected borders, tints, progress bars | `pagecord-accent` | the logo's green | light jade |
+  | Selected borders, tints | `pagecord-accent` | the logo's green | light jade |
 
 - **`slate-*` is Pagecord's own grey scale**, not Tailwind's: `application.css`
   replaces every value. Light mode is a grey with a hint of the jade, dark mode is
@@ -161,9 +161,9 @@ background. The sheet's parts are component classes in
   for success. The avatar palette in `_blog_avatar` is the one place other hues
   appear.
 - **Contrast**: text needs 4.5:1 against what is behind it; large text, chart
-  lines and focus outlines need 3:1. Small text is never the accent. `slate-400`
+  lines and focus outlines need 3:1. Small text is never the accent, though a link may turn `pagecord-accent-strong` on hover. `slate-400`
   in light mode is for decorative icons and placeholders, never words. White on
-  `pagecord-accent-fill` is a deliberate exception at 3:1. Never signal anything
+  `pagecord-accent-strong` is a deliberate exception at 3:1. Never signal anything
   by colour alone.
 - **Consistency rule**: follow the treatment already used on Posts, Comments and
   Settings before inventing a new one.
