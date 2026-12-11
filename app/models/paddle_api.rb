@@ -35,12 +35,12 @@ class PaddleApi
   end
 
   def get(path)
-    response = HTTParty.get("#{PADDLE_CONFIG[:base_url]}/#{path}", headers: headers)
+    response = HTTParty.get("#{PADDLE_CONFIG[:base_url]}/#{path}", headers: headers, timeout: TIMEOUT)
     JSON.parse(response.body)
   end
 
   def post(path, body)
-    response = HTTParty.post("#{PADDLE_CONFIG[:base_url]}/#{path}", body: body, headers: headers)
+    response = HTTParty.post("#{PADDLE_CONFIG[:base_url]}/#{path}", body: body, headers: headers, timeout: TIMEOUT)
     JSON.parse(response.body)
   end
 
@@ -51,6 +51,9 @@ class PaddleApi
   private
 
     PADDLE_CONFIG = Rails.application.config_for(:paddle)
+
+    # patch has no timeout: a plan change charges the card inside the call and takes several seconds.
+    TIMEOUT = 5
 
     def checked
       response = yield
