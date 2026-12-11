@@ -56,7 +56,7 @@
         <% end %>
       <% end %>
       <% if @user.signup_referrer.present? %>
-        <%= user_detail "Referrer", link_to(@user.signup_referrer, @user.signup_referrer, class: "link-quiet", target: "_blank", rel: "noopener") %>
+        <%= user_detail "Referrer", link_to_if(@user.signup_referrer.match?(%r{\Ahttps?://}i), @user.signup_referrer, @user.signup_referrer, class: "link-quiet", target: "_blank", rel: "noopener") %>
       <% end %>
       <%= user_detail "Heard via", @user.signup_source_note if @user.signup_source_note.present? %>
     <% end %>
