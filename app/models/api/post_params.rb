@@ -13,7 +13,7 @@ class Api::PostParams
 
       render_markdown(attrs)
       attrs[:content] = Html::ResolveBlobImages.new.transform(attrs[:content]) if attrs[:content]
-      attrs[:open_graph_image_suppressed] = true if attrs.delete(:open_graph_image) == "text"
+      assign_open_graph_image(attrs)
       validate_status(attrs)
       enrich_attachments(attrs)
     end.to_h
@@ -35,6 +35,16 @@ class Api::PostParams
       front_matter, html = Post::Markdown.render(attrs[:content])
       front_matter.each { |key, value| attrs[key] ||= value }
       attrs[:content] = html
+    end
+
+    def assign_open_graph_image(attrs)
+      value = attrs.delete(:open_graph_image).to_s
+
+      if value == "text"
+        attrs[:open_graph_image_suppressed] = true
+      elsif blob = GlobalID::Locator.locate_signed(value, only: ActiveStorage::Blob, for: ActionText::Attachable::LOCATOR_NAME)
+        attrs.merge!(open_graph_image: blob, open_graph_image_suppressed: false)
+      end
     end
 
     def validate_status(attrs)

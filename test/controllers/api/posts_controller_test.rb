@@ -405,6 +405,26 @@ class Api::PostsControllerTest < ActionDispatch::IntegrationTest
     assert @post.reload.open_graph_image_suppressed?
   end
 
+  test "update with an uploaded open_graph_image replaces the text-based card" do
+    @post.update!(open_graph_image_suppressed: true)
+    blob = ActiveStorage::Blob.create_and_upload!(io: file_fixture("space.jpg").open, filename: "space.jpg", content_type: "image/jpeg")
+
+    patch "/posts/#{@post.token}", params: { open_graph_image: blob.attachable_sgid }, headers: auth_header
+
+    assert_response :success
+    assert_equal blob, @post.reload.open_graph_image.blob
+    assert_not @post.open_graph_image_suppressed?
+  end
+
+  test "update rejects an open_graph_image that is not an image" do
+    blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new("notes"), filename: "notes.txt", content_type: "text/plain", identify: false)
+
+    patch "/posts/#{@post.token}", params: { open_graph_image: blob.attachable_sgid }, headers: auth_header
+
+    assert_response :unprocessable_entity
+    assert_not @post.reload.open_graph_image.attached?
+  end
+
   test "update reads open_graph_image from markdown front matter" do
     patch "/posts/#{@post.token}", params: { content_format: "markdown", content: "---\nopen_graph_image: text\n---\nHello" }, headers: auth_header
 
