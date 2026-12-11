@@ -37,11 +37,11 @@
       <div class="w-full px-4 py-3 relative flex items-center justify-between text-slate-950 dark:text-slate-50">
         <div class="relative md:static" data-controller="toggle">
           <button type="button" class="flex items-center gap-1.5 cursor-pointer rounded-full py-1 px-2.5 bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-colors hover:bg-slate-50 dark:hover:bg-slate-800 md:hidden" title="Sections" aria-label="Sections" data-toggle-target="button" data-action="toggle#toggle click@window->toggle#hide keydown.esc@window->toggle#hide">
-            <%= inline_svg_tag "logo-mark.svg", class: "h-7 w-7" %>
+            <%= inline_svg_tag "logo-mark-black.svg", class: "h-7 w-7" %>
             <%= inline_svg_tag "icons/chevron-down.svg", class: "h-3.5 w-3.5 text-slate-400" %>
           </button>
           <%= link_to app_root_path, class: "hidden md:inline-flex transition-transform hover:-rotate-12", title: "Pagecord" do %>
-            <%= inline_svg_tag "logo-mark.svg", class: "h-7 w-7" %>
+            <%= inline_svg_tag "logo-mark-black.svg", class: "h-7 w-7" %>
           <% end %>
           <%= render "app/shared/nav" %>
         </div>
