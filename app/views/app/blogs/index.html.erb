@@ -31,7 +31,7 @@
           <div class="min-w-0">
             <div class="truncate font-semibold text-slate-900 dark:text-slate-100"><%= blog.display_name %></div>
             <div class="truncate text-sm text-slate-500 dark:text-slate-400">
-              <%= blog.subdomain %>.pagecord.com · <%= pluralize(blog.posts.count, "post") %><% if current %> · <span class="font-semibold text-pagecord-accent">Current</span><% end %>
+              <%= blog.subdomain %>.pagecord.com · <%= pluralize(blog.posts.count, "post") %><% if current %> · <span class="font-semibold text-pagecord-accent-deep">Current</span><% end %>
             </div>
           </div>
         </div>
@@ -58,7 +58,7 @@
   <% trashed_count = Current.user.all_blogs.discarded.count %>
   <% if trashed_count > 0 %>
     <div class="sheet-divider mt-auto pt-5">
-      <%= link_to app_blogs_trash_path, class: "inline-flex items-center gap-1.5 text-sm text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300" do %>
+      <%= link_to app_blogs_trash_path, class: "inline-flex items-center gap-1.5 text-sm text-muted hover:text-slate-600 dark:hover:text-slate-300" do %>
         <%= inline_svg_tag "icons/trash.svg", class: "w-3.5 h-3.5" %>
         <%= pluralize trashed_count, "deleted blog" %>
       <% end %>

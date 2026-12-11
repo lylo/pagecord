@@ -9,7 +9,9 @@
 @theme {
   --color-pagecord-accent: #4fbd9c;
   --color-pagecord-accent-hover: #4bb193;
-  --color-pagecord-accent-deep: #2f8f72;
+  --color-pagecord-accent-fill: #37a585;
+  --color-pagecord-accent-fill-hover: #2b9879;
+  --color-pagecord-accent-deep: #298368;
   --font-hand: "CaveatVariable", cursive;
 
   /* The app's grey scale: slate's lightness steps on the accent's hue, kept under the slate name. */
@@ -18,12 +20,21 @@
   --color-slate-200: oklch(92.9% 0.008 170);
   --color-slate-300: oklch(86.9% 0.012 170);
   --color-slate-400: oklch(70.4% 0.018 170);
-  --color-slate-500: oklch(55.4% 0.02 170);
+  --color-slate-500: oklch(54% 0.02 170);
   --color-slate-600: oklch(44.6% 0.02 170);
   --color-slate-700: oklch(37.2% 0.018 170);
   --color-slate-800: oklch(27.9% 0.015 170);
   --color-slate-900: oklch(20.8% 0.012 170);
   --color-slate-950: oklch(13.5% 0.01 170);
+
+  /* Colours named by the job they do. Each has its dark value below, so a view needs no dark: class. */
+  --color-strong: var(--color-slate-900);
+  --color-body: var(--color-slate-600);
+  --color-muted: var(--color-slate-500);
+  --color-surface: var(--color-white);
+  --color-line: var(--color-slate-200);
+  --color-danger: var(--color-red-600);
+  --color-on-accent: var(--color-white);
 }
 
 /* Dark mode has its own scale: the greys go cool, because on surfaces this large the
@@ -33,6 +44,8 @@
   :root {
     --color-pagecord-accent: oklch(78% 0.075 172);
     --color-pagecord-accent-hover: oklch(83% 0.075 172);
+    --color-pagecord-accent-fill: var(--color-pagecord-accent);
+    --color-pagecord-accent-fill-hover: var(--color-pagecord-accent-hover);
     --color-pagecord-accent-deep: oklch(78% 0.075 172);
 
     --color-slate-50: oklch(97% 0.002 237);
@@ -46,6 +59,14 @@
     --color-slate-800: oklch(32% 0.012 237);
     --color-slate-900: oklch(26% 0.011 237);
     --color-slate-950: oklch(19% 0.01 237);
+
+    --color-strong: var(--color-slate-100);
+    --color-body: var(--color-slate-300);
+    --color-muted: var(--color-slate-400);
+    --color-surface: var(--color-slate-900);
+    --color-line: var(--color-slate-800);
+    --color-danger: var(--color-red-400);
+    --color-on-accent: var(--color-slate-950);
   }
 }
 
@@ -71,7 +92,7 @@
 }
 
 hr {
-  @apply border-slate-200 dark:border-slate-800;
+  @apply border-line;
 }
 
 /* Pagy pagination. The nav itself is .btn-group's shell, in components.css. */
