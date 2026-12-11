@@ -49,6 +49,8 @@ class User < ApplicationRecord
   end
 
   def blog_limit
+    return Blog::MAX_BLOGS_ADMIN if admin?
+
     subscribed? ? Blog::MAX_BLOGS_PAID : Blog::MAX_BLOGS_FREE
   end
 

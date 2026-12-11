@@ -88,6 +88,12 @@ class UserTest < ActiveSupport::TestCase
     assert user.blogs.any? { |blog| blog.errors[:base].include?("You can't add another blog because you've already reached your blog limit") }
   end
 
+  test "an admin can have more blogs than a subscriber" do
+    assert_equal Blog::MAX_BLOGS_ADMIN, users(:joel).blog_limit
+    assert_equal Blog::MAX_BLOGS_PAID, users(:annie).blog_limit
+    assert_equal Blog::MAX_BLOGS_FREE, users(:vivian).blog_limit
+  end
+
   test "destroy removes kept and discarded blogs" do
     user = users(:annie)
     kept_blog = user.blog

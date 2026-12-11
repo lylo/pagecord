@@ -18,6 +18,7 @@ class App::Blogs::RestorationsControllerTest < ActionDispatch::IntegrationTest
 
   test "should not restore when user is at blog limit" do
     user = users(:joel)
+    user.update!(admin: false)
     blog = blogs(:joel_notes)
     blog.discard!
     (Blog::MAX_BLOGS_PAID - user.blogs.count).times { |i| user.blogs.create!(subdomain: "joelspare#{i}") }

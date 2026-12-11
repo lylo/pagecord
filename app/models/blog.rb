@@ -8,6 +8,7 @@ class Blog < ApplicationRecord
 
   MAX_BLOGS_FREE = 1
   MAX_BLOGS_PAID = 3
+  MAX_BLOGS_ADMIN = 10
 
   AVATAR_CONTENT_TYPES = %w[ image/jpeg image/png image/webp ].freeze
   AVATAR_MAX_SIZE = 5.megabytes
