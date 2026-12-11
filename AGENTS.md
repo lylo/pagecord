@@ -81,7 +81,7 @@ updated when a model is added – a trap the code genuinely can't express.
 - **App views**: Tailwind utility classes with dark mode variants (`dark:bg-slate-800`, etc.)
 - **Blog views**: Semantic CSS classes, NOT Tailwind. Layout: `layouts/blog.html.erb`. Typography uses `em` units for scaling.
 - **Logical properties**: Prefer `margin-inline-start` over `margin-left` for RTL support
-- Primary button colour: `btn-primary`, filled with `bg-pagecord-accent`
+- Primary button colour: `btn-primary`, filled with `bg-pagecord-accent-fill`
 
 ## Design System
 
@@ -122,7 +122,8 @@ background. The sheet's parts are component classes in
   the primary action (Posts, Pages, Comments). Never a box floating inside the
   sheet.
 - **Buttons** are one height: filled variants carry a transparent border so they
-  match outline ones. Destructive actions always use `btn-danger`.
+  match outline ones. Destructive actions always use `btn-danger`. Hover, focus,
+  pressed and disabled styles come with the class; don't add your own.
 - **Placeholders** are set once in `components.css`; the editor's are in
   `lexxy-editor-overrides.css` so they beat Lexxy's own opacity. Never set a
   placeholder colour in a view.
@@ -136,19 +137,34 @@ background. The sheet's parts are component classes in
   and menus, at `slate-900`; the sheet gets a 1px `slate-800` ring in place of a
   shadow. Structural hairlines are `dark:border-slate-800`; inputs and option
   cards keep `dark:border-slate-700` for affordance.
-- **Text hierarchy**:
-  - Headings and primary labels: `text-slate-900 dark:text-slate-100`
-  - Supporting copy: `text-slate-600 dark:text-slate-300`
-  - Meta text, dates, counts, secondary controls: `text-slate-500 dark:text-slate-400`
-- **The grey scale is remapped** in `app/assets/tailwind/application.css` to
-  slate's lightness steps at the accent's hue, so `slate-*` reads as a faintly
-  green grey. Dark mode redefines the same scale cool and the accent light, so
-  anything filled with the accent takes `dark:text-slate-950`. Don't reach for
+- **Colour roles**: colours are named by the job they do, and each carries its own
+  dark value. Use them in new views and when editing old ones, with no `dark:` class:
+
+  | Role | Class | Light | Dark |
+  |---|---|---|---|
+  | Headings, primary labels | `text-strong` | `slate-900` | `slate-100` |
+  | Supporting copy | `text-body` | `slate-600` | `slate-300` |
+  | Dates, counts, hints, secondary controls | `text-muted` | `slate-500` | `slate-400` |
+  | Sheets, menus | `bg-surface` | white | `slate-900` |
+  | Hairlines and dividers | `border-line`, `divide-line` | `slate-200` | `slate-800` |
+  | Error text | `text-danger` | `red-600` | `red-400` |
+  | Accent fill behind text | `bg-pagecord-accent-fill` | deeper jade | the accent |
+  | Text on that fill | `text-on-accent` | white | `slate-950` |
+  | Accent as text, chart lines | `pagecord-accent-deep` | deep jade | the accent |
+  | Selected borders, tints, progress bars | `pagecord-accent` | jade | light jade |
+
+- **`slate-*` is Pagecord's own grey scale**, not Tailwind's: `application.css`
+  replaces every value. Light mode is a grey with a hint of the jade, dark mode is
+  cool and nearly neutral. Reach for a step only where no role fits. Don't use
   `zinc`, `stone` or `gray`.
-- **Palette**: `pagecord-accent` (and `pagecord-accent-hover`) is the only
-  brand colour; never write its hex in a view. Semantic colours are `red` for
-  danger, `amber` for warnings, `sky` for information and `emerald` for success.
-  The avatar palette in `_blog_avatar` is the one place other hues appear.
+- **Palette**: the accent is the only brand colour; never write its hex in a view.
+  `red` is for danger, `amber` for warnings, `sky` for information and `emerald`
+  for success. The avatar palette in `_blog_avatar` is the one place other hues
+  appear.
+- **Contrast**: text needs 4.5:1 against what is behind it, chart lines and focus
+  outlines 3:1. `slate-400` in light mode is for decorative icons and placeholders,
+  never words. White on `pagecord-accent-fill` is a deliberate exception at 3:1.
+  Never signal anything by colour alone.
 - **Consistency rule**: follow the treatment already used on Posts, Comments and
   Settings before inventing a new one.
 - **The Annual is a deliberate exception**: its pages and its banner have their own
