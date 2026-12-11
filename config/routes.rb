@@ -13,7 +13,7 @@ Rails.application.routes.draw do
     end
   end
 
-  get "up", to: "rails/health#show", as: :rails_health_check
+  get "up", to: "health#show", as: :rails_health_check
   get "verify_domain", to: "custom_domains/verifications#show", as: :custom_domain_verification
 
   # PWA routes
