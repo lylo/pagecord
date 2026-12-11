@@ -9,7 +9,7 @@
   <% tabs.each do |label, path, name, count| %>
     <% current = controller_name == name %>
     <%= link_to path, aria: { current: ("page" if current) },
-          class: class_names("flex shrink-0 items-center gap-1.5 hover:text-slate-900 dark:hover:text-slate-100", "font-semibold text-slate-900 dark:text-slate-100": current) do %>
+          class: class_names("flex shrink-0 items-center gap-1.5 hover:text-slate-900 dark:hover:text-slate-100", "font-semibold text-strong": current) do %>
       <%= label %>
       <%= pill count if count.positive? %>
     <% end %>

@@ -1,0 +1,14 @@
+<div class="relative md:static" data-controller="toggle">
+  <button type="button" class="flex items-center gap-1.5 cursor-pointer rounded-full py-1 px-2.5 bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-colors hover:bg-slate-50 dark:hover:bg-slate-800 md:hidden" title="Sections" aria-label="Sections" data-toggle-target="button" data-action="toggle#toggle click@window->toggle#hide keydown.esc@window->toggle#hide">
+    <%= inline_svg_tag "logo-mark-black.svg", class: "h-7 w-7" %>
+    <%= inline_svg_tag "icons/chevron-down.svg", class: "h-3.5 w-3.5 text-slate-400" %>
+  </button>
+  <%= link_to app_root_path, class: "hidden md:inline-flex transition-transform hover:-rotate-12", title: "Pagecord" do %>
+    <%= inline_svg_tag "logo-mark-black.svg", class: "h-7 w-7" %>
+  <% end %>
+  <nav class="absolute left-0 top-full z-50 mt-2 hidden w-64 md:left-1/2 md:top-1/2 md:mt-0 md:block md:w-auto md:-translate-x-1/2 md:-translate-y-1/2" data-toggle-target="element">
+    <ul role="list" class="flex flex-col rounded-lg border border-line bg-surface py-2 text-sm text-body shadow-md dark:shadow-black/40 md:inline-flex md:w-max md:flex-row md:items-center md:rounded-full md:border-0 md:p-1 md:shadow-[0_1px_2px_rgba(0,0,0,0.06)]">
+      <%= yield %>
+    </ul>
+  </nav>
+</div>

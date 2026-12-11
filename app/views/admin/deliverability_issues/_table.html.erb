@@ -1,42 +1,41 @@
 <% if issues.any? %>
-  <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-700">
-    <thead>
-      <tr>
-        <th class="py-3 px-6 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Email</th>
-        <th class="py-3 px-6 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Issue</th>
-        <th class="py-3 px-6 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Last seen</th>
-        <th class="py-3 px-6 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Subscribed to</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
-      <% issues.each do |issue| %>
+  <div class="sheet-table">
+    <table>
+      <thead>
         <tr>
-          <td class="whitespace-nowrap py-3 px-6 text-sm font-medium text-slate-900 dark:text-slate-50">
-            <!--email_off--><%= issue.email %><!--/email_off-->
-          </td>
-          <td class="whitespace-nowrap py-3 px-6 text-sm">
-            <span class="px-2.5 py-1 rounded-full text-xs font-medium <%= issue.reason == DeliverabilityReport::REASONS["COMPLAINT"] ? "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400" : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400" %>">
-              <%= issue.reason %>
-            </span>
-          </td>
-          <td class="whitespace-nowrap py-3 px-6 text-sm text-slate-500 dark:text-slate-400">
-            <%= issue.last_seen_at&.to_date&.strftime("%-d %b %Y") %>
-          </td>
-          <td class="py-3 px-6 text-sm text-slate-500 dark:text-slate-400">
-            <%= safe_join(issue.subscribers.map { |sub| link_to "@#{sub.blog.subdomain}", admin_user_path(sub.blog.user), class: "underline" }, ", ") %>
-          </td>
-          <td class="whitespace-nowrap py-3 px-6 text-end">
-            <%= button_to "Delete",
-                admin_deliverability_issue_path(issue.email),
-                method: :delete,
-                data: { turbo_confirm: "Delete all #{issue.subscribers.size} #{"subscription".pluralize(issue.subscribers.size)} for #{issue.email}? This cannot be undone." },
-                class: "btn-danger py-1" %>
-          </td>
+          <th>Email</th>
+          <th>Issue</th>
+          <th>Last seen</th>
+          <th>Subscribed to</th>
+          <th></th>
         </tr>
-      <% end %>
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        <% issues.each do |issue| %>
+          <tr>
+            <td class="whitespace-nowrap">
+              <!--email_off--><span class="font-medium text-strong"><%= issue.email %></span><!--/email_off-->
+            </td>
+            <td class="whitespace-nowrap">
+              <%= badge issue.reason, issue.reason == DeliverabilityReport::REASONS["COMPLAINT"] ? :warning : :danger %>
+            </td>
+            <td class="whitespace-nowrap"><%= issue.last_seen_at&.to_date&.strftime("%-d %b %Y") %></td>
+            <td>
+              <%= safe_join(issue.subscribers.map { |sub| link_to "@#{sub.blog.subdomain}", admin_user_path(sub.blog.user), class: "link-quiet" }, ", ") %>
+            </td>
+            <td class="whitespace-nowrap">
+              <%= button_to "Delete",
+                  admin_deliverability_issue_path(issue.email),
+                  method: :delete,
+                  data: { turbo_confirm: "Delete all #{issue.subscribers.size} #{"subscription".pluralize(issue.subscribers.size)} for #{issue.email}? This cannot be undone." },
+                  form_class: "flex justify-end",
+                  class: "btn-danger py-1" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
 <% else %>
-  <p class="px-6 py-8 text-sm text-slate-500 dark:text-slate-400 text-center">No delivery problems found.</p>
+  <p class="py-16 text-center text-muted">No delivery problems found.</p>
 <% end %>

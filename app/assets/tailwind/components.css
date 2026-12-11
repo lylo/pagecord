@@ -99,6 +99,41 @@
     padding-inline: var(--sheet-padding);
   }
 
+  /* Wraps a table so that it runs to the sheet's edges and scrolls when it is too wide. */
+  .sheet-table {
+    @apply overflow-x-auto text-sm;
+    margin-inline: calc(-1 * var(--sheet-padding));
+
+    table {
+      @apply min-w-full;
+    }
+
+    tr {
+      @apply border-b border-line;
+    }
+
+    tbody tr {
+      @apply hover:bg-slate-50 dark:hover:bg-slate-800/60;
+    }
+
+    th,
+    td {
+      @apply px-3 py-3 text-start align-top text-muted;
+    }
+
+    th {
+      @apply bg-slate-50 font-semibold text-strong dark:bg-slate-800/60;
+    }
+
+    :is(th, td):first-child {
+      padding-inline-start: var(--sheet-padding);
+    }
+
+    :is(th, td):last-child {
+      padding-inline-end: var(--sheet-padding);
+    }
+  }
+
   .option-card {
     @apply flex w-full cursor-pointer rounded-lg border border-slate-200 p-4 font-medium text-slate-800 transition-colors hover:bg-slate-50 has-checked:border-pagecord-accent has-checked:bg-pagecord-accent/10 has-checked:text-slate-900 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 dark:has-checked:text-slate-50;
   }

@@ -116,8 +116,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     get admin_users_path, params: { status: "paid" }
     assert_response :success
 
-    assert_select "span", text: "Paid"
-    assert_select "div", text: /results?/
+    assert_select ".btn-group-item-active", text: /Paid/
   end
 
   test "should filter by comped status" do
@@ -161,12 +160,21 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "td", text: "Free"
   end
 
+  test "should label a free user whose subscription has run out as lapsed" do
+    subscriptions(:monthly_subscription).update!(next_billed_at: 1.day.ago)
+
+    get admin_users_path
+    assert_response :success
+
+    assert_select "td", text: /Free\s+Lapsed/
+  end
+
   test "should handle empty search results with status filter" do
     get admin_users_path, params: { search: "nonexistent", status: "paid" }
     assert_response :success
 
-    assert_select "span", text: "Paid"
-    assert_select "div", text: /0 results/
+    assert_select ".btn-group-item-active", text: /Paid/
+    assert_select "p", text: /0 results/
   end
 
   test "should render blog rows with post counts" do

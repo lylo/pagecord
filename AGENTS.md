@@ -88,7 +88,7 @@ updated when a model is added – a trap the code genuinely can't express.
 Every app page renders inside a **sheet**: a white surface on the tinted page
 background. The sheet's parts are component classes in
 `app/assets/tailwind/components.css`: `.sheet`, `.sheet-bleed`, `.sheet-header`,
-`.sheet-band`, `.sheet-divider`, `.page-title`, `.option-card`, `.option-radio`,
+`.sheet-band`, `.sheet-divider`, `.sheet-table`, `.page-title`, `.option-card`, `.option-radio`,
 `.btn-icon`, and `.btn-group` with `.btn-group-item`. A view adds only layout modifiers to them (`justify-between`,
 `py-5`, `flex-col`); it never restates their colours, borders or padding.
 
@@ -128,9 +128,9 @@ background. The sheet's parts are component classes in
   `lexxy-editor-overrides.css` so they beat Lexxy's own opacity. Never set a
   placeholder colour in a view.
 - **Count pills** use the `pill` helper: `rounded-full`, slate-filled, low drama.
-- **Admin** keeps its older cards and tables until it is redesigned. Only the
-  Moderation pages use sheets, and each one wraps itself in a `sheet`; their
-  status labels use `badge(text, tone)`.
+- **Admin** uses the same system at a wider `max-w-6xl`. Each page wraps itself in a
+  `sheet`, its tables sit in `.sheet-table`, and its status labels use
+  `badge(text, tone)`.
 - **Row hover** on a list: soft fill, title underlines, row icons brighten. Divided
   rows fill full-bleed; compact rows (posts, pages) fill an inset rounded strip.
 - **Dark mode** keeps the page at `slate-950` and every surface, including the nav

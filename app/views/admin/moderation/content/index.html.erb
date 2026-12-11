@@ -2,12 +2,12 @@
   <%= render "admin/moderation/shared/tabs" %>
 
   <h1 class="mt-6 page-title">Flagged posts</h1>
-  <p class="mt-2 text-slate-600 dark:text-slate-300">Published posts content moderation flagged. They stay visible until you act.</p>
+  <p class="mt-2 text-body">Published posts content moderation flagged. They stay visible until you act.</p>
 
   <div class="sheet-divider mt-5"></div>
 
   <% if @posts.any? %>
-    <div class="divide-y divide-slate-200 dark:divide-slate-800">
+    <div class="divide-y divide-line">
       <% @posts.each do |post| %>
         <% moderation = post.content_moderation %>
         <article class="sheet-bleed py-5">
@@ -15,10 +15,10 @@
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <%= link_to post.display_title, admin_moderation_content_path(post),
-                      class: "font-semibold text-slate-900 hover:underline [overflow-wrap:anywhere] dark:text-slate-100" %>
+                      class: "font-semibold text-strong hover:underline [overflow-wrap:anywhere]" %>
                 <%= badge "Discarded", :danger if post.discarded? %>
               </div>
-              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              <p class="mt-1 text-sm text-muted">
                 <%= link_to "@#{post.blog.subdomain}", blog_home_url(post.blog), target: "_blank", rel: "noopener", class: "link-quiet" %>
                 &middot; flagged <%= time_ago_in_words(moderation.moderated_at) %> ago
               </p>
@@ -28,7 +28,7 @@
                 <% end %>
               </div>
               <% if post.text_summary.present? %>
-                <p class="mt-2 text-sm text-slate-600 [overflow-wrap:anywhere] dark:text-slate-300"><%= post.text_summary.truncate(240, separator: /\s/) %></p>
+                <p class="mt-2 text-sm text-body [overflow-wrap:anywhere]"><%= post.text_summary.truncate(240, separator: /\s/) %></p>
               <% end %>
             </div>
 
@@ -41,8 +41,8 @@
     <%= render "app/shared/pagy_nav" %>
   <% else %>
     <div class="flex grow flex-col items-center justify-center py-16 text-center">
-      <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100">Nothing flagged</h2>
-      <p class="mt-2 text-slate-600 dark:text-slate-300">Content moderation hasn't flagged any published posts.</p>
+      <h2 class="text-xl font-bold text-strong">Nothing flagged</h2>
+      <p class="mt-2 text-body">Content moderation hasn't flagged any published posts.</p>
     </div>
   <% end %>
 </div>
