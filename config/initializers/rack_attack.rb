@@ -10,6 +10,12 @@ class Rack::Attack
     !Rails.env.production? && %w[127.0.0.1 ::1].include?(req.ip)
   end
 
+  # Caddy asks about every custom domain from this machine's address, so the
+  # checks are left to the per-domain limit in CustomDomains::VerificationsController.
+  safelist("allow-local-domain-checks") do |req|
+    req.path == "/verify_domain" && %w[127.0.0.1 ::1].include?(req.ip)
+  end
+
   # --- Throttles ---
 
   GENERAL_LIMIT = Rails.application.config.x.rack_attack[:general_limit]

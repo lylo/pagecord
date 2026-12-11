@@ -9,6 +9,8 @@ class RackAttackTest < ActionDispatch::IntegrationTest
     Rack::Attack.cache.store.clear
   end
 
+  teardown { Rack::Attack.cache.store.clear }
+
   test "throttles requests exceeding the general limit per IP" do
     Rack::Attack::GENERAL_LIMIT.times do
       get "/", headers: { "HTTP_X_FORWARDED_FOR" => "203.0.113.1" }
@@ -89,6 +91,26 @@ class RackAttackTest < ActionDispatch::IntegrationTest
       get "/", headers: { "HTTP_X_FORWARDED_FOR" => "127.0.0.1" }
     end
 
+    assert_equal 429, response.status
+  end
+
+  test "leaves local custom domain checks to the per-domain limit in production" do
+    Rails.env.stubs(:production?).returns(true)
+
+    Rack::Attack::GENERAL_LIMIT.times do
+      get custom_domain_verification_path, params: { domain: "203.0.113.1" }, headers: { "HTTP_X_FORWARDED_FOR" => "::1" }
+    end
+
+    get custom_domain_verification_path, params: { domain: "annie.blog" }, headers: { "HTTP_X_FORWARDED_FOR" => "::1" }
+    assert_response :ok
+  end
+
+  test "throttles custom domain checks from outside" do
+    Rack::Attack::GENERAL_LIMIT.times do
+      get custom_domain_verification_path, params: { domain: "annie.blog" }, headers: { "HTTP_X_FORWARDED_FOR" => "203.0.113.10" }
+    end
+
+    get custom_domain_verification_path, params: { domain: "annie.blog" }, headers: { "HTTP_X_FORWARDED_FOR" => "203.0.113.10" }
     assert_equal 429, response.status
   end
 
