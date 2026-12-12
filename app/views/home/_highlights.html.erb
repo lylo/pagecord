@@ -22,7 +22,7 @@
   <p>Pagecord has a wonderful online editor for writing posts in your browser, or on your phone. Use Markdown syntax, add formatting, images, galleries, tables, colours, and code blocks with syntax highlighting.</p>
 <% end %>
 
-<%= render layout: "home/feature", locals: { id: "newsletter", title: "Your blog is your newsletter", image: "home/weekly-digest.webp", alt: "A screenshot of Apple Mail with a weekly digest email", size: "1600x967", flip: true } do %>
+<%= render layout: "home/feature", locals: { id: "newsletter", title: "Your blog is your newsletter", image: "home/newsletter-email.webp", alt: "A Pagecord post arriving as an email, with a photograph of swimmers on a pier", size: "1500x1125", flip: true } do %>
   <p>With Pagecord Premium, readers can subscribe to get your posts in their inbox. Let Pagecord send an automatic <strong>weekly digest</strong> of your posts, or you can send individual posts yourself.</p>
   <p>Every post lives on your blog and your first 500 subscribers are included. Export your list any time. <%= link_to "More about newsletters", simple_newsletter_path, class: "home-link" %></p>
 <% end %>
