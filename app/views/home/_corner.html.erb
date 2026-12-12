@@ -15,7 +15,7 @@
             class: "aspect-[4/3] w-full object-cover object-top rounded-lg shadow-sm ring-1 ring-slate-200 dark:ring-slate-800" %>
       <div>
         <h3 class="source-serif font-semibold text-2xl tracking-tight text-strong">A personal site</h3>
-        <p class="mt-1 text-body">A home for whatever you make: poems, short stories, a novel chapter by chapter, a sketchbook. As many pages as you like, a way for readers to get in touch, and a domain of your own.</p>
+        <p class="mt-1 text-body">A home for whatever you make: poems, short stories, a novel chapter by chapter, a sketchbook. Introduce yourself on your home page, add as many pages as you like, and use a domain of your own.</p>
       </div>
     </article>
 
@@ -29,21 +29,21 @@
             class: "aspect-[4/3] w-full object-cover object-top rounded-lg shadow-sm ring-1 ring-slate-200 dark:ring-slate-800" %>
       <div>
         <h3 class="source-serif font-semibold text-2xl tracking-tight text-strong">A blog</h3>
-        <p class="mt-1 text-body">A blog for all writing habits, long form articles or micro-posts. Readers can follow by RSS or by email updates. Comments and analytics are built in.</p>
+        <p class="mt-1 text-body">A blog for all writing habits, long form articles or micro-posts. Readers can follow by RSS. Comments and analytics are built in.</p>
       </div>
     </article>
 
     <article class="flex flex-col gap-4">
-      <%= image_tag home_image_path("home/screenshot-02.webp", width: 680, quality: 88),
-            srcset: home_image_srcset("home/screenshot-02.webp", widths: [ 680, 1500 ], quality: 88),
+      <%= image_tag home_image_path("home/newsletter-email.webp", width: 680, quality: 88),
+            srcset: home_image_srcset("home/newsletter-email.webp", widths: [ 680, 1500 ], quality: 88),
             sizes: "(min-width: 48rem) 20rem, calc(100vw - 4rem)",
-            alt: "A Pagecord home page with an avatar, a short introduction, links to About, Now and Contact, and its latest post",
+            alt: "A Pagecord post arriving as an email, with a photograph of swimmers on a pier, the opening of the post and a link to view it online",
             width: "1500",
-            height: "1420",
+            height: "1125",
             class: "aspect-[4/3] w-full object-cover object-top rounded-lg shadow-sm ring-1 ring-slate-200 dark:ring-slate-800" %>
       <div>
-        <h3 class="source-serif font-semibold text-2xl tracking-tight text-strong">Your home page</h3>
-        <p class="mt-1 text-body">Introduce yourself and your work. Show your latest posts, your book, your gallery, or just your blog.</p>
+        <h3 class="source-serif font-semibold text-2xl tracking-tight text-strong">A newsletter</h3>
+        <p class="mt-1 text-body">Readers sign up on your site and get your posts by email. Send each one yourself, or let Pagecord send a weekly digest for you.</p>
       </div>
     </article>
   </div>

@@ -1,0 +1,177 @@
+<%# landing-page: standalone marketing / SEO page (app/views/public), not part of a user's blog %>
+<%= content_for :title do %>
+  A Simple, Affordable Newsletter - Pagecord
+<% end %>
+
+<%= content_for :og_image do %>
+  <%= dynamic_og_image_for_landing_page(title: "Your own newsletter for $#{Subscription.price} a year") %>
+<% end %>
+
+<%= content_for :meta_description do %>
+  A simple newsletter on a site of your own. Write a post, publish it, and email it to your subscribers. No second tool, and your first 500 subscribers are included for $<%= localised_price %> a year.
+<% end %>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How does it work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Turn on email subscriptions and readers can sign up on your site. Then choose how posts are sent: one at a time, when you decide, or as an automatic weekly roundup."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much does it cost?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Newsletters are part of Pagecord Premium, which is $<%= Subscription.price %> a year or $<%= Subscription.price(:monthly) %> a month. Your first 500 subscribers are included, along with your own domain, analytics, and everything else in Premium. If you need more subscribers, a larger allowance is available for an additional fee."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why is it so much cheaper than a newsletter platform?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Pagecord is for personal newsletters, not email marketing. There are no automations, segments, or paid subscriptions. If you don't need those, you shouldn't have to pay for them."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does everything I send appear on my site?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, so new readers can catch up. To send something to subscribers only, hide the post and send it anyway."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can subscribers reply?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Their replies are forwarded to your inbox."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I take my subscribers with me?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Export your list as a CSV any time, even if your subscription lapses. You can export your posts too."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I use my own domain?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, for your site. Emails are sent from Pagecord's newsletter address under your site's name, so there's nothing to set up."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is it GDPR friendly?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Subscribers confirm their address before they receive anything, and every email has a one-click unsubscribe. Pagecord is hosted in Germany, with no advertising or third-party tracking."
+      }
+    }
+  ]
+}
+</script>
+
+<div class="md:mt-4 mb-4 md:mb-8 mx-auto max-w-4xl px-4">
+  <h1 class="source-serif font-semibold text-center text-4xl md:text-6xl tracking-tight text-strong">
+    Your own newsletter for $<%= localised_price %> a year
+  </h1>
+
+  <div class="md:text-xl text-base leading-relaxed text-body flex flex-col gap-y-4 mt-8 md:mt-12">
+    <p>
+      Pagecord gives you a site of your own. Write a post and it's published there, and emailed to your subscribers.
+    </p>
+    <p>
+      That's the whole newsletter. There's no second tool to pay for, and your first 500 subscribers are included.
+    </p>
+  </div>
+
+  <div class="mt-10 flex flex-col items-center gap-5">
+    <%= render "home/letter" %>
+    <p class="text-sm">or <%= link_to "learn more on the Pagecord home page", root_path, class: "home-link" %></p>
+  </div>
+</div>
+
+<%= render layout: "home/feature", locals: { id: "newsletter", title: "Write a post, send a newsletter", image: "home/weekly-digest.webp", alt: "A screenshot of Apple Mail with a weekly digest email", size: "1600x967", flip: true } do %>
+  <p>When a post is ready, send it to your subscribers. You can preview it in your own inbox first.</p>
+  <p>Or let Pagecord do the sending, with a weekly roundup of whatever you've published.</p>
+<% end %>
+
+<%= render layout: "home/feature", locals: { id: "post-by-email", title: "Write wherever you already write", image: "home/gmail-compose.webp", alt: "Screenshot of composing a post in Gmail", size: "1600x967" } do %>
+  <p>Use the editor in your browser or on your phone, publish from Obsidian or iA Writer, or just send an email.</p>
+<% end %>
+
+<div class="md:mt-4 mb-4 md:mb-8 mx-auto max-w-4xl px-4">
+  <section class="my-10 md:my-14">
+    <h2 class="source-serif font-semibold text-3xl md:text-4xl tracking-tight text-strong">Everything a small newsletter needs</h2>
+    <ul class="mt-6 text-base md:text-lg leading-relaxed text-body list-disc ps-6 flex flex-col gap-y-2">
+      <li>A site on your own domain, with a home page if you want one</li>
+      <li>A subscribe by email form on your site</li>
+      <li>Posts sent when you choose, or in an automated weekly roundup</li>
+      <li>Replies from subscribers are forwarded to your inbox</li>
+      <li>One-click to unsubscribe</li>
+      <li>Your list and your posts are yours to export any time</li>
+    </ul>
+  </section>
+
+  <section class="my-10 md:my-14">
+    <h2 class="source-serif font-semibold text-3xl md:text-4xl tracking-tight text-strong">Newsletter FAQ</h2>
+    <div class="mt-6 text-base md:text-lg leading-relaxed text-body flex flex-col gap-y-4">
+      <h3 class="source-serif font-semibold text-2xl mt-2 text-strong">How does it work?</h3>
+      <p>
+        Turn on email subscriptions and readers can sign up on your site. Then choose how posts are sent: one at a time, when you decide, or as an automatic weekly roundup.
+      </p>
+
+      <h3 class="source-serif font-semibold text-2xl mt-2 text-strong">How much does it cost?</h3>
+      <p>
+        Newsletters are part of Pagecord Premium, which is $<%= localised_price %> a year or $<%= localised_price(:monthly) %> a month. Your first 500 subscribers are included, along with your own domain, analytics, and <%= link_to "everything else in Premium", features_path(anchor: "compare"), class: "home-link" %>. If you need more subscribers, a <%= link_to "larger allowance", "/faq#subscribers", class: "home-link" %> is available for an additional fee.
+      </p>
+
+      <h3 class="source-serif font-semibold text-2xl mt-2 text-strong">Why is it so much cheaper than a newsletter platform?</h3>
+      <p>
+        Pagecord is for personal newsletters, not email marketing. There are no automations, segments, or paid subscriptions. If you don't need those, you shouldn't have to pay for them.
+      </p>
+
+      <h3 class="source-serif font-semibold text-2xl mt-2 text-strong">Does everything I send appear on my site?</h3>
+      <p>
+        Yes, so new readers can catch up. To send something to subscribers only, hide the post and send it anyway.
+      </p>
+
+      <h3 class="source-serif font-semibold text-2xl mt-2 text-strong">Can subscribers reply?</h3>
+      <p>
+        Yes. Their replies are forwarded to your inbox.
+      </p>
+
+      <h3 class="source-serif font-semibold text-2xl mt-2 text-strong">Can I take my subscribers with me?</h3>
+      <p>
+        Yes. Export your list as a CSV any time, even if your subscription lapses. You can export your posts too.
+      </p>
+
+      <h3 class="source-serif font-semibold text-2xl mt-2 text-strong">Can I use my own domain?</h3>
+      <p>
+        Yes, for your site. Emails are sent from Pagecord's newsletter address under your site's name, so there's nothing to set up.
+      </p>
+
+      <h3 class="source-serif font-semibold text-2xl mt-2 text-strong">Is it GDPR friendly?</h3>
+      <p>
+        Subscribers confirm their address before they receive anything, and every email has a one-click unsubscribe. Pagecord is hosted in Germany, with no advertising or third-party tracking. Read the <%= link_to "privacy policy", privacy_path, class: "home-link" %>.
+      </p>
+    </div>
+  </section>
+</div>
+
+<%= render "home/testimonials" %>
+
+<%= render "landing_cta" %>
