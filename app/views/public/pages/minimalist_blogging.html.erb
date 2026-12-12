@@ -3,9 +3,7 @@
   The Minimalist Blogging Platform for Everyone - Pagecord
 <% end %>
 
-<%= content_for :og_image do %>
-  <%= dynamic_og_image_for_landing_page(title: "The Minimalist Blogging Platform for Everyone") %>
-<% end %>
+<% content_for :og_image, image_url("social/minimalist-blogging.webp") %>
 
 <%= content_for :meta_description do %>
   Pagecord is a minimalist blogging platform with everything a personal blog needs and no bloat. Publish from the editor, email, or Obsidian. Free forever.

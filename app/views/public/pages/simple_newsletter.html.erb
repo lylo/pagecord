@@ -3,9 +3,7 @@
   A Simple, Affordable Newsletter - Pagecord
 <% end %>
 
-<%= content_for :og_image do %>
-  <%= dynamic_og_image_for_landing_page(title: "Your own newsletter for $#{Subscription.price} a year") %>
-<% end %>
+<% content_for :og_image, image_url("social/simple-newsletter.webp") %>
 
 <%= content_for :meta_description do %>
   A simple newsletter on a site of your own. Write a post, publish it, and email it to your subscribers. No second tool, and your first 500 subscribers are included for $<%= localised_price %> a year.

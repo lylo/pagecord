@@ -1,7 +1,5 @@
 <% content_for :title, "Features – Pagecord" %>
-<%= content_for :og_image do %>
-  <%= dynamic_og_image_for_landing_page(title: "Pagecord has everything you need") %>
-<% end %>
+<% content_for :og_image, image_url("social/features.webp") %>
 <% content_for :meta_description, "Pagecord gives you everything a personal website actually needs: blog posts, pages, RSS, email subscriptions, comments, simple analytics, a custom domain, full site export, and integrations with Obsidian and iA Writer." %>
 
 <section class="md:mt-4 -mb-6 md:-mb-12 mx-auto max-w-4xl px-4 text-center flex flex-col items-center gap-6">

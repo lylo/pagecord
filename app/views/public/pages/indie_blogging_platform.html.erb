@@ -7,9 +7,7 @@
   Pagecord is an indie blogging platform for people who want a personal blog they can keep updated from email, Obsidian, the editor, RSS, and their own domain.
 <% end %>
 
-<%= content_for :og_image do %>
-  <%= dynamic_og_image_for_landing_page(title: "The Freshest Indie Blogging Platform") %>
-<% end %>
+<% content_for :og_image, image_url("social/indie-blogging-platform.webp") %>
 
 <div class="md:mt-4 mb-4 md:mb-8 mx-auto max-w-4xl px-4">
   <h1 class="source-serif font-semibold text-center text-4xl md:text-6xl tracking-tight text-slate-800 dark:text-slate-200">
