@@ -15,12 +15,13 @@ body[data-theme] {
   --theme-bg: #0b0716;
   --theme-text: #e8e6ff;
   --theme-accent: #00f0ff;
+  --content-width-narrow: 36rem;
+  --content-width-standard: 48rem;
+  --content-width-wide: 60rem;
 }
 
-.blog.blog-container { max-width: var(--content-width-wide); }
-
 /* The home page is an arcade floor: give it room */
-body[data-page-type="index"] { --content-width-wide: 66rem; }
+body[data-page-type="index"] { --content-width-narrow: 48rem; --content-width-standard: 66rem; --content-width-wide: 80rem; }
 
 html { background: #0b0716; }
 

@@ -14,7 +14,6 @@ body[data-theme] {
 }
 
 body, .blog { font-family: var(--type); }
-.blog.blog-container { max-width: var(--content-width-standard); }
 .blog { color: var(--ink); }
 
 .post-body, h1.post-title, .blog-title {
