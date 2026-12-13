@@ -50,6 +50,8 @@ body {
 
 a { color: var(--neon-cyan); transition: color 0.15s, text-shadow 0.15s; }
 a:hover { color: var(--neon-pink); text-shadow: 0 0 8px var(--neon-pink); }
+.post-actions a:not(:hover) { color: var(--color-text-muted); }
+.upvote-heart[style] { fill: var(--neon-pink) !important; stroke: var(--neon-pink) !important; filter: drop-shadow(0 0 6px var(--neon-pink)); }
 
 /* ---------- Header ---------- */
 .titlebar { margin-top: 2.5rem; margin-bottom: 0.75rem; }
@@ -414,15 +416,16 @@ h1.post-title {
   text-shadow: 0 0 8px var(--neon-yellow);
 }
 
-/* Subscribe form */
-.email-subscriber-form input {
+/* Forms */
+.blog .form { padding: 0; border-radius: 0; background: none; }
+.blog > .email-subscriber-form { margin-top: 2.5rem; }
+.form :is(input:not([type="submit"]), textarea) {
   background: #05030c;
   color: var(--color-text);
   border: 2px solid var(--neon-cyan);
   border-radius: 0;
 }
-.email-subscriber-form button,
-.email-subscriber-form input[type="submit"] {
+.form :is(button, input[type="submit"]) {
   font-family: var(--pixel);
   font-size: 0.6rem;
   text-transform: uppercase;
@@ -433,6 +436,12 @@ h1.post-title {
   box-shadow: 3px 3px 0 var(--neon-cyan);
   cursor: pointer;
 }
+
+/* Comments */
+.comments-heading { font-family: var(--pixel); font-size: 0.8rem; font-weight: 400; text-transform: uppercase; color: var(--neon-pink); text-shadow: 0 0 8px var(--neon-pink); }
+.comment-name { color: var(--neon-cyan); }
+.comment-date { color: var(--neon-green); }
+.comment-by-author { border: 0; border-inline-start: 2px solid var(--neon-pink); border-radius: 0; background: none; }
 
 /* Footer */
 .blog-footer { text-align: center; margin-top: 2rem; }
