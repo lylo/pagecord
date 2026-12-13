@@ -11,6 +11,14 @@ body[data-theme] {
   --theme-accent: var(--ribbon);
   --font-body: var(--type);
   --content-width-standard: 40rem;
+  --color-text-heading: var(--ink);
+  --color-text-muted: var(--faint);
+  --color-text-light: color-mix(in srgb, var(--ink) 40%, var(--paper));
+  --color-text-disabled: color-mix(in srgb, var(--ink) 20%, var(--paper));
+  --color-accent-hover: var(--ribbon);
+  --color-border: color-mix(in srgb, var(--ink) 15%, var(--paper));
+  --color-bg-subtle: color-mix(in srgb, var(--ink) 5%, var(--paper));
+  --color-bg-elevated: color-mix(in srgb, var(--ink) 10%, var(--paper));
 }
 
 body, .blog { font-family: var(--type); }
@@ -120,3 +128,5 @@ h1.post-title a { text-decoration: none; }
     --faint: #8d8d86;
   }
 }
+
+.tag-filter-notice { padding: 0; border: 0; background: none; }

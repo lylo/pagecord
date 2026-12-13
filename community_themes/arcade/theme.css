@@ -7,14 +7,22 @@
   --neon-yellow: #ffe600;
   --panel: #120a26;
   --pixel: "Press Start 2P", monospace;
-  --color-text-muted: #9a93c9;
-  --color-border: #2a2150;
 }
 
 body[data-theme] {
   --theme-bg: #0b0716;
   --theme-text: #e8e6ff;
   --theme-accent: #00f0ff;
+  --color-text-heading: var(--theme-text);
+  --color-text-muted: #9a93c9;
+  --color-text-light: #6f6899;
+  --color-border: #2a2150;
+  --color-bg-subtle: var(--panel);
+  --color-bg-elevated: #1c1238;
+  --color-accent-hover: var(--neon-pink);
+  --color-button-bg: var(--neon-pink);
+  --color-button-hover: var(--neon-cyan);
+  --color-button-text: #0b0716;
   --content-width-narrow: 36rem;
   --content-width-standard: 48rem;
   --content-width-wide: 60rem;

@@ -9,6 +9,14 @@ body[data-theme] {
   --theme-text: #212121;
   --theme-accent: #2f6e64;
   --font-body: var(--font-sans);
+  --color-text-heading: var(--theme-text);
+  --color-text-muted: color-mix(in srgb, var(--theme-text) 50%, var(--theme-bg));
+  --color-text-light: color-mix(in srgb, var(--theme-text) 40%, var(--theme-bg));
+  --color-text-disabled: color-mix(in srgb, var(--theme-text) 20%, var(--theme-bg));
+  --color-accent-hover: color-mix(in srgb, var(--theme-accent) 70%, black);
+  --color-border: color-mix(in srgb, var(--theme-text) 18%, var(--theme-bg));
+  --color-bg-subtle: color-mix(in srgb, var(--theme-text) 5%, var(--theme-bg));
+  --color-bg-elevated: color-mix(in srgb, var(--theme-text) 10%, var(--theme-bg));
 }
 
 @media (prefers-color-scheme: dark) {
@@ -623,3 +631,5 @@ ul.posts-list {
     margin-block-end: 2rem;
   }
 }
+
+.tag-filter-notice { padding: 0; border: 0; background: none; }
