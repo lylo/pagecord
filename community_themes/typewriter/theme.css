@@ -24,7 +24,7 @@ body[data-theme] {
 body, .blog { font-family: var(--type); }
 .blog { color: var(--ink); }
 
-.post-body, h1.post-title, .blog-title {
+.post-body :is(p, li, h2, h3, h4, h5, h6, blockquote, dt, dd, td, th):not(:has(img, video, iframe)), h1.post-title, .blog-title {
   text-shadow: 0.35px 0 0 color-mix(in srgb, var(--ink) 35%, transparent), 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent);
   -webkit-mask-image: repeating-linear-gradient(97deg, #000 0 7px, rgba(0, 0, 0, 0.78) 9px 11px, #000 13px 23px);
   mask-image: repeating-linear-gradient(97deg, #000 0 7px, rgba(0, 0, 0, 0.78) 9px 11px, #000 13px 23px);
