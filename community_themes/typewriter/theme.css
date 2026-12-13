@@ -36,6 +36,7 @@ body, .blog { font-family: var(--type); }
 header { margin-bottom: 3rem; }
 .email-subscriber-form { margin-inline: 0; }
 .email-form-container { align-items: flex-start; text-align: start; }
+.subscription-message { text-align: start; }
 .email-subscriber-form .form-fieldset { margin: 0; padding: 0; }
 header hr { display: none; }
 
@@ -93,8 +94,11 @@ h1.post-title a { text-decoration: none; }
 
 /* Forms */
 
-.email-subscriber-form { padding: 0; background: none; }
-.email-subscriber-form .email-input, .comment-form :is(textarea, input[type="text"], input[type="url"]) {
+.blog .form { padding: 0; border-radius: 0; background: none; }
+.form-container { margin: 0; padding: 0; }
+.form-field label { margin-bottom: 0.5rem; }
+.form :is(input:not([type="submit"]), textarea) {
+  padding-inline: 0;
   border: 0;
   border-bottom: 1px solid var(--ink);
   border-radius: 0;
@@ -115,7 +119,6 @@ h1.post-title a { text-decoration: none; }
 .blog input[type="submit"]:hover { border-color: var(--ribbon); color: var(--ribbon); }
 
 .comments-heading { font: 700 1rem/1.6 var(--type); text-transform: uppercase; letter-spacing: 0.04em; }
-.blog .form.comment-form, .blog .form.comment-notice { padding: 0; border-radius: 0; background: none; }
 .comment-name { font-weight: 700; }
 .comment-by-author { padding: 0; border: 0; background: none; }
 
