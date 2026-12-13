@@ -1274,6 +1274,7 @@ turbo-frame[loading="lazy"] {
 
 .post-card a {
   text-decoration: none;
+  font-weight: inherit;
 }
 
 .post-card:hover .post-card-content {
