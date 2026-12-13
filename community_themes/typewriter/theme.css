@@ -46,7 +46,8 @@ nav a:hover { color: var(--ribbon); }
 .blog-title a { text-decoration: none; }
 .titlebar { justify-content: flex-start; }
 .avatar-container { width: auto; gap: 1.25rem; align-items: center; }
-.avatar img { width: 3rem; height: 3rem; filter: grayscale(1) contrast(1.1); }
+.avatar { width: auto; height: auto; }
+.avatar img { display: block; width: 3rem; height: 3rem; filter: grayscale(1) contrast(1.1); }
 .bio { color: var(--faint); }
 
 /* Pages of typescript */

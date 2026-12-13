@@ -20,7 +20,7 @@ Check each of these with likes, comments, reply by email and email subscriptions
 - **Pages**: a page using every dynamic variable (`{{ posts }}` in each style, `{{ posts_by_year }}`, `{{ tags }}`, `{{ search }}`, `{{ email_subscription }}`, `{{ contact_form }}`). Links in pages are medium weight and underlined, and that reaches embedded lists and cards: cards already reset it. Headings written in a page need the theme's heading face.
 - **Layouts**: Stream, Title and Cards, whichever the theme names. Card titles, summaries, dates and the Read more badge are separate classes from a post's.
 - **Search and tag pages**: results use the Title layout's `.posts-titles` list under a `.tag-filter-notice` box, whatever layout the blog uses.
-- **Avatar**: resize `.avatar` as well as its image, or the default 4rem box stays and shifts it.
+- **Avatar**: resize `.avatar` as well as its image, or the default 4rem box stays and shifts it, and make the image `display: block`, or the line box adds a few pixels below it and the name sits low.
 - **Private blog login**: a password input and button in `.private-blog-login`.
 - **Forms in general**: every `.form` gets a tinted panel, rounded inputs and a filled button by default. Retheming them is easiest through the variables: `--color-input-bg`, `--color-input-border`, `--color-input-focus`, `--color-placeholder`, `--color-button-bg`, `--color-button-hover`, `--color-button-text`. Check the focus state: the email input's right border is set separately.
 
