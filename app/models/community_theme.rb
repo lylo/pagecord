@@ -1,10 +1,10 @@
-class CommunityTheme < Data.define(:slug, :name, :author, :author_url, :added_on, :description, :layout, :colours)
+class CommunityTheme < Data.define(:slug, :name, :author, :author_url, :added_on, :position, :description, :layout, :colours)
   ROOT = Rails.root.join("community_themes")
 
   def self.all
     ROOT.glob("*/theme.yml").map do |path|
       new(slug: path.dirname.basename.to_s, **YAML.load_file(path, permitted_classes: [ Date ]).symbolize_keys)
-    end.sort_by { [ -it.added_on.jd, it.name ] }
+    end.sort_by(&:position)
   end
 
   def self.find(slug)

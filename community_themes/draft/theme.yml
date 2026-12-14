@@ -2,6 +2,7 @@ name: Draft
 author: Pagecord
 author_url: https://pagecord.com
 added_on: 2026-12-13
+position: 3
 description: Next to nothing. One slim column of posts and faint dates, the name underlined in the corner, titles in a Clarendon-style serif, and rounded pictures in black and white until you hover them.
 layout: stream_layout
 colours: { bg: "#ffffff", text: "#000000", accent: "#000000" }
