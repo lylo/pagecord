@@ -1,7 +1,8 @@
-<% content_for :title, "Pagecord - Sign in" %>
-<% content_for :meta_description, "Sign in to your Pagecord account to post and manage your blog" %>
+<% content_for :title, "Sign in to your blog – Pagecord" %>
+<% content_for :meta_description, "Sign in to your Pagecord account to write posts, edit pages and manage your blog, with a sign-in link sent by email or with your password." %>
 
 <%= form_with url: sessions_path, model: @user, class: "letter-form", data: { turbo: false, controller: "signature" } do |form| %>
+  <h1 class="sr-only">Sign in to Pagecord</h1>
   <div class="letter-paper">
     <%= render "letters/letterhead" %>
 

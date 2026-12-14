@@ -1,9 +1,10 @@
 <% content_for :title, "Pagecord - Reset your password" %>
-<% content_for :meta_description, "Reset your Pagecord password. Enter your email to receive a password reset link." %>
+<% content_for :meta_description, "Reset your Pagecord password. Enter your blog address and email, and a link to set a new password will be sent to you." %>
 
 <%= form_with url: password_resets_path, model: @user, class: "letter-form", data: { turbo: false, controller: "signature" } do |form| %>
   <%= render "/shared/spam_prevention" %>
 
+  <h1 class="sr-only">Reset your Pagecord password</h1>
   <div class="letter-paper">
     <%= render "letters/letterhead" %>
 

@@ -6,6 +6,7 @@
   <%= form.hidden_field :timezone, data: { timezone_target: "timeZone" } %>
   <%= render "/shared/spam_prevention" %>
 
+  <h1 class="sr-only">Start a blog on Pagecord</h1>
   <div class="letter-paper">
     <%= render "letters/letterhead" %>
     <p class="letter-note" role="alert"><%= @region_paused ? render("region_paused") : @error_message %></p>
