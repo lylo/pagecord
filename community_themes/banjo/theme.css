@@ -27,8 +27,6 @@ body[data-theme] {
   }
 }
 
-.blog.blog-container { max-width: var(--content-width-standard); }
-
 .blog {
   --line: color-mix(in srgb, var(--color-text) 8%, transparent);
   --rule: color-mix(in srgb, var(--color-text) 18%, transparent);
@@ -696,6 +694,10 @@ ul.posts-list {
     top: var(--toc-top);
     left: 5rem;
     max-width: 10rem;
+  }
+
+  .blog.max-w-content-wide {
+    margin-inline-start: max(16rem, (100vw - var(--content-width-wide)) / 2);
   }
 }
 
