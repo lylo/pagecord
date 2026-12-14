@@ -5,6 +5,7 @@
     <title><%= content_for?(:title) ? content_for(:title) : "Pagecord" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= render "layouts/open_graph" %>
+    <link rel="canonical" href="<%= canonical_url %>">
     <%= render "layouts/default_favicons" %>
     <%= render "layouts/manifest" %>
     <%= csrf_meta_tags %>
