@@ -117,6 +117,10 @@ nav a[href="/"]::before {
   margin-inline-end: 0.25rem;
 }
 
+.blog.index nav a[href="/"]::before {
+  content: none;
+}
+
 /* Without a nav, the blog's name stands in for the Home link */
 .blog:not(.index) > header:not(:has(nav)) > .titlebar {
   display: block;
@@ -162,6 +166,43 @@ h1.post-title {
    page too, but its updated line already does the job */
 article.page:not(:has(.updated-at)) h1.post-title {
   margin-block-end: 1.5rem;
+}
+
+.post-card {
+  margin-bottom: 3rem;
+}
+
+.post-card-content,
+.post-card:hover .post-card-content {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+
+.post-card-image :is(img, video) {
+  border-radius: 0.25rem;
+}
+
+.post-card-title {
+  font-size: 1em;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: normal;
+  color: var(--color-text);
+}
+
+.post-card:hover .post-card-title {
+  text-decoration: underline;
+}
+
+.post-card-badge {
+  padding: 0;
+  border: 0;
+  font-size: 0.875em;
+  font-weight: inherit;
 }
 
 article footer {
