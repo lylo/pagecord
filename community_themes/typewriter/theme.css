@@ -64,6 +64,10 @@ h1.post-title {
 
 h1.post-title a { text-decoration: none; }
 
+.post-card-content, .post-card-image :is(img, video), .post-card-badge { border-radius: 0; }
+.post-card-title { font: 700 1.05rem/1.6 var(--type); text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink); }
+.post-card:hover .post-card-title { color: var(--ribbon); }
+
 .post-body { font-size: 1rem; line-height: 1.6; }
 .post-body :is(h2, h3, h4) { margin-block: 1.6em; font: 700 1em/1.6 var(--type); text-transform: uppercase; letter-spacing: 0.04em; }
 .post-body strong { font-weight: 400; text-shadow: 0.6px 0 0 currentColor; }
