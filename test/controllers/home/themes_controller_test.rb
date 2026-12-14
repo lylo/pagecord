@@ -13,7 +13,7 @@ class Home::ThemesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", "Arcade"
-    assert_select "h3", "1. Choose the Cards layout"
+    assert_select "h3", "1. Choose the Cards layout at Standard width"
     assert_select "code", text: /Arcade, a Pagecord theme/
   end
 
