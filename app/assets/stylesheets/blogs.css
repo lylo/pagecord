@@ -123,6 +123,10 @@ footer.blog-footer {
   margin-top: auto;
 }
 
+.blog-container:not(:has(> footer.blog-footer)) {
+  padding-block-end: 2rem;
+}
+
 footer.blog-footer #brand svg {
   width: 110px;
   display: inline-flex;
