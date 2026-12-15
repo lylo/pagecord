@@ -110,6 +110,8 @@ pagecord publish post.md --locale en
 
 Use `--title ""` to publish a post without a title.
 
+Files need to be saved as UTF-8, which is what almost every editor uses. If one isn't, the CLI tells you and nothing is published.
+
 ## Frontmatter
 
 Markdown files can include Pagecord-compatible YAML frontmatter:
