@@ -462,7 +462,7 @@ GEM
       logger
     ruby2_keywords (0.0.5)
     rubyzip (3.7.1)
-    sanitize (7.0.3)
+    sanitize (7.0.4)
       crass (~> 1.0.9)
       nokogiri (>= 1.19.7)
     securerandom (0.4.1)
