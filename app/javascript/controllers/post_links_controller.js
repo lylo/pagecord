@@ -1,11 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
-import * as Lexxy from "lexxy"
-
-const { $getSelection, $isRangeSelection } = Lexxy.Lexical
 
 export default class extends Controller {
-  static targets = ["url", "actions", "search", "input", "frame", "results", "option"]
-  static values = { url: String }
+  static targets = ["url", "actions", "search", "input", "frame", "option"]
 
   disconnect() {
     clearTimeout(this.timeout)
@@ -36,21 +32,19 @@ export default class extends Controller {
 
   load() {
     clearTimeout(this.timeout)
-
-    const src = new URL(`${this.urlValue}?${new URLSearchParams({ search: this.#query })}`, location).href
-    if (this.frameTarget.src !== src) this.frameTarget.src = src
+    this.frameTarget.src = `/app/posts/links?${new URLSearchParams({ search: this.inputTarget.value.trim() })}`
   }
 
   linkFirst() {
-    if (this.#query === "") return
+    if (this.inputTarget.value.trim() === "") return
 
     this.linkFirstWhenLoaded = true
     this.load()
-    this.#linkFirstResult()
   }
 
-  resultsTargetConnected() {
-    this.#linkFirstResult()
+  linkFirstWhenAsked() {
+    if (this.linkFirstWhenLoaded && this.element.isOpen && this.hasOptionTarget) this.optionTarget.click()
+    this.linkFirstWhenLoaded = false
   }
 
   next() {
@@ -63,9 +57,12 @@ export default class extends Controller {
     index > 0 ? this.optionTargets[index - 1].focus() : this.inputTarget.focus()
   }
 
-  link({ params: { url, title } }) {
-    if (this.#atCaret) {
-      this.#insertLink(url, title)
+  link({ currentTarget: { dataset: { url, title } } }) {
+    if (this.#nothingToLink) {
+      const link = document.createElement("a")
+      link.href = url
+      link.textContent = title
+      this.element.editorElement.contents.insertHtml(link.outerHTML)
     } else {
       this.element.editor.dispatchCommand("link", url)
     }
@@ -73,7 +70,6 @@ export default class extends Controller {
     this.element.close()
   }
 
-  // A disabled URL field can't fail validation and block the post from saving.
   #toggleSearch(searching) {
     this.urlTarget.disabled = searching
     this.urlTarget.hidden = searching
@@ -81,33 +77,8 @@ export default class extends Controller {
     this.searchTarget.hidden = !searching
   }
 
-  #linkFirstResult() {
-    const isCurrent = this.hasResultsTarget && this.resultsTarget.dataset.search === this.#query
-    if (!this.linkFirstWhenLoaded || !isCurrent || this.element.isClosed) return
-
-    this.linkFirstWhenLoaded = false
-    if (this.hasOptionTarget) this.optionTarget.click()
-  }
-
-  #insertLink(url, title) {
-    const link = document.createElement("a")
-    link.href = url
-    link.textContent = title
-
-    this.element.editorElement.contents.insertHtml(link.outerHTML)
-  }
-
-  // With nothing highlighted and no link to change, there is no text to link.
-  get #atCaret() {
-    return this.element.editor.getEditorState().read(() => {
-      const selection = $getSelection()
-      if (!selection) return true
-
-      return $isRangeSelection(selection) && selection.isCollapsed() && !this.element.editorElement.selection.linkUrl
-    })
-  }
-
-  get #query() {
-    return this.inputTarget.value.trim()
+  get #nothingToLink() {
+    const { contents, selection, editor } = this.element.editorElement
+    return !contents.hasSelectedText() && editor.read(() => !selection.linkUrl && !selection.hasLinkableAttachment)
   }
 }

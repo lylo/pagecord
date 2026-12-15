@@ -296,7 +296,6 @@ lexxy-highlight-dropdown button {
 
 lexxy-link-dropdown {
   [data-dropdown-panel] {
-    flex-wrap: wrap;
     max-inline-size: 48ch;
     margin-inline: auto;
   }

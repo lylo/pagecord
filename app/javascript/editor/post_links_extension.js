@@ -24,11 +24,10 @@ export default class PostLinksExtension extends Lexxy.Extension {
       <div class="lexxy-post-search" data-post-links-target="search" data-action="keydown.down->post-links#next:prevent:stop keydown.up->post-links#previous:prevent:stop keydown.esc->post-links#back:prevent:stop" hidden>
         <button type="button" class="lexxy-link-icon" title="Back to URL" aria-label="Back to URL" data-action="post-links#back">${BACK_ICON}</button>
         <input type="text" class="input" autocomplete="off" placeholder="Search your posts…" aria-label="Search your posts" data-post-links-target="input" data-action="input->post-links#search keydown.enter->post-links#linkFirst:prevent:stop">
-        <turbo-frame id="post_links" data-post-links-target="frame"></turbo-frame>
+        <turbo-frame id="post_links" data-post-links-target="frame" data-action="turbo:frame-load->post-links#linkFirstWhenAsked"></turbo-frame>
       </div>
     `)
 
-    dropdown.dataset.postLinksUrlValue = "/app/posts/links"
     dropdown.dataset.controller = "post-links"
   }
 }

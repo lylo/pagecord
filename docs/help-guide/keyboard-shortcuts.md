@@ -46,6 +46,7 @@ In the editor, these work even while you're typing:
 Cmd/Ctrl + S          Save the draft, or update a published post
 Cmd/Ctrl + .          Open or close the post settings
 Cmd/Ctrl + Shift + F  Writing mode
+Cmd/Ctrl + K          Add a link, or find one of your posts to link to
 Esc                   Step back out
 ```
 

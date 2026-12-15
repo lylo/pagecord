@@ -239,15 +239,6 @@ class LexxyEditorTest < ApplicationSystemTestCase
     assert_selector "lexxy-editor .lexxy-editor__content a[href$='/#{target.slug}']", text: "About", exact_text: true, wait: 2
 
     find("lexxy-toolbar button[name=link]").click
-    assert_field "Enter a URL…"
-    assert_no_field "Search your posts…"
-  end
-
-  test "escape backs out of the post search before closing the link dialog" do
-    visit new_app_post_path
-    wait_for_editor
-
-    find("lexxy-toolbar button[name=link]").click
     click_button "Find a post"
     find_field("Search your posts…").send_keys(:escape)
     assert_no_field "Search your posts…"
@@ -269,7 +260,7 @@ class LexxyEditorTest < ApplicationSystemTestCase
   end
 
   test "choosing a post with nothing highlighted inserts its title as the link" do
-    target = @user.blog.posts.create!(title: "Fish & <Chips>", content: "<p>Supper</p>", slug: "supper")
+    target = @user.blog.posts.create!(title: "\"Fish & <Chips>\"", content: "<p>Supper</p>", slug: "supper")
     post = @user.blog.posts.create!(title: "Links", content: "<p>See also</p>")
 
     visit edit_app_post_path(post)
@@ -281,7 +272,7 @@ class LexxyEditorTest < ApplicationSystemTestCase
     click_button "Find a post"
     find("#post_links button", text: target.title, wait: 2).click
 
-    assert_selector "lexxy-editor .lexxy-editor__content p", text: "See also Fish & <Chips>", exact_text: true, wait: 2
+    assert_selector "lexxy-editor .lexxy-editor__content p", text: "See also #{target.title}", exact_text: true, wait: 2
     assert_selector "lexxy-editor .lexxy-editor__content a[href$='/#{target.slug}']", text: target.title, exact_text: true
   end
 

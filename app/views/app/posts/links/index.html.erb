@@ -1,13 +1,13 @@
 <%= turbo_frame_tag "post_links" do %>
-  <%= tag.div class: "max-h-64 overflow-y-auto", data: { post_links_target: "results", search: @search_term } do %>
+  <div class="max-h-64 overflow-y-auto">
     <% @posts.each do |post| %>
       <%= tag.button type: "button",
             class: "lexxy-post-link",
             data: {
               post_links_target: "option",
               action: "post-links#link",
-              post_links_url_param: post_url(post),
-              post_links_title_param: post.display_title
+              url: post_url(post),
+              title: post.display_title
             } do %>
         <span class="min-w-0 grow truncate text-strong"><%= post.display_title %></span>
         <% if post.hidden? %>
@@ -20,5 +20,5 @@
     <% if @posts.empty? %>
       <p class="px-[1ch] py-1.5 text-muted">No posts found</p>
     <% end %>
-  <% end %>
+  </div>
 <% end %>
