@@ -17,6 +17,8 @@ class App::Posts::LinksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should list the latest posts without a search" do
+    posts(:one).update!(published_at: 1.minute.ago)
+
     get app_posts_links_path
 
     assert_response :success
