@@ -256,6 +256,18 @@ class LexxyEditorTest < ApplicationSystemTestCase
     assert_no_field "Enter a URL…"
   end
 
+  test "clicking in the editor closes a toolbar menu when the caret stays put" do
+    visit new_app_post_path
+    wait_for_editor
+
+    find("lexxy-editor .lexxy-editor__content").click
+    find("lexxy-toolbar button[name=link]").click
+    assert_field "Enter a URL…"
+
+    find("lexxy-editor .lexxy-editor__content").click(x: 0, y: 200)
+    assert_no_field "Enter a URL…"
+  end
+
   test "choosing a post with nothing highlighted inserts its title as the link" do
     target = @user.blog.posts.create!(title: "Fish & <Chips>", content: "<p>Supper</p>", slug: "supper")
     post = @user.blog.posts.create!(title: "Links", content: "<p>See also</p>")

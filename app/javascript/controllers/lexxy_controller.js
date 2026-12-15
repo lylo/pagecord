@@ -15,6 +15,7 @@ export default class extends Controller {
     this.element.addEventListener("lexxy:file-accept", this.#validateFile)
     this.element.addEventListener("lexxy:editor-initialized", this.#syncTypingAttributes)
     this.element.addEventListener("focusin", this.#syncTypingAttributesAfterFocus)
+    this.element.addEventListener("pointerdown", this.#closeToolbarDropdowns)
     this.#syncTypingAttributes()
   }
 
@@ -22,6 +23,12 @@ export default class extends Controller {
     this.element.removeEventListener("lexxy:file-accept", this.#validateFile)
     this.element.removeEventListener("lexxy:editor-initialized", this.#syncTypingAttributes)
     this.element.removeEventListener("focusin", this.#syncTypingAttributesAfterFocus)
+    this.element.removeEventListener("pointerdown", this.#closeToolbarDropdowns)
+  }
+
+  // Lexxy only closes them when the click moves the caret.
+  #closeToolbarDropdowns = (e) => {
+    if (e.target.closest(".lexxy-editor__content")) this.element.toolbarElement?.closeDropdowns()
   }
 
   #validateFile = (e) => {
