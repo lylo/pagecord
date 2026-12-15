@@ -296,8 +296,80 @@ lexxy-highlight-dropdown button {
 
 lexxy-link-dropdown {
   [data-dropdown-panel] {
+    flex-wrap: wrap;
     max-inline-size: 48ch;
     margin-inline: auto;
+  }
+
+  .lexxy-post-search {
+    display: flex;
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    gap: var(--lexxy-toolbar-spacing);
+    min-inline-size: 0;
+
+    [overflowing] [data-dropdown-panel] & input.input {
+      flex: 1;
+      min-inline-size: 0;
+    }
+  }
+
+  turbo-frame {
+    flex-basis: 100%;
+    min-inline-size: 0;
+  }
+
+  [data-dropdown-panel] .lexxy-link-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    align-self: stretch;
+    block-size: auto;
+    inline-size: 2.25rem;
+    padding: 0;
+    border-radius: var(--lexxy-radius);
+    background-color: transparent;
+    color: var(--color-slate-500);
+
+    svg {
+      block-size: 1.25em;
+      inline-size: 1.25em;
+    }
+
+    &:hover {
+      background-color: var(--color-slate-100);
+      color: var(--color-slate-800);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      color: var(--color-slate-400);
+
+      &:hover {
+        background-color: var(--color-slate-800);
+        color: var(--color-slate-200);
+      }
+    }
+  }
+
+  [data-dropdown-panel] .lexxy-post-link {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.375rem 1ch;
+    border-radius: var(--lexxy-radius);
+    background-color: transparent;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+      background-color: var(--color-slate-100);
+      outline: none;
+
+      @media (prefers-color-scheme: dark) {
+        background-color: var(--color-slate-800);
+      }
+    }
   }
 
   form {

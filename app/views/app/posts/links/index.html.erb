@@ -1,0 +1,24 @@
+<%= turbo_frame_tag "post_links" do %>
+  <%= tag.div class: "max-h-64 overflow-y-auto", data: { post_links_target: "results", search: @search_term } do %>
+    <% @posts.each do |post| %>
+      <%= tag.button type: "button",
+            class: "lexxy-post-link",
+            data: {
+              post_links_target: "option",
+              action: "post-links#link",
+              post_links_url_param: post_url(post),
+              post_links_title_param: post.display_title
+            } do %>
+        <span class="min-w-0 grow truncate text-strong"><%= post.display_title %></span>
+        <% if post.hidden? %>
+          <%= inline_svg_tag "icons/eye-slash.svg", class: "h-4 w-4 shrink-0 self-center text-muted", title: "Private", aria: { label: "Private" }, role: "img" %>
+        <% end %>
+        <span class="shrink-0 text-xs text-muted"><%= post.page? ? "Page" : post.display_date.to_date.strftime("%d %b %Y") %></span>
+      <% end %>
+    <% end %>
+
+    <% if @posts.empty? %>
+      <p class="px-[1ch] py-1.5 text-muted">No posts found</p>
+    <% end %>
+  <% end %>
+<% end %>

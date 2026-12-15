@@ -91,6 +91,7 @@ Rails.application.routes.draw do
         resource :trash, only: [ :show, :create, :destroy ], controller: "trash"
         resource :details, only: [ :create, :destroy ], controller: "details"
         resources :tags, only: [ :index, :update, :destroy ], param: :name
+        resources :links, only: [ :index ]
       end
       resources :posts, param: :token, except: [ :show ] do
         resource :broadcast, only: [ :create ], controller: "posts/broadcasts" do

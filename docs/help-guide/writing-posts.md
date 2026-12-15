@@ -59,6 +59,12 @@ end
 ``
 ```
 
+### Linking to your own posts
+
+Highlight some text, press Cmd/Ctrl + K or click the link button in the toolbar, then click the search icon. Your latest posts are listed first. Type a few words to search all your published posts and pages, then pick one, or press Enter to choose the first result. The back arrow returns you to the URL field.
+
+If nothing is highlighted, the post's title is added as the link text.
+
 ### Adding images
 
 Drag and drop images directly into the editor, or click the attachment icon (paperclip) in the toolbar. See [Image size and quality](#image-size-and-quality) for tips on preparing your photos.
