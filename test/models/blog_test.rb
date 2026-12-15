@@ -262,6 +262,12 @@ class BlogTest < ActiveSupport::TestCase
     assert_includes @blog.custom_css, "padding-inline-start"
   end
 
+  test "should allow nth-child with an offset" do
+    @blog.custom_css = ".post-card:nth-child(4n+2) { color: red; }"
+
+    assert @blog.valid?, @blog.errors.full_messages.to_sentence
+  end
+
   test "should allow CSS with leading and trailing whitespace" do
     @blog.custom_css = "\n\n.blog { color: red; }\n\n"
     assert @blog.valid?

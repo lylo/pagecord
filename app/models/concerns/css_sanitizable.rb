@@ -47,6 +47,7 @@ module CssSanitizable
     def normalize_css_for_comparison(css)
       css.gsub("\r\n", "\n")
          .gsub(/@layer\s+([^{;]+);/, '@layer \1{}') # Crass rewrites bare @layer declarations
+         .gsub("/**/", "") # Sanitize separates some tokens with an empty comment, such as 4n/**/+2
          .strip
     end
 end
