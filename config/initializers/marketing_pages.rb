@@ -2,5 +2,5 @@
 # defined here so drawing the routes doesn't autoload ActionController.
 MARKETING_PAGES = %w[
   terms privacy ai faq brand
-  minimalist-blogging indie-blogging-platform simple-newsletter features principles
+  minimalist-blogging indie-blogging-platform simple-newsletter wordpress-alternative features principles
 ].index_with { |slug| slug.tr("-", "_") }.freeze
