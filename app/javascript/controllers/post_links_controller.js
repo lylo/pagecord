@@ -32,19 +32,21 @@ export default class extends Controller {
 
   load() {
     clearTimeout(this.timeout)
-    this.frameTarget.src = `/app/posts/links?${new URLSearchParams({ search: this.inputTarget.value.trim() })}`
+    this.frameTarget.src = `/app/posts/links?${new URLSearchParams({ search: this.#query })}`
   }
 
   linkFirst() {
-    if (this.inputTarget.value.trim() === "") return
+    if (this.#query === "") return
 
     this.linkFirstWhenLoaded = true
     this.load()
   }
 
-  linkFirstWhenAsked() {
-    if (this.linkFirstWhenLoaded && this.element.isOpen && this.hasOptionTarget) this.optionTarget.click()
+  loaded({ detail: { fetchResponse } }) {
+    if (!this.linkFirstWhenLoaded || fetchResponse.location.searchParams.get("search") !== this.#query) return
+
     this.linkFirstWhenLoaded = false
+    if (this.element.isOpen && this.hasOptionTarget) this.optionTarget.click()
   }
 
   next() {
@@ -75,6 +77,10 @@ export default class extends Controller {
     this.urlTarget.hidden = searching
     this.actionsTarget.hidden = searching
     this.searchTarget.hidden = !searching
+  }
+
+  get #query() {
+    return this.inputTarget.value.trim()
   }
 
   get #nothingToLink() {

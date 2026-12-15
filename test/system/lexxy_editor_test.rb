@@ -247,6 +247,25 @@ class LexxyEditorTest < ApplicationSystemTestCase
     assert_no_field "Enter a URL…"
   end
 
+  test "pressing enter while older results are rendering links the post searched for" do
+    target = @user.blog.posts.create!(title: "Quokkas", content: "<p>Marsupials</p>", slug: "quokkas", published_at: 1.month.ago)
+
+    visit new_app_post_path
+    wait_for_editor
+
+    find("lexxy-toolbar button[name=link]").click
+    execute_script(<<~JS)
+      document.addEventListener("turbo:before-frame-render", () => {
+        const input = document.querySelector("[data-post-links-target=input]")
+        input.value = "quokkas"
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))
+      }, { once: true })
+    JS
+    click_button "Find a post"
+
+    assert_selector "lexxy-editor .lexxy-editor__content a", text: target.title, exact_text: true, wait: 2
+  end
+
   test "clicking in the editor closes a toolbar menu when the caret stays put" do
     visit new_app_post_path
     wait_for_editor
