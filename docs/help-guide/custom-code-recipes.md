@@ -42,7 +42,7 @@ You could merge everything into one `<script>` block instead, and it would work,
 
 Don't put a `<script>` inside another one. The browser ends the outer block at the first `</script>` it finds, and the rest of your code spills onto the page as text.
 
-The 32KB body code limit applies to the whole box rather than to each snippet. Every recipe here, pasted together, comes to around 8KB, so there's plenty of room.
+The 32KB body code limit applies to the whole box rather than to each snippet. Every recipe here, pasted together, comes to around 18KB, so there's plenty of room.
 
 ## A copy button for code blocks
 
@@ -334,6 +334,297 @@ Note that the names are added to the page one node at a time rather than with `i
 
 Posting a link to your blog doesn't create a mention by itself. Bridgy sends one when somebody likes, boosts or replies to that post, so nothing appears until someone responds. If you want to see it working without waiting, like your own post from a second account.
 
+## Showing your Bluesky, Mastodon or omg.lol posts
+
+Show your latest short posts as cards on a page of your blog. You need two snippets: the cards, which are the same for everyone, and a script for the platform you post on. Both go in **Body code**, and the order doesn't matter.
+
+First, create a page with the slug `notes`. You can write an introduction on it, and the cards will appear underneath. If you'd like a different slug, change `slug` near the top of the cards script.
+
+**1. Add the cards.**
+
+```html
+<style>
+.notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(max(15rem, 40%), 100%), 1fr)); grid-auto-flow: row dense; grid-auto-rows: 4px; column-gap: 1rem; margin-top: 2rem; }
+.notes .note { --paper: var(--color-bg); --ink: var(--color-text); --link: var(--color-accent); align-self: start; overflow: hidden; background: var(--paper); color: var(--ink); border: 1px solid var(--color-border); border-radius: 0.25rem; box-shadow: 0 2px 6px -2px color-mix(in srgb, var(--color-accent) 30%, transparent); }
+.notes .note-solid { --paper: var(--color-accent); --ink: oklch(from var(--paper) calc((0.6 - l) * 1000) 0 0); --link: var(--ink); border-color: transparent; }
+.notes :is(.note-text, .note-meta) { margin: 0; padding: 1rem; overflow-wrap: anywhere; }
+.notes .note-text { white-space: pre-line; }
+.notes .note-text + .note-meta { padding-top: 0.25rem; }
+.notes .note-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 0.875rem; font-size: 0.875em; }
+.notes :is(.note-meta a, a.note-attached) { font-weight: inherit !important; }
+.notes .note a { color: var(--link) !important; background: none !important; }
+.notes .note-meta a { color: inherit !important; opacity: 0.75; text-decoration: none; }
+.notes .note-meta a:first-child { margin-right: auto; }
+.notes .note-meta a:hover { opacity: 1; text-decoration: underline; }
+.notes .note img { display: block; width: 100%; height: auto; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+.notes .note-photos { display: grid; gap: 2px; }
+.notes .note a.note-attached { display: block; margin: 0 1rem; overflow: hidden; border: 1px solid var(--color-border); border-radius: 0.25rem; color: inherit !important; text-decoration: none; }
+.notes .note a.note-attached:first-child { margin-top: 1rem; }
+.notes .note-attached img { aspect-ratio: 1.91; object-fit: cover; }
+.notes .note-attached span { display: -webkit-box; margin: 0.625rem 0.75rem; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 6; }
+.notes .note-attached strong { display: block; }
+</style>
+
+<script>
+if (!window.notesReady) {
+  window.notesReady = true;
+
+  // The slug of the page to show your notes on
+  const slug = "notes";
+
+  // Posts come from another site, so they are added as text, never as HTML
+  const make = (tag, className, ...children) => {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    element.append(...children);
+    return element;
+  };
+
+  const linkTo = (url, className, ...children) => {
+    const link = make("a", className, ...children);
+    if (/^https?:/.test(url)) link.href = url;
+    return link;
+  };
+
+  const imageOf = ({ src, alt, width, height }) => {
+    const image = make("img");
+    image.src = src;
+    image.alt = alt || "";
+    if (width && height) image.style.aspectRatio = width + "/" + height;
+    return image;
+  };
+
+  // Keeps only the text and links from a post that arrives as HTML
+  const partsOf = (html) => {
+    const { body } = new DOMParser().parseFromString(html, "text/html");
+    body.querySelectorAll(".invisible, .quote-inline").forEach(node => node.remove());
+    body.querySelectorAll(".ellipsis").forEach(node => node.append("…"));
+    body.querySelectorAll("br").forEach(node => node.replaceWith("\n"));
+    body.querySelectorAll("p, h1").forEach(node => node.append("\n\n"));
+
+    const parts = [];
+    const texts = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    let current;
+    while (texts.nextNode()) {
+      const { data, parentElement } = texts.currentNode;
+      if (parentElement === body && !data.trim()) continue;
+
+      const link = parentElement.closest("a");
+      if (link && link === current) parts.at(-1).text += data;
+      else parts.push(link ? { url: link.href, text: data } : data);
+      current = link;
+    }
+    return parts;
+  };
+
+  // Drops blank space from the end of a post, and a final link that its preview already shows
+  const tidy = (parts, preview) => {
+    const shown = preview && new URL(preview.url).href;
+    while (parts.length) {
+      const last = parts.pop();
+      if (last.url ? new URL(last.url).href === shown : !last.trim()) continue;
+      return [...parts, last.url ? last : last.trimEnd()];
+    }
+    return parts;
+  };
+
+  const counted = (number, one, many) => number + " " + (number === 1 ? one : many);
+
+  const noteFor = ({ url, date, text, html, colour, photos = [], preview, quote, likes, likesUrl, replies }) => {
+    const note = make("div", "note");
+    note.setAttribute("role", "listitem");
+    if (!photos.length && !preview && !quote) note.classList.add("note-solid");
+    if (colour) note.style.setProperty("--paper", colour);
+
+    if (photos.length) {
+      const link = linkTo(url, "note-photos", ...photos.map(imageOf));
+      if (!photos.some(photo => photo.alt)) link.setAttribute("aria-label", "View the original post");
+      note.append(link);
+    }
+
+    const parts = tidy(html ? partsOf(html) : text, preview);
+    if (parts.length) note.append(make("p", "note-text", ...parts.map(part => part.url ? linkTo(part.url, "", part.text) : part)));
+
+    if (preview) {
+      const caption = make("span", "", make("strong", "", preview.title || preview.url), new URL(preview.url).hostname);
+      note.append(linkTo(preview.url, "note-attached", ...(preview.image ? [imageOf({ src: preview.image })] : []), caption));
+    }
+
+    if (quote) {
+      const words = quote.html ? tidy(partsOf(quote.html)).map(part => part.text || part).join("") : quote.text;
+      note.append(linkTo(quote.url, "note-attached", make("span", "", make("strong", "", quote.name), words)));
+    }
+
+    const meta = make("p", "note-meta", linkTo(url, "", new Date(date).toLocaleDateString(undefined, { dateStyle: "medium" })));
+    if (likes) meta.append(linkTo(likesUrl, "", counted(likes, "like", "likes")));
+    if (replies) meta.append(linkTo(url, "", counted(replies, "reply", "replies")));
+    note.append(meta);
+    return note;
+  };
+
+  // Each note spans as many 4px rows as it is tall, so the columns pack together
+  const pack = (list) => {
+    const observer = new ResizeObserver(entries => {
+      for (const { target } of entries) target.style.gridRowEnd = "span " + Math.ceil((target.offsetHeight + 16) / 4);
+    });
+    for (const note of list.children) observer.observe(note);
+  };
+
+  document.addEventListener("turbo:load", async function () {
+    if (document.body.dataset.slug !== slug) return;
+
+    const existing = document.querySelector(".notes");
+    if (existing) return pack(existing);
+
+    const body = document.querySelector("article .post-body");
+    if (!body) return;
+
+    try {
+      const posts = await window.fetchNotes();
+      if (!posts.length || body.querySelector(".notes")) return;
+
+      const list = make("div", "notes", ...posts.slice(0, 20).map(noteFor));
+      list.setAttribute("role", "list");
+      body.append(list);
+      pack(list);
+    } catch (error) {
+      // Leave the page as it was if the posts can't be fetched
+    }
+  });
+}
+</script>
+```
+
+**2. Add the script for your platform.** Use just one of these.
+
+### Bluesky
+
+Change `you.bsky.social` to your handle:
+
+```javascript
+<script>
+window.fetchNotes = async function () {
+  const handle = "you.bsky.social";
+
+  const response = await fetch("https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?filter=posts_no_replies&limit=50&actor=" + handle);
+  const { feed } = await response.json();
+
+  const profileUrl = (author) => "https://bsky.app/profile/" + author;
+  const postUrl = (author, uri) => profileUrl(author) + "/post/" + uri.split("/").pop();
+
+  // Bluesky sends plain text, and a list of which bytes are links, mentions and hashtags
+  const partsOf = ({ text, facets = [] }) => {
+    const bytes = new TextEncoder().encode(text);
+    const slice = (start, end) => new TextDecoder().decode(bytes.slice(start, end));
+    const parts = [];
+    let position = 0;
+
+    for (const { index, features: [feature] } of [...facets].sort((a, b) => a.index.byteStart - b.index.byteStart)) {
+      const url = feature.uri
+        || (feature.did && profileUrl(feature.did))
+        || (feature.tag && "https://bsky.app/hashtag/" + encodeURIComponent(feature.tag));
+      if (!url || index.byteStart < position) continue;
+
+      parts.push(slice(position, index.byteStart), { url, text: slice(index.byteStart, index.byteEnd) });
+      position = index.byteEnd;
+    }
+    return [...parts, slice(position)];
+  };
+
+  // Items with a reason are reposts and pinned posts
+  return feed.filter(item => !item.reason).map(({ post }) => {
+    const embed = post.embed || {};
+    const media = embed.media || embed;
+    const images = media.images || (media.thumbnail ? [{ ...media, thumb: media.thumbnail }] : []);
+    const quote = [embed.record, embed.record?.record].find(record => record?.author && record.value?.text);
+    const url = postUrl(handle, post.uri);
+
+    return {
+      url,
+      date: post.record.createdAt,
+      text: partsOf(post.record),
+      photos: images.map(image => ({ src: image.thumb, alt: image.alt, ...image.aspectRatio })),
+      preview: media.external && { url: media.external.uri, title: media.external.title, image: media.external.thumb },
+      quote: quote && { url: postUrl(quote.author.handle, quote.uri), name: quote.author.displayName || quote.author.handle, text: quote.value.text },
+      likes: post.likeCount,
+      likesUrl: url + "/liked-by",
+      replies: post.replyCount
+    };
+  });
+};
+</script>
+```
+
+### Mastodon
+
+Change `server` to the server your account is on, and `username` to your name there, without the @:
+
+```javascript
+<script>
+window.fetchNotes = async function () {
+  const server = "https://mastodon.social";
+  const username = "you";
+
+  const getJSON = async (path) => (await fetch(server + "/api/v1/accounts/" + path)).json();
+  const { id } = await getJSON("lookup?acct=" + username);
+  const posts = await getJSON(id + "/statuses?exclude_replies=true&exclude_reblogs=true&limit=20");
+
+  return posts.map(post => {
+    const { url, card, spoiler_text: warning } = post;
+    const quote = post.quote?.quoted_status;
+    const hidden = post.sensitive || warning;
+
+    return {
+      url,
+      date: post.created_at,
+      text: [warning],
+      html: warning ? "" : post.content,
+      photos: hidden ? [] : post.media_attachments.filter(media => media.preview_url)
+        .map(media => ({ src: media.preview_url, alt: media.description, ...media.meta?.small })),
+      preview: !hidden && card && { url: card.url, title: card.title, image: card.image },
+      quote: !hidden && quote && { url: quote.url, name: quote.account.display_name || quote.account.username, text: quote.spoiler_text, html: quote.spoiler_text ? "" : quote.content },
+      likes: post.favourites_count,
+      likesUrl: url + "/favourites",
+      replies: post.replies_count
+    };
+  });
+};
+</script>
+```
+
+Posts with a content warning show only the warning, linked to the original. Photos marked as sensitive are left out. A few servers don't let other sites read posts, and nothing will appear if yours is one of them.
+
+### omg.lol
+
+Change `you` to your omg.lol address:
+
+```javascript
+<script>
+window.fetchNotes = async function () {
+  const address = "you";
+
+  const { response } = await (await fetch("https://api.omg.lol/address/" + address + "/statuses/")).json();
+
+  return response.statuses.map(status => ({
+    url: "https://status.lol/" + address + "/" + status.id,
+    date: status.created * 1000,
+    // omg.lol turns a line that starts with a hashtag into a heading, which loses the #
+    html: status.emoji + " " + status.rendered_markdown.replaceAll("<h1>", "<h1>#"),
+    colour: status.background
+  }));
+};
+</script>
+```
+
+Each card uses the background colour of its status.
+
+### Good to know
+
+The latest 20 posts are shown. On Bluesky and Mastodon, replies to other people and reposts are left out, and the like and reply counts link back to the original post.
+
+The cards are fetched by your reader's browser each time they open the page. That means a new post shows up without you doing anything, but the posts aren't part of your blog: they won't be in your RSS feed or your blog's search, and they won't appear for anyone who has JavaScript turned off.
+
+X isn't supported, because it only shares posts with paying developers, using a key that would be visible to anyone who looked at your page.
 
 ## A reading progress bar
 

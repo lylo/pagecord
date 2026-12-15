@@ -139,4 +139,4 @@ Use your theme's colour variables rather than fixed colours, and your code will 
 
 ## Ready-made recipes
 
-The [Custom code recipes](custom-code-recipes.md) page has snippets you can paste straight in: a copy button for code blocks, a table of contents for posts, and webmentions.
+The [Custom code recipes](custom-code-recipes.md) page has snippets you can paste straight in: a copy button for code blocks, a table of contents for posts, webmentions, and your Bluesky, Mastodon or omg.lol posts.
