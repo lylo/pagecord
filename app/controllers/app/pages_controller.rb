@@ -6,8 +6,9 @@ class App::PagesController < App::BaseController
 
   def index
     @sort = cookies.encrypted[:pages_sort] == "updated" ? "updated" : "alpha"
-    @pages = @blog.pages.kept.published.order(pages_order)
-    @drafts = @blog.pages.kept.draft.order(:title)
+    @search_term = params[:search].presence
+    @pages = matching(@blog.pages.kept.published.order(pages_order))
+    @drafts = matching(@blog.pages.kept.draft.order(:title))
     @tab = params[:tab].presence_in(%w[ published drafts ]) || default_tab
   end
 
@@ -49,6 +50,10 @@ class App::PagesController < App::BaseController
   end
 
   private
+
+    def matching(pages)
+      @search_term ? pages.search_by_title_and_content(@search_term) : pages
+    end
 
     def default_tab
       @pages.empty? && @drafts.any? ? "drafts" : "published"

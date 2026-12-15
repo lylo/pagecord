@@ -1,47 +1,67 @@
-<% if @pages.empty? && @drafts.empty? %>
+<% if @pages.empty? && @drafts.empty? && @search_term.blank? %>
   <%= render "blank_slate" %>
 <% else %>
-  <div class="sheet-header justify-between gap-x-3">
-    <%= render "app/shared/blog_link" %>
-    <%= render "sort_toggle" if @tab == "published" %>
-  </div>
+  <div data-controller="search" data-action="<%= command_key_action("k", "search#open:prevent") %>">
+    <div class="sheet-header justify-between gap-x-3">
+      <%= render "app/shared/blog_link" %>
 
-  <h1 class="mt-6 page-title">Pages</h1>
+      <div class="flex items-center gap-x-2">
+        <button data-action="click->search#toggle" class="btn-icon" title="Search pages" aria-label="Search pages">
+          <%= inline_svg_tag "icons/search.svg", class: "w-5 h-5" %>
+        </button>
+        <%= render "sort_toggle" if @tab == "published" %>
+      </div>
+    </div>
 
-  <div class="mt-3 flex flex-wrap items-center gap-2">
-    <%= render "new_buttons" %>
+    <h1 class="mt-6 page-title">Pages</h1>
 
-    <div class="btn-group">
-      <%= link_to app_pages_path(tab: "published"), **hotkey_options("u", class: class_names("btn-group-item", "btn-group-item-active": @tab == "published")) do %>
-        Published <%= pill @pages.size %><%= hotkey "u" %>
-      <% end %>
-      <%= link_to app_pages_path(tab: "drafts"), **hotkey_options("d", class: class_names("btn-group-item", "btn-group-item-active": @tab == "drafts")) do %>
-        Drafts <%= pill @drafts.size %><%= hotkey "d" %>
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      <%= render "new_buttons" %>
+
+      <div class="btn-group">
+        <%= link_to app_pages_path(tab: "published", search: @search_term), **hotkey_options("u", class: class_names("btn-group-item", "btn-group-item-active": @tab == "published")) do %>
+          Published <%= pill @blog.pages.kept.published.count %><%= hotkey "u" %>
+        <% end %>
+        <%= link_to app_pages_path(tab: "drafts", search: @search_term), **hotkey_options("d", class: class_names("btn-group-item", "btn-group-item-active": @tab == "drafts")) do %>
+          Drafts <%= pill @blog.pages.kept.draft.count %><%= hotkey "d" %>
+        <% end %>
+      </div>
+    </div>
+
+    <div data-search-target="container" class="pt-4 <%= "hidden" unless @search_term %>">
+      <%= form_with url: app_pages_path, method: :get, data: { turbo_frame: "pages", search_target: "form", turbo_action: "advance" } do |form| %>
+        <%= hidden_field_tag :tab, @tab %>
+        <div class="relative">
+          <%= form.text_field :search, value: @search_term, placeholder: "Search pages...",
+                data: { action: "input->search#search keydown.enter->search#submitNow:prevent keydown.esc->search#close:prevent", search_target: "input" },
+                class: "form-field w-full px-4 py-2 pr-12" %>
+          <button type="button" data-action="click->search#toggle" class="absolute right-3 top-1/2 -translate-y-1/2 transform text-slate-400 transition-colors hover:text-slate-600 dark:hover:text-slate-300" title="Close search" aria-label="Close search">
+            <%= inline_svg_tag "icons/close.svg", class: "w-5 h-5" %>
+          </button>
+        </div>
       <% end %>
     </div>
   </div>
 
   <div class="sheet-divider mt-5"></div>
 
-  <% if @tab == "drafts" %>
-    <div id="draft_pages" class="pt-4 pb-4">
+  <%= turbo_frame_tag "pages", target: "_top", class: "block pt-4 pb-4" do %>
+    <% if @tab == "drafts" %>
       <% @drafts.each do |page| %>
         <%= render "page", page: page,
               link: blog_post_preview_url(page.signed_id(purpose: :preview), host: page.blog.host), link_title: "Preview draft" %>
       <% end %>
       <% if @drafts.empty? %>
-        <p class="py-6 text-center text-body">No drafts.</p>
+        <p class="py-6 text-center text-body"><%= @search_term ? "No drafts found." : "No drafts." %></p>
       <% end %>
-    </div>
-  <% else %>
-    <div class="pt-4 pb-4">
+    <% else %>
       <% @pages.each do |page| %>
         <%= render "page", page: page, link: post_url(page), link_title: "View this page" %>
       <% end %>
       <% if @pages.empty? %>
-        <p class="py-6 text-center text-body">Nothing published yet.</p>
+        <p class="py-6 text-center text-body"><%= @search_term ? "No pages found." : "Nothing published yet." %></p>
       <% end %>
-    </div>
+    <% end %>
   <% end %>
 <% end %>
 

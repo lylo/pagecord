@@ -35,7 +35,7 @@ Where a screen has a help button, **Shift + ?** opens it.
 Shift + N    New post or page
 Shift + U    Published
 Shift + D    Drafts
-Cmd/Ctrl + K Search your posts
+Cmd/Ctrl + K Search your posts or pages
 ```
 
 ## Writing a post

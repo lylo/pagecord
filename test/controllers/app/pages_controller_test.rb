@@ -35,6 +35,15 @@ class App::PagesControllerTest < ActionDispatch::IntegrationTest
     assert_operator response.body.index("Archive Page"), :<, response.body.index("Fresh Notes")
   end
 
+  test "should search pages" do
+    Post.update_search_vectors
+
+    get app_pages_path(search: "contact")
+
+    assert_select "turbo-frame#pages a", text: "Contact"
+    assert_select "turbo-frame#pages a", text: "About", count: 0
+  end
+
   test "should get new" do
     get new_app_page_path
     assert_response :success
