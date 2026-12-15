@@ -374,6 +374,11 @@ lexxy-link-dropdown {
       min-inline-size: 100%;
     }
 
+    /* iOS Safari zooms in on a focused field smaller than 16px */
+    @media (pointer: coarse) {
+      font-size: 1rem;
+    }
+
     @media (prefers-color-scheme: dark) {
       background-color: var(--color-slate-800);
       color: var(--color-slate-200);
