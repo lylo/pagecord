@@ -19,6 +19,10 @@ Pages are for content that lives outside your blog feed. Use them for an About p
 4. Write your content
 5. Click **Publish**
 
+## Finding a page
+
+On the Pages screen, click the search icon or press Cmd/Ctrl + K, then start typing. The list narrows to the pages that match.
+
 ## Setting a custom home page
 
 By default, your blog's home page shows your posts. You can replace this with a custom page:
