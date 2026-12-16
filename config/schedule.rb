@@ -23,6 +23,10 @@ every 1.day, at: "4:30 am" do
   rake "accounts:purge_unverified"
 end
 
+every 1.day, at: "4:45 am" do
+  runner "RemoveBlankBlogsJob.perform_later"
+end
+
 every :day, at: "5:00 am" do
   rake "subscriptions:send_renewal_reminders"
 end

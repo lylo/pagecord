@@ -29,6 +29,13 @@ class User < ApplicationRecord
     where(verified: false).where(created_at: ...before).where.missing(:subscription)
   }
 
+  scope :with_blank_blog, -> {
+    kept.where(verified: true, admin: false).where.missing(:subscription)
+      .where(id: Blog.kept.select(:user_id))
+      .where.not(id: Post.joins(:blog).select("blogs.user_id"))
+      .where.not(id: Blog.reviewable.select(:user_id))
+  }
+
   after_update_commit -> { blogs.each(&:touch) }, if: :saved_change_to_timezone?
 
   after_undiscard do

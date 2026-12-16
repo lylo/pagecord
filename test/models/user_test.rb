@@ -160,6 +160,29 @@ class UserTest < ActiveSupport::TestCase
     assert_not_includes User.purgeable_unverified(before: 7.days.ago), users(:elliot)
   end
 
+  test "with_blank_blog includes a free account with nothing on its blog" do
+    assert_includes User.with_blank_blog, users(:unengaged)
+    assert_not_includes User.with_blank_blog, users(:vivian)
+  end
+
+  test "with_blank_blog excludes an account that has written a bio" do
+    blogs(:unengaged).update!(bio: "Find me elsewhere")
+
+    assert_not_includes User.with_blank_blog, users(:unengaged)
+  end
+
+  test "with_blank_blog excludes an account with a page in the trash" do
+    blogs(:unengaged).all_posts.create!(title: "About", content: "Hi", is_page: true).discard!
+
+    assert_not_includes User.with_blank_blog, users(:unengaged)
+  end
+
+  test "with_blank_blog excludes anyone who has had a subscription" do
+    users(:unengaged).create_subscription!(plan: :monthly, next_billed_at: 1.year.ago)
+
+    assert_not_includes User.with_blank_blog, users(:unengaged)
+  end
+
   test "custom_domain_access? allows active subscribers" do
     assert users(:joel).custom_domain_access?
   end

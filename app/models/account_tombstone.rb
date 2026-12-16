@@ -5,7 +5,8 @@ class AccountTombstone < ApplicationRecord
   enum :reason, {
     user_deleted: "user_deleted",
     spam: "spam",
-    admin_deleted: "admin_deleted"
+    admin_deleted: "admin_deleted",
+    inactive: "inactive"
   }
 
   def self.record!(user, reason:)

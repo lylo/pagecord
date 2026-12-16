@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_10_090000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_16_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -511,6 +511,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_10_090000) do
     t.string "signup_referrer"
     t.string "signup_source_note", limit: 500
     t.string "features", default: [], null: false, array: true
+    t.datetime "blank_blog_warned_at"
     t.index ["discarded_at"], name: "index_users_on_discarded_at"
     t.index ["email"], name: "index_users_on_email", unique: true
   end

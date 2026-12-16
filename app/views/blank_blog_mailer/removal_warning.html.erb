@@ -1,0 +1,15 @@
+<p>Hi there 👋</p>
+
+<p>You signed up for Pagecord a while ago and your blog (<%= @blog.host %>) is still empty.</p>
+
+<p>To free up usernames, empty blogs are deleted six months after sign up. If yours is still empty after <strong><%= @last_day %></strong>, it will be removed so the subdomain can be available for someone else.</p>
+
+<p>If you'd like to keep the blog, just <a href="<%= login_url %>">log in</a> and write a post, create a page, fill in your bio or add some navigation links.</p>
+
+<p>If you're not bothered about your Pagecord account, you can ignore this email and your blog will be deleted after <%= @last_day %>. Thanks for giving it a go!</p>
+
+<p>If you have any questions, or if you'd like to restart a free trial, reply to this email and let me know!</p>
+
+<%= image_tag "signature.jpg", alt: "Olly", style: "margin-top: 8px; text-align: left; width:120px;" %>
+
+<p>(Pagecord creator)</p>
