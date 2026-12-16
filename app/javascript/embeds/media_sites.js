@@ -3,6 +3,7 @@ import Bandcamp from "bandcamp"
 import Bluesky from "bluesky"
 import GitHub from "github"
 import Image from "image"
+import SoundCloud from "soundcloud"
 import Spotify from "spotify"
 import Strava from "strava"
 import Tidal from "tidal"
@@ -11,7 +12,7 @@ import YouTube from "youtube"
 
 // Match order: the first site whose regex accepts a URL is the one that transforms
 // it, so anything with a broad pattern belongs at the end.
-const SITES = [ AppleMusic, Spotify, YouTube, Bandcamp, Bluesky, Strava, GitHub, Image, Transistor, Tidal ]
+const SITES = [ AppleMusic, Spotify, YouTube, Bandcamp, Bluesky, Strava, GitHub, Image, Transistor, Tidal, SoundCloud ]
 
 // Strava injects a <script> tag and Image swaps in an <img>. Neither belongs in the
 // editor: one runs third-party code while you write, the other is indistinguishable

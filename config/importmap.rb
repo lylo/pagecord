@@ -48,6 +48,7 @@ pin "bluesky", to: "embeds/bluesky.js", preload: false
 pin "bandcamp", to: "embeds/bandcamp.js", preload: false
 pin "github", to: "embeds/github.js", preload: false
 pin "image", to: "embeds/image.js", preload: false
+pin "soundcloud", to: "embeds/soundcloud.js", preload: false
 pin "spotify", to: "embeds/spotify.js", preload: false
 pin "strava", to: "embeds/strava.js", preload: false
 pin "tidal", to: "embeds/tidal.js", preload: false

@@ -325,10 +325,10 @@ bundle exec brakeman             # Security scanner
 
 Client-side system that replaces bare links (URL = link text, alone on its line) with rich embeds, in `.post-body` on blog pages and in the editor.
 
-- **Registry**: `app/javascript/embeds/media_sites.js` lists every site in match order – first match wins, so broad patterns go last. A new site needs a module there and a `preload: false` pin in `config/importmap.rb`. Posts store the bare link, never the iframe.
+- **Registry**: `app/javascript/embeds/media_sites.js` lists every site in match order – first match wins, so broad patterns go last. A new site needs a module there and a `preload: false` pin in both `config/importmap.rb` and `config/importmap.blog.rb`. Posts store the bare link, never the iframe.
 - **Editor**: `app/javascript/editor/embed_node.js` renders the same embeds via `editorMediaSites()`; Strava and plain images are excluded (`NOT_IN_EDITOR`).
 - **Base class**: `app/javascript/embeds/media_site.js` takes `(regex, getEmbedUrl, createEmbedIframe)`.
-- **Sites**: YouTube (incl. YouTube Music, playlists), Spotify, Apple Music and Podcasts, Tidal, Bandcamp, Transistor (`share.transistor.fm`), Strava (injects strava-embeds.com's script), GitHub Gists (`srcdoc`), Bluesky (resolves handles via `public.api.bsky.app`, resizes via `postMessage`), direct image URLs.
+- **Sites**: YouTube (incl. YouTube Music, playlists), Spotify, SoundCloud, Apple Music and Podcasts, Tidal, Bandcamp, Transistor (`share.transistor.fm`), Strava (injects strava-embeds.com's script), GitHub Gists (`srcdoc`), Bluesky (resolves handles via `public.api.bsky.app`, resizes via `postMessage`), direct image URLs.
 - **Bandcamp**: its embed URL is only in the page's `og:video` tag, which CORS hides from the browser, so `bandcamp.js` GETs `Api::Embeds::BandcampController#show`, which fetches it server-side, caches it 7 days and returns it. It is served on every domain, unauthenticated, and is not part of the token API. If the tag is missing, the embed is skipped.
 - **CSP**: blog pages (`BlogContentSecurityPolicy`) and the editor (`EditorContentSecurityPolicy`) allow any `https` frame, so a new embed domain needs no CSP change. `config/initializers/content_security_policy.rb` is the app's report-only policy.
 

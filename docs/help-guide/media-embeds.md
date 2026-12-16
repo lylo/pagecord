@@ -16,6 +16,7 @@ Pagecord can automatically turn links into rich embeds. Paste a supported URL on
 | **Apple Music** | Songs, albums, and playlists |
 | **Tidal** | Tracks, albums, and playlists |
 | **Bandcamp** | Albums and tracks |
+| **SoundCloud** | Tracks and playlists, including private links |
 | **Transistor** | Podcast episodes and shows |
 | **Strava** | Activity pages |
 | **GitHub** | Gists |
