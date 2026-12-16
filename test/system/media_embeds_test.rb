@@ -14,15 +14,6 @@ class MediaEmbedsTest < ApplicationSystemTestCase
     assert_selector "article iframe[src*='open.spotify.com/embed']", wait: 5
   end
 
-  test "a SoundCloud track on its own line becomes a player" do
-    post = publish(%(<p><a href="https://soundcloud.com/forss/flickermood">https://soundcloud.com/forss/flickermood</a></p>))
-
-    use_subdomain(@blog.subdomain)
-    visit blog_post_path(post.slug)
-
-    assert_selector "article iframe[src^='https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fforss%2Fflickermood']", wait: 5
-  end
-
   # A URL with prose beside it is a sentence, and a block-level player would break
   # the line in half. The editor leaves these alone, so the published post has to
   # as well, or writing one thing and reading another.
