@@ -33,7 +33,7 @@
                   action: "turbo:submit-end->save-button#showMessage"
                 } do |form| %>
             <%= render "theme_custom_colours", form: form %>
-            <div class="mt-4">
+            <div class="mt-6">
               <%= form.submit "Save custom colours", data: { save_button_target: "button" }, class: "btn-primary" %>
             </div>
           <% end %>

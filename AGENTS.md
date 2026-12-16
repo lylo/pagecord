@@ -113,6 +113,9 @@ background. The sheet's parts are component classes in
 - **Spacing**: sheet body 32px, header row 16px, a row in a divided list 20px, a
   section boundary 24px either side of its rule, 24px below a tab strip. Tab
   panels are not rows: 24px above, 32px below.
+- **Forms**: a label sits 8px above its field (`mb-2`), fields are 16px apart
+  (`space-y-4`) and a group of fields is 24px from the next group or from its
+  buttons (`space-y-6`). Columns of numbers are end-aligned with `tabular-nums`.
 - **Section headings** in Settings are a `sheet-band` (shaded fill with a
   hairline beneath), rendered by `settings_section`. In the first sheet the band
   sits below the page title and its rule; every later sheet opens with it. On

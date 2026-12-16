@@ -10,27 +10,29 @@
       </div>
     <% end %>
 
-    <fieldset>
-      <%= form.label :subdomain, "Subdomain", class: "block text-sm font-medium mb-1" %>
-      <div class="flex items-center gap-1.5">
-        <%= form.text_field :subdomain,
-            placeholder: "subdomain",
-            autofocus: true,
-            class: "px-3 py-2 form-field rounded-lg flex-shrink min-w-0",
-            maxlength: 20,
-            required: true %>
-        <span class="font-medium text-slate-700 dark:text-slate-300 flex-shrink-0">.pagecord.com</span>
-      </div>
-      <p class="text-slate-500 text-sm mt-1">Letters and numbers only.</p>
-    </fieldset>
+    <div class="space-y-4">
+      <fieldset>
+        <%= form.label :subdomain, "Subdomain", class: "block text-sm font-medium mb-2" %>
+        <div class="flex items-center gap-1.5">
+          <%= form.text_field :subdomain,
+              placeholder: "subdomain",
+              autofocus: true,
+              class: "px-3 py-2 form-field rounded-lg flex-shrink min-w-0",
+              maxlength: 20,
+              required: true %>
+          <span class="font-medium text-slate-700 dark:text-slate-300 flex-shrink-0">.pagecord.com</span>
+        </div>
+        <p class="text-slate-500 text-sm mt-1">Letters and numbers only.</p>
+      </fieldset>
 
-    <fieldset>
-      <%= form.label :title, "Title (optional)", class: "block text-sm font-medium mb-1" %>
-      <%= form.text_field :title,
-          placeholder: "My Blog",
-          class: "w-full px-3 py-2 form-field rounded-lg" %>
-      <p class="text-slate-500 text-sm mt-1">A display name for your blog. Leave blank to use @subdomain.</p>
-    </fieldset>
+      <fieldset>
+        <%= form.label :title, "Title (optional)", class: "block text-sm font-medium mb-2" %>
+        <%= form.text_field :title,
+            placeholder: "My Blog",
+            class: "w-full px-3 py-2 form-field rounded-lg" %>
+        <p class="text-slate-500 text-sm mt-1">A display name for your blog. Leave blank to use @subdomain.</p>
+      </fieldset>
+    </div>
 
     <div class="flex items-center gap-4">
       <%= form.submit "Create blog", class: "btn-primary cursor-pointer" %>

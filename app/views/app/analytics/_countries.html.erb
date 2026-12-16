@@ -21,7 +21,7 @@
                 <% width = (country[:count].to_f / max_visits * 100).round(1) %>
                 <div class="bg-pagecord-accent-strong rounded-full h-2 transition-all duration-300" style="width: <%= width %>%"></div>
               </div>
-              <span class="text-sm font-semibold text-strong min-w-[3rem] text-right">
+              <span class="text-sm font-semibold text-strong text-end tabular-nums" style="min-width: max(3rem, <%= format_number(max_visits).length %>ch)">
                 <%= format_number(country[:count]) %>
               </span>
             </div>
