@@ -6,6 +6,7 @@ class Post::ShareTest < ActiveSupport::TestCase
   setup do
     Bluesky.any_instance.stubs(:verify).returns(true)
     @blog = blogs(:joel)
+    @blog.user.update!(features: [ "sharing" ])
     @account = @blog.social_accounts.create!(platform: :bluesky, handle: "@Joel.bsky.social", secret: "abcd-efgh-ijkl-mnop")
   end
 
@@ -103,6 +104,14 @@ class Post::ShareTest < ActiveSupport::TestCase
     assert_equal 300, share.text.length
     assert share.text.end_with?("word…")
     assert share.card
+  end
+
+  test "nothing is shared without the sharing feature" do
+    @blog.user.update!(features: [])
+
+    assert_no_difference -> { Post::Share.count } do
+      @blog.posts.create!(title: "Hello", content: "World")
+    end
   end
 
   test "deliver sends the post's tags" do

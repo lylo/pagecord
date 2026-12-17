@@ -12,7 +12,7 @@ module Post::Shareable
   end
 
   def shareable?
-    post? && kept? && published? && !scheduled? && !hidden? && blog.user.subscribed?
+    post? && kept? && published? && !scheduled? && !hidden? && blog.user.subscribed? && Rails.features.for(user: blog.user).enabled?(:sharing)
   end
 
   def share_offered?

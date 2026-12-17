@@ -5,6 +5,7 @@ class App::Posts::SharesControllerTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
   setup do
+    users(:joel).update!(features: [ "sharing" ])
     login_as users(:joel)
     Bluesky.any_instance.stubs(:verify).returns(true)
     blogs(:joel).social_accounts.create!(platform: :bluesky, handle: "joel.bsky.social", secret: "abcd")

@@ -1,4 +1,5 @@
 class App::Settings::SocialAccountsController < App::BaseController
+  before_action :require_sharing
   before_action :require_subscription, only: :create
 
   def create
@@ -18,6 +19,10 @@ class App::Settings::SocialAccountsController < App::BaseController
   end
 
   private
+    def require_sharing
+      redirect_to app_settings_audience_path unless current_features.enabled?(:sharing)
+    end
+
     def require_subscription
       redirect_to app_settings_audience_path, alert: "Subscribe to share your posts." unless Current.user.subscribed?
     end

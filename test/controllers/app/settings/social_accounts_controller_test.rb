@@ -3,6 +3,22 @@ require "test_helper"
 class App::Settings::SocialAccountsControllerTest < ActionDispatch::IntegrationTest
   include AuthenticatedTest
 
+  setup do
+    users(:joel).update!(features: [ "sharing" ])
+    users(:vivian).update!(features: [ "sharing" ])
+  end
+
+  test "create connects nothing without the sharing feature" do
+    users(:joel).update!(features: [])
+    login_as users(:joel)
+
+    assert_no_difference "Blog::SocialAccount.count" do
+      post app_settings_social_accounts_path, params: { social_account: { platform: "bluesky", handle: "joel.bsky.social", secret: "abcd" } }
+    end
+
+    assert_redirected_to app_settings_audience_path
+  end
+
   test "create connects an account Bluesky accepts" do
     login_as users(:joel)
     Bluesky.any_instance.stubs(:verify).returns(true)

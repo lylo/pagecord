@@ -307,6 +307,7 @@ bundle exec brakeman             # Security scanner
 - A subscriber connects a Bluesky account in Settings > Audience (`Blog::SocialAccount`, handle plus app password, checked with Bluesky when saved). The app password is stored with Active Record encryption, whose keys are derived from `secret_key_base` (`config/initializers/active_record_encryption.rb`)
 - `Post::Shareable`: a post going live (published now, or a scheduled post's `release`) creates a `Post::Share` per connected account and queues `Post::Share::DeliverJob` five minutes later (`SHARE_DELAY`). Pages, drafts, hidden posts and posts dated more than a day back (`SHARE_WINDOW`) are never shared automatically, and a post is shared once per account. `share_now` sends there and then, from the Share, Share now and Try again buttons in the editor band
 - `Post::Share` decides what goes out when it sends, not when it is queued: a titled post is its title and a link card; an untitled post that fits Bluesky's 300 characters goes whole, paragraphs, links and up to four images included, with no link back; a longer one is cut at a word with "…" and a link card. The post's tags go along as Bluesky's hidden tags, eight at most, never as hashtags in the text. `Bluesky` is the API client. A refusal is kept in `error` and shown in the band; nothing retries by itself
+- All of it sits behind the `sharing` feature, on per user or for everyone with `FEATURE_SHARING=true`. Without it the Settings section is hidden, the controllers redirect and `shareable?` is false, so a connected account shares nothing
 
 ### Lifecycle Emails
 - **Welcome**: `WelcomeMailer.welcome_email` after email verification
@@ -318,7 +319,7 @@ bundle exec brakeman             # Security scanner
 - **Cancellation**: `SendCancellationEmailJob` sends appropriate email (subscriber vs free account). `DestroyUserJob` soft-deletes, records an `AccountTombstone` and cancels Paddle; the hard delete comes later (see Storage).
 
 ### Feature Toggles
-- Feature flags are stored on `users.features` as an array column. `annual` is the only one defined.
+- Feature flags are stored on `users.features` as an array column. `annual` and `sharing` are defined.
 - Define one in `config/features.rb` using the `feature_toggles` gem: `feature :name do |user: nil, blog: nil| ... end`
 - `ApplicationController#current_features` returns `Rails.features.for(user: Current.user, blog: @blog)` and is exposed to controllers/views. In app code prefer `current_features.enabled?(:feature_name)`; in models check `user.features.include?("feature_name")`.
 - Feature-gated app UI should also guard direct routes with a `before_action` and redirect when disabled.

@@ -129,6 +129,8 @@
 
 <% end %>
 
-<div class="mt-6">
-  <%= render "app/settings/social_accounts/sharing" %>
-</div>
+<% if current_features.enabled?(:sharing) %>
+  <div class="mt-6">
+    <%= render "app/settings/social_accounts/sharing" %>
+  </div>
+<% end %>
