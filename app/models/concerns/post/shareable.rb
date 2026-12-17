@@ -4,7 +4,7 @@ module Post::Shareable
   SHARE_DELAY = 5.minutes
   SHARE_WINDOW = 1.day
   OFFER_WINDOW = 14.days
-  HOURLY_LIMIT = 3
+  BURST_LIMIT = 3
 
   included do
     has_many :shares, class_name: "Post::Share", dependent: :destroy
@@ -21,7 +21,7 @@ module Post::Shareable
   end
 
   def share
-    return unless shareable? && published_at.after?(SHARE_WINDOW.ago) && !hourly_limit_reached?
+    return unless shareable? && published_at.after?(SHARE_WINDOW.ago) && !burst_limit_reached?
 
     unshared_accounts.where(automatic: true).each { |account| start_share(account)&.deliver_later }
   end
@@ -38,8 +38,8 @@ module Post::Shareable
       blog.social_accounts.where.not(platform: shares.select(:platform))
     end
 
-    def hourly_limit_reached?
-      Post::Share.where(post: blog.posts, created_at: 1.hour.ago..).count >= HOURLY_LIMIT
+    def burst_limit_reached?
+      Post::Share.where(post: blog.posts, created_at: 1.minute.ago..).count >= BURST_LIMIT
     end
 
     def start_share(account)

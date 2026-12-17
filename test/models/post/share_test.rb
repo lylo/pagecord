@@ -76,8 +76,8 @@ class Post::ShareTest < ActiveSupport::TestCase
     assert_empty post.shares
   end
 
-  test "only the first few posts in an hour are shared by themselves" do
-    Post::Shareable::HOURLY_LIMIT.times { @blog.posts.create!(title: "Imported", content: "World") }
+  test "only the first few posts in a minute are shared by themselves" do
+    Post::Shareable::BURST_LIMIT.times { @blog.posts.create!(title: "Imported", content: "World") }
 
     assert_no_difference -> { Post::Share.count } do
       @blog.posts.create!(title: "One too many", content: "World")
