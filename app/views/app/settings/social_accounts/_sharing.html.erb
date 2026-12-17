@@ -1,0 +1,5 @@
+<%= settings_section "Sharing", description: "Post a link to Bluesky when you publish, five minutes after the post goes live" do %>
+  <%= settings_row "Bluesky" do %>
+    <%= render "app/settings/social_accounts/bluesky", account: @blog.social_accounts.find(&:bluesky?) || Blog::SocialAccount.new(platform: :bluesky) %>
+  <% end %>
+<% end %>

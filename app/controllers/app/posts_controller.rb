@@ -12,7 +12,7 @@ class App::PostsController < App::BaseController
     # asking for it.
     @show_info = cookies.encrypted[:posts_info] != "off"
 
-    posts_query = @blog.posts.kept.published.includes(:post_digests).order(published_at: :desc)
+    posts_query = @blog.posts.kept.published.includes(:post_digests, :shares).order(published_at: :desc)
     drafts_query = @blog.posts.kept.draft.includes(:post_digests).order(Arel.sql("COALESCE(posts.published_at, posts.updated_at) DESC"))
 
     @tag = params[:tag]
@@ -55,7 +55,7 @@ class App::PostsController < App::BaseController
     return render_stale_form_context unless context_blog_id_matches_current_blog?
 
     if @post.save
-      redirect_to app_posts_path(tab: @post.draft? ? "drafts" : "published"), notice: "Post was successfully created"
+      redirect_to app_posts_path(tab: @post.draft? ? "drafts" : "published"), notice: sharing_notice || "Post was successfully created"
     else
       render :new, status: :unprocessable_entity
     end
@@ -65,7 +65,7 @@ class App::PostsController < App::BaseController
     @post = @blog.posts.kept.find_by!(token: params[:token])
 
     if @post.update(post_params)
-      redirect_to app_posts_path(page: params[:page].presence, tab: @post.draft? ? "drafts" : "published"), notice: "Post was successfully updated"
+      redirect_to app_posts_path(page: params[:page].presence, tab: @post.draft? ? "drafts" : "published"), notice: sharing_notice || "Post was successfully updated"
     else
       render :edit, status: :unprocessable_entity
     end
@@ -79,6 +79,14 @@ class App::PostsController < App::BaseController
   end
 
   private
+
+    def sharing_notice
+      queued = @post.shares.select(&:previously_new_record?)
+      return if queued.empty?
+
+      due = (queued.first.created_at + Post::Shareable::SHARE_DELAY).in_time_zone(Current.user.timezone)
+      "Post published. Sharing to #{queued.map { it.social_account.platform.titleize }.to_sentence} at #{due.strftime("%H:%M")}."
+    end
 
     def default_tab
       @posts.empty? && @drafts.any? ? "drafts" : "published"

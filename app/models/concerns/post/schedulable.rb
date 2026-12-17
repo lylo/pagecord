@@ -16,7 +16,10 @@ module Post::Schedulable
   end
 
   def release
-    blog.touch if published? && kept? && !scheduled?
+    if published? && kept? && !scheduled?
+      blog.touch
+      share
+    end
   end
 
   private

@@ -91,6 +91,10 @@
       border-start-start-radius: var(--radius-lg);
       border-start-end-radius: var(--radius-lg);
     }
+
+    & ~ turbo-frame > & {
+      border-radius: 0;
+    }
   }
 
   .sheet-divider {

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_16_090000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_17_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -105,6 +105,16 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_16_090000) do
     t.integer "format", default: 0, null: false
     t.integer "status", default: 0
     t.datetime "updated_at", null: false
+  end
+
+  create_table "blog_social_accounts", force: :cascade do |t|
+    t.bigint "blog_id", null: false
+    t.string "platform", null: false
+    t.string "handle", null: false
+    t.text "secret", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["blog_id", "platform"], name: "index_blog_social_accounts_on_blog_id_and_platform", unique: true
   end
 
   create_table "blog_spotlight_exclusions", id: :bigserial, force: :cascade do |t|
@@ -361,6 +371,18 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_16_090000) do
     t.index ["post_id"], name: "index_post_replies_on_post_id"
   end
 
+  create_table "post_shares", force: :cascade do |t|
+    t.bigint "post_id", null: false
+    t.bigint "social_account_id", null: false
+    t.string "url"
+    t.string "error"
+    t.datetime "delivered_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["post_id", "social_account_id"], name: "index_post_shares_on_post_id_and_social_account_id", unique: true
+    t.index ["social_account_id"], name: "index_post_shares_on_social_account_id"
+  end
+
   create_table "posts", id: :bigserial, force: :cascade do |t|
     t.bigint "blog_id", null: false
     t.string "canonical_url"
@@ -521,6 +543,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_16_090000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "blog_annuals", "blogs", on_delete: :cascade
   add_foreign_key "blog_exports", "blogs"
+  add_foreign_key "blog_social_accounts", "blogs", on_delete: :cascade
   add_foreign_key "blog_spotlight_exclusions", "blogs"
   add_foreign_key "blogs", "posts", column: "home_page_id", on_delete: :nullify
   add_foreign_key "blogs", "theme_templates"
@@ -544,6 +567,8 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_16_090000) do
   add_foreign_key "post_digest_deliveries", "post_digests"
   add_foreign_key "post_digests", "blogs"
   add_foreign_key "post_replies", "posts"
+  add_foreign_key "post_shares", "blog_social_accounts", column: "social_account_id", on_delete: :cascade
+  add_foreign_key "post_shares", "posts", on_delete: :cascade
   add_foreign_key "posts", "blogs"
   add_foreign_key "sender_email_addresses", "blogs"
   add_foreign_key "subscription_renewal_reminders", "subscriptions"

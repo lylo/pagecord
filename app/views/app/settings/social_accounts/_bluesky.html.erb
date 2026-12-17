@@ -1,0 +1,36 @@
+<%= turbo_frame_tag "bluesky_account" do %>
+  <% if account.persisted? %>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="flex items-center gap-2 text-strong">
+          <%= inline_svg_tag "icons/check.svg", class: "w-4 h-4 text-pagecord-accent-strong shrink-0" %>
+          Connected as @<%= account.handle %>
+        </p>
+        <p class="mt-1 text-sm text-muted">New posts are shared five minutes after they go live.</p>
+      </div>
+      <%= button_to "Disconnect", app_settings_social_account_path(account), method: :delete, class: "btn-secondary", form_class: "contents", data: { turbo_confirm: "Stop sharing new posts to Bluesky?" } %>
+    </div>
+  <% else %>
+    <% disabled = !Current.user.subscribed? %>
+    <%= form_with model: account, scope: :social_account, url: app_settings_social_accounts_path, class: class_names("space-y-4", "opacity-50": disabled) do |form| %>
+      <%= form.hidden_field :platform %>
+      <% if account.errors.any? %>
+        <p class="text-danger" role="alert"><%= account.errors.full_messages.to_sentence %></p>
+      <% end %>
+      <div>
+        <%= form.label :handle, "Handle", class: "mb-2 block text-strong" %>
+        <%= styled_text_field form, :handle, placeholder: "you.bsky.social", required: true, disabled: disabled, autocomplete: "off", autocapitalize: "none", class: "max-w-sm", data: { "1p-ignore": true, lpignore: true, bwignore: true } %>
+      </div>
+      <div>
+        <%= form.label :secret, "App password", class: "mb-2 block text-strong" %>
+        <%= form.password_field :secret, placeholder: "xxxx-xxxx-xxxx-xxxx", required: true, disabled: disabled, autocomplete: "off", class: "form-field max-w-sm", data: { "1p-ignore": true, lpignore: true, bwignore: true } %>
+        <p class="mt-2 text-sm text-muted">
+          Create one in Bluesky under Settings, Privacy and Security,
+          <%= link_to "App passwords", "https://bsky.app/settings/app-passwords", class: "underline", target: "_blank", rel: "noopener" %>.
+          It can be revoked there at any time, and it isn't your main password.
+        </p>
+      </div>
+      <%= form.button "Connect", class: "btn-primary", disabled: disabled, data: { turbo_submits_with: "Checking with Bluesky…" } %>
+    <% end %>
+  <% end %>
+<% end %>

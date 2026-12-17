@@ -29,6 +29,7 @@ class Blog < ApplicationRecord
 
   has_many :sender_email_addresses, dependent: :destroy
   has_many :mcp_connections, dependent: :destroy
+  has_many :social_accounts, class_name: "Blog::SocialAccount", dependent: :destroy
 
   has_many :navigation_items, dependent: :destroy
 

@@ -303,6 +303,11 @@ bundle exec brakeman             # Security scanner
 - **Reply by email**: a `Post::Reply` from the blog's form goes through `SendPostReplyJob` (spam check) to `ReplyMailer`. Replies to digest emails are forwarded by `DigestReplyMailer`, from confirmed subscribers only.
 - **Blog export**: HTML or Markdown ZIP via `BlogExportJob`. Auto-cleanup after 7 days. Rate limited to 5/day.
 
+### Sharing
+- A subscriber connects a Bluesky account in Settings > Audience (`Blog::SocialAccount`, handle plus app password, checked with Bluesky when saved). The app password is stored with Active Record encryption, whose keys are derived from `secret_key_base` (`config/initializers/active_record_encryption.rb`)
+- `Post::Shareable`: a post going live (published now, or a scheduled post's `release`) creates a `Post::Share` per connected account and queues `Post::Share::DeliverJob` five minutes later (`SHARE_DELAY`). Pages, drafts, hidden posts and posts dated more than a day back (`SHARE_WINDOW`) are never shared automatically, and a post is shared once per account. `share_now` sends there and then, from the Share, Share now and Try again buttons in the editor band
+- `Post::Share` decides what goes out when it sends, not when it is queued: a titled post is its title and a link card; an untitled post that fits Bluesky's 300 characters goes whole, paragraphs, links and up to four images included, with no link back; a longer one is cut at a word with "…" and a link card. `Bluesky` is the API client. A refusal is kept in `error` and shown in the band; nothing retries by itself
+
 ### Lifecycle Emails
 - **Welcome**: `WelcomeMailer.welcome_email` after email verification
 - **Marketing emails**: `users.marketing_consent` (the signup checkbox) is consent to `MarketingMailer`'s emails, which send only with it and add a one-click unsubscribe (`MarketingEmails::UnsubscribesController`, token from `generates_token_for :marketing_email_unsubscribe`). Settings > My Account turns it on and off. The newsletter is separate: the same checkbox subscribes a verified user to blog.pagecord.com (`MarketingAutomation::AddContactJob`), and from then on it is an ordinary blog subscription with its own unsubscribe link.

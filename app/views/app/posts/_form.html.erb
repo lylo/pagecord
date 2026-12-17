@@ -8,6 +8,7 @@
 
 
   <%= render "email_banner" %>
+  <%= render "share_banner" if @post.persisted? && @post.post? %>
 
   <%= form_with(model: [:app, @post], html: { id: "post-form" }) do |form| %>
     <%= hidden_field_tag :context_blog_id, @blog.id if is_new %>
