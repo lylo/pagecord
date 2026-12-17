@@ -15,6 +15,15 @@ class App::PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: "Your browser isn't supported"
   end
 
+  test "a scheduled post is marked in the published list" do
+    @user.blog.posts.create!(title: "Next week", content: "later", published_at: 1.week.from_now)
+
+    get app_posts_url
+
+    assert_select "span[title^='Publishes on']", text: "Scheduled", count: 1
+    assert_select "a[title='Preview scheduled post']", count: 1
+  end
+
   test "an empty blog gets the first steps note until it has a post or page" do
     @user.blog.all_posts.update_all(discarded_at: Time.current)
 

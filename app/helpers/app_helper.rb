@@ -5,8 +5,8 @@ module AppHelper
     !cookies[:upgrade_banner_dismissed].present?
   end
 
-  def pill(text, **options)
-    tag.span text, **options, class: [ "rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-body dark:bg-slate-700", options[:class] ]
+  def pill(text = nil, **options, &block)
+    tag.span block ? capture(&block) : text, **options, class: [ "rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-body dark:bg-slate-700", options[:class] ]
   end
 
   def shortcut(mac, other)
