@@ -116,6 +116,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_100000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "automatic", default: true, null: false
+    t.datetime "unauthorized_at"
     t.index ["blog_id", "platform"], name: "index_blog_social_accounts_on_blog_id_and_platform", unique: true
   end
 
@@ -383,6 +384,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_100000) do
     t.datetime "cancelled_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "due_at", null: false
     t.index ["post_id", "platform"], name: "index_post_shares_on_post_id_and_platform", unique: true
     t.index ["social_account_id"], name: "index_post_shares_on_social_account_id"
   end

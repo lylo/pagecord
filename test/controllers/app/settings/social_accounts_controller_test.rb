@@ -72,6 +72,41 @@ class App::Settings::SocialAccountsControllerTest < ActionDispatch::IntegrationT
     assert_select "turbo-frame#bluesky_account input[name='social_account[automatic]'][value=false][checked]"
   end
 
+  test "update can't reach another blog's account" do
+    account = connect_bluesky(blogs(:joel))
+    login_as users(:vivian)
+
+    patch app_settings_social_account_path(account), params: { social_account: { automatic: false } }
+
+    assert_response :not_found
+    assert account.reload.automatic?
+  end
+
+  test "create asks for the details again when Bluesky refuses them for any reason" do
+    Bluesky.any_instance.stubs(:session).raises(Bluesky::Refused, "Bluesky didn't accept this post.")
+
+    post app_settings_social_accounts_path, params: { social_account: { platform: "bluesky", handle: "joel.bsky.social", secret: APP_PASSWORD } }
+
+    assert_select "turbo-frame#bluesky_account [role=alert]", text: /Bluesky didn't accept that handle and app password/
+  end
+
+  test "the audience page says when Bluesky has stopped accepting the app password" do
+    connect_bluesky(blogs(:joel)).update_column(:unauthorized_at, Time.current)
+
+    get app_settings_audience_path
+
+    assert_select "turbo-frame#bluesky_account [role=alert]", text: /no longer accepts this app password/
+  end
+
+  test "destroy still disconnects once the sharing feature is off" do
+    account = connect_bluesky(blogs(:joel))
+    users(:joel).update!(features: [])
+
+    assert_difference "Blog::SocialAccount.count", -1 do
+      delete app_settings_social_account_path(account)
+    end
+  end
+
   test "destroy disconnects the account" do
     account = connect_bluesky(blogs(:joel))
 

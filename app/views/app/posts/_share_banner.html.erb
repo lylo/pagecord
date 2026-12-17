@@ -4,13 +4,13 @@
 <% shares = shares.select { connected.include?(it.platform) } %>
 <% platforms = connected.map(&:titleize).to_sentence %>
 
-<%= turbo_frame_tag "post_share", class: "contents" do %>
-<% if offered && (failed = shares.find(&:failed?)) %>
+<%= turbo_frame_tag "post_share", class: "contents", data: { controller: "frame-refresh", frame_refresh_url_value: edit_app_post_path(@post) } do %>
+<% if offered && (failed = shares.find { it.failed? || it.stalled? }) %>
   <div class="sheet-top-band writing-mode:hidden py-4 text-sm bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex items-center gap-2">
         <%= inline_svg_tag "icons/alert-triangle.svg", class: "w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" %>
-        <span><strong class="font-medium">This post wasn't shared to <%= failed.platform.titleize %>.</strong> <%= failed.error %></span>
+        <span><strong class="font-medium">This post wasn't shared to <%= failed.platform.titleize %>.</strong> <%= failed.error || "It didn't go through." %></span>
       </div>
       <div class="group/actions flex flex-wrap items-center gap-2">
         <%= button_to "Try again", app_post_share_path(@post), class: "btn-secondary shrink-0 whitespace-nowrap", form_class: "contents", data: { turbo_submits_with: "Sharing…" } %>
@@ -18,13 +18,19 @@
       </div>
     </div>
   </div>
-<% elsif offered && shares.any?(&:pending?) %>
+<% elsif offered && (due = shares.select(&:pending?).map(&:due_at).max)&.past? %>
+  <div class="sheet-top-band writing-mode:hidden py-4 text-sm text-slate-700 dark:text-slate-300" data-frame-refresh-target="waiting">
+    <div class="flex items-center gap-2">
+      <%= inline_svg_tag "icons/share.svg", class: "w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" %>
+      <span>Sharing to <%= platforms %>…</span>
+    </div>
+  </div>
+<% elsif offered && due %>
   <div class="sheet-top-band writing-mode:hidden py-4 text-sm text-slate-700 dark:text-slate-300">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex items-center gap-2">
         <%= inline_svg_tag "icons/share.svg", class: "w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" %>
-        <% due = shares.select(&:pending?).map(&:due_at).max %>
-        <span>Sharing to <%= platforms %> <%= due.future? ? "at #{due.in_time_zone(Current.user.timezone).strftime("%H:%M")}" : "shortly" %>.</span>
+        <span>Sharing to <%= platforms %> at <%= due.in_time_zone(Current.user.timezone).strftime("%H:%M") %>.</span>
       </div>
       <div class="group/actions flex flex-wrap items-center gap-2">
         <%= button_to "Share now", app_post_share_path(@post), class: "btn-secondary shrink-0 whitespace-nowrap", form_class: "contents", data: { turbo_submits_with: "Sharing…" } %>

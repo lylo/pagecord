@@ -6,7 +6,12 @@
           <%= inline_svg_tag "icons/check.svg", class: "w-4 h-4 text-pagecord-accent-strong shrink-0" %>
           Connected as @<%= account.handle %>
         </p>
-        <% unless account.blog.shares_posts? %>
+        <% if account.unauthorized? %>
+          <p class="mt-1 flex items-center gap-2 text-sm text-danger" role="alert">
+            <%= inline_svg_tag "icons/alert-triangle.svg", class: "w-4 h-4 shrink-0", aria: { hidden: true } %>
+            Bluesky no longer accepts this app password. Disconnect, then connect again with a new one.
+          </p>
+        <% elsif !account.blog.shares_posts? %>
           <p class="mt-1 text-sm text-muted">
             <%= account.blog.password_protected? ? "Nothing is shared while your blog is password protected." : "Sharing is paused until you subscribe again." %>
           </p>

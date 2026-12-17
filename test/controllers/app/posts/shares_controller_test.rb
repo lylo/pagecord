@@ -12,16 +12,21 @@ class App::Posts::SharesControllerTest < ActionDispatch::IntegrationTest
     @post.update!(published_at: 1.hour.ago)
   end
 
-  test "create shares the post there and then" do
-    Bluesky.any_instance.stubs(:post).returns("https://bsky.app/profile/joel.bsky.social/post/abc")
+  test "create queues the share, and the editor waits for it" do
+    Bluesky.any_instance.stubs(:post).returns(SHARED_URL)
 
     post app_post_share_path(@post)
 
     assert_redirected_to edit_app_post_path(@post)
+    follow_redirect!
+    assert_select "turbo-frame#post_share [data-frame-refresh-target=waiting]", text: /Sharing to Bluesky…/
+    assert_select "turbo-frame#post_share button", count: 0
+
+    perform_enqueued_jobs
     assert @post.shares.sole.delivered?
 
-    follow_redirect!
-    assert_select "turbo-frame#post_share a[href='https://bsky.app/profile/joel.bsky.social/post/abc']", text: "Bluesky"
+    get edit_app_post_path(@post)
+    assert_select "turbo-frame#post_share a[href='#{SHARED_URL}']", text: "Bluesky"
   end
 
   test "create shares nothing from a post published over a fortnight ago" do
@@ -82,11 +87,11 @@ class App::Posts::SharesControllerTest < ActionDispatch::IntegrationTest
   test "publishing says the post will be shared" do
     travel_to Time.utc(2026, 12, 17, 15, 11) do
       post app_posts_path, params: { context_blog_id: blogs(:joel).id, post: { title: "Hello", content: "World" } }
-    end
 
-    assert_equal "Post published. Sharing to Bluesky at #{Time.utc(2026, 12, 17, 15, 16).in_time_zone(users(:joel).timezone).strftime("%H:%M")}.", flash[:notice]
-    get app_posts_path
-    assert_select "span", text: /Sharing at \d\d:\d\d|Sharing shortly/
+      assert_equal "Post published. Sharing to Bluesky at #{Time.utc(2026, 12, 17, 15, 16).in_time_zone(users(:joel).timezone).strftime("%H:%M")}.", flash[:notice]
+      get app_posts_path
+      assert_select "span", text: /Sharing at \d\d:\d\d/
+    end
   end
 
   test "the posts list marks a post that wasn't shared" do
@@ -111,8 +116,18 @@ class App::Posts::SharesControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#post_share button", text: "Try again"
   end
 
+  test "the editor and the list treat a share that never ran as not shared" do
+    @post.shares.create!(social_account: @account, due_at: 20.minutes.ago)
+
+    get edit_app_post_path(@post)
+    assert_select "turbo-frame#post_share button", text: "Try again"
+
+    get app_posts_path
+    assert_select "span", text: "Not shared"
+  end
+
   test "the editor says nothing about sharing once the sharing feature is off" do
-    @post.shares.create!(social_account: @account, delivered_at: Time.current, url: "https://bsky.app/profile/joel.bsky.social/post/abc")
+    @post.shares.create!(social_account: @account, delivered_at: Time.current, url: SHARED_URL)
     users(:joel).update!(features: [])
 
     get edit_app_post_path(@post)
@@ -121,7 +136,7 @@ class App::Posts::SharesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the editor says nothing about sharing once the account is disconnected" do
-    @post.shares.create!(social_account: @account, delivered_at: Time.current, url: "https://bsky.app/profile/joel.bsky.social/post/abc")
+    @post.shares.create!(social_account: @account, delivered_at: Time.current, url: SHARED_URL)
     @account.destroy!
 
     get edit_app_post_path(@post)

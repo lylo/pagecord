@@ -7,6 +7,7 @@ class BlueskyTest < ActiveSupport::TestCase
 
   setup do
     stub_bluesky_account
+    Bluesky.any_instance.unstub(:request)
     @bluesky = Bluesky.new(identifier: "did:plc:joel", app_password: APP_PASSWORD)
   end
 
@@ -24,14 +25,14 @@ class BlueskyTest < ActiveSupport::TestCase
   test "post creates the record under the key it was given" do
     @bluesky.expects(:call).with("com.atproto.repo.createRecord", has_entries(repo: "did:plc:joel", rkey: KEY))
 
-    assert_equal "https://bsky.app/profile/joel.bsky.social/post/#{KEY}", @bluesky.post(key: KEY, text: "Just words")
+    assert_equal SHARED_URL, @bluesky.post(key: KEY, text: "Just words")
   end
 
   test "post creates nothing when the key is already on Bluesky" do
     @bluesky.stubs(:posted?).with(KEY).returns(true)
     @bluesky.expects(:call).never
 
-    assert_equal "https://bsky.app/profile/joel.bsky.social/post/#{KEY}", @bluesky.post(key: KEY, text: "Just words")
+    assert_equal SHARED_URL, @bluesky.post(key: KEY, text: "Just words")
   end
 
   test "a post with no images or card has no embed" do
@@ -44,6 +45,25 @@ class BlueskyTest < ActiveSupport::TestCase
     @bluesky.expects(:call).with("com.atproto.repo.createRecord", has_entry(record: has_entry(tags: ("a".."h").to_a)))
 
     @bluesky.post(key: KEY, text: "Just words", tags: ("a".."j").to_a)
+  end
+
+  test "a tag too long for Bluesky is left out" do
+    @bluesky.expects(:call).with("com.atproto.repo.createRecord", has_entry(record: has_entry(tags: [ "film" ])))
+
+    @bluesky.post(key: KEY, text: "Just words", tags: [ "a" * 65, "film" ])
+  end
+
+  test "a post is looked up before it is created, and an answer that is neither yes nor no stops the share" do
+    Bluesky.any_instance.unstub(:posted?)
+
+    HTTParty.stubs(:get).returns(stub(success?: true, code: 200))
+    assert @bluesky.send(:posted?, KEY)
+
+    HTTParty.stubs(:get).returns(stub(success?: false, code: 400))
+    assert_not @bluesky.send(:posted?, KEY)
+
+    HTTParty.stubs(:get).returns(stub(success?: false, code: 502))
+    assert_raises(Bluesky::Error) { @bluesky.send(:posted?, KEY) }
   end
 
   test "a card's image is uploaded as its thumbnail" do
@@ -59,8 +79,18 @@ class BlueskyTest < ActiveSupport::TestCase
     assert_raises(Bluesky::Unauthorized) { @bluesky.send(:request, "com.atproto.server.createSession", body: "{}", headers: {}) }
 
     HTTParty.stubs(:post).returns(stub(success?: false, code: 400, body: '{"message":"Invalid app.bsky.feed.post record"}'))
-    error = assert_raises(Bluesky::Error) { @bluesky.send(:request, "com.atproto.repo.createRecord", body: "{}", headers: {}) }
+    error = assert_raises(Bluesky::Refused) { @bluesky.send(:request, "com.atproto.repo.createRecord", body: "{}", headers: {}) }
     assert_equal "Bluesky didn't accept this post.", error.message
+  end
+
+  test "an outage and a dropped connection are both reported as Bluesky being unreachable" do
+    HTTParty.stubs(:post).returns(stub(success?: false, code: 503, body: ""))
+    error = assert_raises(Bluesky::Error) { @bluesky.send(:request, "com.atproto.repo.createRecord", body: "{}", headers: {}) }
+    assert_equal Bluesky::UNREACHABLE_MESSAGE, error.message
+    assert_not_kind_of Bluesky::Refused, error
+
+    HTTParty.stubs(:post).raises(EOFError)
+    assert_raises(Bluesky::Error) { @bluesky.send(:request, "com.atproto.repo.createRecord", body: "{}", headers: {}) }
   end
 
   test "a refused connection is reported as Bluesky being unreachable" do

@@ -1,5 +1,5 @@
 class App::Settings::SocialAccountsController < App::BaseController
-  before_action :require_sharing
+  before_action :require_sharing, except: :destroy
   rescue_from ActiveRecord::RecordNotUnique, with: -> { redirect_to app_settings_audience_path }
   before_action :require_subscription, only: :create
 

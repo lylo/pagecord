@@ -18,6 +18,12 @@ class Blog::SocialAccount < ApplicationRecord
   validate :secret_is_an_app_password
   validate :accepted_by_platform, if: -> { errors.empty? && (handle_changed? || secret_changed?) }
 
+  after_update_commit -> { shares.pending.each(&:cancel) }, if: -> { saved_change_to_automatic?(to: false) }
+
+  def unauthorized?
+    unauthorized_at?
+  end
+
   def client
     Bluesky.new(identifier: uid || handle, app_password: secret)
   end
@@ -30,7 +36,7 @@ class Blog::SocialAccount < ApplicationRecord
     def accepted_by_platform
       account = client
       self.uid, self.handle = account.did, account.handle
-    rescue Bluesky::Unauthorized
+    rescue Bluesky::Unauthorized, Bluesky::Refused
       errors.add(:base, "Bluesky didn't accept that handle and app password. Accounts hosted outside Bluesky's own servers aren't supported yet.")
     rescue Bluesky::Error => e
       errors.add(:base, e.message)

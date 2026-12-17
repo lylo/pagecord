@@ -19,7 +19,7 @@ module ActiveSupport
     # Ensure consistent locale for all tests
     setup do
       I18n.locale = :en
-      Bluesky.any_instance.stubs(:session).raises(Bluesky::Error, "Bluesky isn't stubbed in this test")
+      %i[ session posted? request ].each { Bluesky.any_instance.stubs(it).raises(Bluesky::Error, "Bluesky isn't stubbed in this test") }
     end
 
 

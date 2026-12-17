@@ -1,13 +1,15 @@
 class Bluesky
   class Error < StandardError; end
   class Unauthorized < Error; end
+  class Refused < Error; end
 
   HOST = "https://bsky.social"
   CHARACTER_LIMIT = 300
   IMAGE_LIMIT = 950.kilobytes
   TAG_LIMIT = 8
+  TAG_LENGTH = 64
   TIMEOUT = 10
-  UNREACHABLE = [ HTTParty::Error, Timeout::Error, SocketError, SystemCallError, OpenSSL::SSL::SSLError, JSON::ParserError ]
+  UNREACHABLE = [ HTTParty::Error, Timeout::Error, SocketError, SystemCallError, IOError, OpenSSL::SSL::SSLError, Net::ProtocolError, Net::HTTPBadResponse, Zlib::Error, JSON::ParserError ]
   KEY_ALPHABET = "234567abcdefghijklmnopqrstuvwxyz"
   UNREACHABLE_MESSAGE = "Bluesky couldn't be reached. Try again in a few minutes."
 
@@ -35,7 +37,8 @@ class Bluesky
     unless posted?(key)
       record = { "$type" => "app.bsky.feed.post", text: text, createdAt: Time.current.iso8601 }
       record[:facets] = links.map { |link| link_facet(link) } if links.any?
-      record[:tags] = tags.first(TAG_LIMIT) if tags.any?
+      tags = tags.select { it.grapheme_clusters.size <= TAG_LENGTH }.first(TAG_LIMIT)
+      record[:tags] = tags if tags.any?
       record[:langs] = [ language ] if language
       record[:embed] = images_embed(images) if images.any?
       record[:embed] ||= external_embed(card) if card
@@ -43,7 +46,7 @@ class Bluesky
       call("com.atproto.repo.createRecord", repo: did, collection: "app.bsky.feed.post", rkey: key, record: record)
     end
 
-    "https://bsky.app/profile/#{handle}/post/#{key}"
+    "https://bsky.app/profile/#{did}/post/#{key}"
   end
 
   private
@@ -108,8 +111,9 @@ class Bluesky
     def refusal(code)
       case code
       when 401 then Unauthorized.new("Bluesky didn't accept that handle and app password.")
-      when 429 then Error.new("Bluesky is limiting how often this account can post. Try again later.")
-      else Error.new("Bluesky didn't accept this post.")
+      when 429 then Error.new("Bluesky is busy with this account. Try again later.")
+      when 400..499 then Refused.new("Bluesky didn't accept this post.")
+      else Error.new(UNREACHABLE_MESSAGE)
       end
     end
 end

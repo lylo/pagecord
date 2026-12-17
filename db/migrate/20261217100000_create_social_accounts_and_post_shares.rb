@@ -7,6 +7,7 @@ class CreateSocialAccountsAndPostShares < ActiveRecord::Migration[8.2]
       t.string :handle, null: false
       t.text :secret, null: false
       t.boolean :automatic, null: false, default: true
+      t.datetime :unauthorized_at
       t.timestamps
     end
 
@@ -18,6 +19,7 @@ class CreateSocialAccountsAndPostShares < ActiveRecord::Migration[8.2]
       t.string :platform, null: false
       t.string :url
       t.string :error
+      t.datetime :due_at, null: false
       t.datetime :delivered_at
       t.datetime :cancelled_at
       t.timestamps

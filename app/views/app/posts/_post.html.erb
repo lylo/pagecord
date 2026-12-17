@@ -21,7 +21,7 @@
       <% end %>
 
       <% if post.share_offered? %>
-        <% if post.shares.any?(&:failed?) %>
+        <% if post.shares.any? { it.failed? || it.stalled? } %>
           <%= pill class: "inline-flex items-center gap-x-1 self-center" do %>
             <%= inline_svg_tag "icons/alert-triangle.svg", class: "w-3 h-3", aria: { hidden: true } %>
             Not shared

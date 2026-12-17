@@ -1,6 +1,6 @@
 module BlueskyStubs
   APP_PASSWORD = "abcd-efgh-ijkl-mnop"
-  POST_URL = %r{\Ahttps://bsky.app/profile/joel.bsky.social/post/[2-7a-z]{13}\z}
+  SHARED_URL = "https://bsky.app/profile/did:plc:joel/post/3n4utzr3rr72v"
 
   def stub_bluesky_account(handle: "joel.bsky.social")
     Bluesky.any_instance.stubs(:session).returns("did" => "did:plc:joel", "handle" => handle, "accessJwt" => "token")

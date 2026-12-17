@@ -7,6 +7,7 @@ class Post::Share < ApplicationRecord
   IMAGE_SIZE = [ 2000, 2000 ]
   CARD_IMAGE_SIZE = [ 1200, 630 ]
   IMAGE_QUALITIES = [ 85, 60, 40 ]
+  STALLED_AFTER = 10.minutes
 
   belongs_to :post
   belongs_to :social_account, class_name: "Blog::SocialAccount", optional: true
@@ -14,6 +15,7 @@ class Post::Share < ApplicationRecord
   enum :platform, Blog::SocialAccount.platforms
 
   before_validation { self.platform ||= social_account&.platform }
+  before_create { self.due_at ||= Post::Shareable::SHARE_DELAY.from_now }
 
   scope :delivered, -> { where.not(delivered_at: nil) }
   scope :undelivered, -> { where(delivered_at: nil) }
@@ -36,15 +38,15 @@ class Post::Share < ApplicationRecord
     !delivered? && !failed? && !cancelled?
   end
 
-  def due_at
-    created_at + Post::Shareable::SHARE_DELAY
+  def stalled?
+    pending? && due_at.before?(STALLED_AFTER.ago)
   end
 
   def deliver_later
     Post::Share::DeliverJob.set(wait_until: due_at).perform_later(self)
   end
 
-  # A share whose post is no longer live is removed, so the post is shared when it next goes live.
+  # A share that can't go out when its turn comes is removed, which leaves the post free to be shared later.
   def deliver
     with_lock do
       next unless pending?
@@ -52,6 +54,7 @@ class Post::Share < ApplicationRecord
 
       update!(url: post_to_platform, delivered_at: Time.current)
     rescue Bluesky::Unauthorized
+      social_account.update_column(:unauthorized_at, Time.current)
       update!(error: "Bluesky no longer accepts this blog's app password. Connect the account again in Settings.")
     rescue Bluesky::Error => e
       update!(error: e.message)
@@ -61,9 +64,9 @@ class Post::Share < ApplicationRecord
     end
   end
 
-  def deliver_now
-    update!(error: nil, cancelled_at: nil)
-    deliver
+  def expedite
+    update!(due_at: Time.current, error: nil, cancelled_at: nil)
+    deliver_later
   end
 
   def cancel
@@ -89,8 +92,11 @@ class Post::Share < ApplicationRecord
 
   private
     def post_to_platform
-      social_account.client.post(key: Bluesky.record_key(created_at, id), text: text, links: links, images: images, card: card,
+      client = social_account.client
+      url = client.post(key: Bluesky.record_key(created_at, id), text: text, links: links, images: images, card: card,
         tags: post.tag_list, language: post.effective_locale)
+      social_account.update_columns(handle: client.handle, unauthorized_at: nil)
+      url
     end
 
     # An untitled post that Bluesky can show in full: its words fit, and it holds nothing but a few photos.
@@ -108,10 +114,10 @@ class Post::Share < ApplicationRecord
         fragment = Nokogiri::HTML5.fragment(post.content.body&.to_html.to_s)
         fragment.css("#{ActionText::Attachment.tag_name}, figure, sup[data-footnote-ref]").remove
         append(fragment, text, links)
-        text.rstrip!
+        trim(text, links)
         text = captions.join("\n\n") if text.empty?
 
-        { text: text, links: links.each { it[:to] = [ it[:to], text.bytesize ].min }.select { it[:to] > it[:from] } }
+        { text: text, links: links.select { it[:to] > it[:from] } }
       end
     end
 
@@ -130,11 +136,16 @@ class Post::Share < ApplicationRecord
           if child.name == "a" && child["href"].to_s.match?(%r{\Ahttps?://}) && text.bytesize > from
             links << { from: from, to: text.bytesize, uri: child["href"] }
           elsif child.description&.block? && text.present? && !text.end_with?("\n\n")
-            text.rstrip!
+            trim(text, links)
             text << (child.name == "li" ? "\n" : "\n\n")
           end
         end
       end
+    end
+
+    def trim(text, links)
+      text.rstrip!
+      links.each { it[:to] = [ it[:to], text.bytesize ].min }
     end
 
     def shortened(text)
@@ -174,7 +185,7 @@ class Post::Share < ApplicationRecord
     def prepared(blob, size, resize)
       blob.open do |file|
         IMAGE_QUALITIES.each do |quality|
-          resized = ImageProcessing::Vips.source(file).public_send(resize, *size).convert("jpg").saver(quality: quality, strip: true).call
+          resized = ImageProcessing::Vips.source(file).flatten(background: 255).public_send(resize, *size).convert("jpg").saver(quality: quality, strip: true).call
           next if resized.size > Bluesky::IMAGE_LIMIT
 
           picture = Vips::Image.new_from_file(resized.path)

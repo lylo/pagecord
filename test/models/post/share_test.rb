@@ -51,16 +51,92 @@ class Post::ShareTest < ActiveSupport::TestCase
     post = @blog.posts.create!(title: "Hello", content: "World")
     assert_empty post.shares
 
-    Bluesky.any_instance.stubs(:post).returns("https://bsky.app/profile/joel.bsky.social/post/abc")
-    post.share_now
+    Bluesky.any_instance.stubs(:post).returns(SHARED_URL)
+    perform_enqueued_jobs { post.share_now }
 
     assert post.shares.sole.delivered?
   end
 
-  test "nothing is shared from a blog without a subscription" do
-    @blog.user.stubs(:subscribed?).returns(false)
+  test "switching to manual cancels what was waiting to go" do
+    share = share_for(title: "A title", content: "Some words")
 
-    assert_not @blog.shares_posts?
+    @account.update!(automatic: false)
+
+    assert share.reload.cancelled?
+  end
+
+  test "a manual account shares nothing when a scheduled post is released" do
+    @account.update!(automatic: false)
+    post = @blog.posts.create!(title: "Later", content: "World", published_at: 1.hour.from_now)
+
+    travel_to 1.hour.from_now + 1.second do
+      post.release
+    end
+
+    assert_empty post.shares
+  end
+
+  test "only the first few posts in an hour are shared by themselves" do
+    Post::Shareable::HOURLY_LIMIT.times { @blog.posts.create!(title: "Imported", content: "World") }
+
+    assert_no_difference -> { Post::Share.count } do
+      @blog.posts.create!(title: "One too many", content: "World")
+    end
+  end
+
+  test "nothing is shared once the subscription has lapsed" do
+    share = share_for(title: "A title", content: "Some words")
+    @blog.user.subscription.destroy!
+    Bluesky.any_instance.expects(:post).never
+
+    Post::Share.find(share.id).deliver
+
+    assert_not Post::Share.exists?(share.id)
+  end
+
+  test "the job delivers the share, and a second run does nothing" do
+    share = share_for(title: "A title", content: "Some words")
+    Bluesky.any_instance.expects(:post).once.returns(SHARED_URL)
+
+    2.times { Post::Share::DeliverJob.perform_now(share) }
+
+    assert share.reload.delivered?
+  end
+
+  test "sharing now queues the share and leaves the request free" do
+    share = share_for(title: "A title", content: "Some words")
+    Bluesky.any_instance.expects(:post).never
+
+    assert_enqueued_with(job: Post::Share::DeliverJob, args: [ share ]) do
+      share.post.share_now
+    end
+
+    assert share.reload.due_at.past?
+  end
+
+  test "a share that never ran is treated as not shared" do
+    share = share_for(title: "A title", content: "Some words")
+
+    travel_to 20.minutes.from_now do
+      assert share.stalled?
+    end
+  end
+
+  test "delivering picks up a changed handle" do
+    share = share_for(title: "A title", content: "Some words")
+    stub_bluesky_account(handle: "joel.example.com")
+    Bluesky.any_instance.stubs(:post).returns(SHARED_URL)
+
+    share.deliver
+
+    assert_equal "joel.example.com", @account.reload.handle
+  end
+
+  test "a transparent picture is put on white" do
+    blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new(Vips::Image.black(40, 40).bandjoin([ 0, 0, 0 ]).copy(interpretation: :srgb).write_to_buffer(".png")), filename: "clear.png", content_type: "image/png")
+    share = share_for(content: ActionText::Attachment.from_attachable(blob).to_html)
+
+    assert_equal [ 255, 255, 255 ], Vips::Image.new_from_buffer(share.images.sole[:data], "").getpoint(5, 5).map(&:round)
   end
 
   test "nothing is shared without the sharing feature" do
@@ -129,6 +205,13 @@ class Post::ShareTest < ActiveSupport::TestCase
     assert_equal [ { from: 3, to: share.text.bytesize, uri: "https://example.com" } ], share.links
   end
 
+  test "a link never reaches into the paragraph after it" do
+    share = share_for(content: '<p>Go <a href="https://example.com">here<b> </b><i> </i> </a></p><p>était</p>')
+
+    assert_equal "Go here\n\nétait", share.text
+    assert_equal [ { from: 3, to: 7, uri: "https://example.com" } ], share.links
+  end
+
   test "code keeps its line breaks" do
     share = share_for(content: "<pre>one\n  two</pre>")
 
@@ -194,12 +277,12 @@ class Post::ShareTest < ActiveSupport::TestCase
 
   test "deliver posts under the share's own key with the post's tags and language" do
     share = share_for(title: "Un titre", content: "Quelques mots", locale: "fr", tags_string: "film, photography")
-    Bluesky.any_instance.expects(:post).with(has_entries(key: Bluesky.record_key(share.created_at, share.id), text: "Un titre", tags: %w[ film photography ], language: "fr")).returns("https://bsky.app/profile/joel.bsky.social/post/abc")
+    Bluesky.any_instance.expects(:post).with(has_entries(key: Bluesky.record_key(share.created_at, share.id), text: "Un titre", tags: %w[ film photography ], language: "fr")).returns(SHARED_URL)
 
     share.deliver
 
     assert share.delivered?
-    assert_equal "https://bsky.app/profile/joel.bsky.social/post/abc", share.url
+    assert_equal SHARED_URL, share.url
   end
 
   test "deliver records what Bluesky said" do
@@ -219,6 +302,7 @@ class Post::ShareTest < ActiveSupport::TestCase
     share.deliver
 
     assert_match "Connect the account again", share.error
+    assert @account.reload.unauthorized?
   end
 
   test "deliver fails the share when something unexpected breaks" do
@@ -261,9 +345,9 @@ class Post::ShareTest < ActiveSupport::TestCase
   test "sharing now sends a cancelled share" do
     share = share_for(title: "A title", content: "Some words")
     share.cancel
-    Bluesky.any_instance.stubs(:post).returns("https://bsky.app/profile/joel.bsky.social/post/abc")
+    Bluesky.any_instance.stubs(:post).returns(SHARED_URL)
 
-    share.post.share_now
+    perform_enqueued_jobs { share.post.share_now }
 
     assert share.reload.delivered?
   end
@@ -271,9 +355,9 @@ class Post::ShareTest < ActiveSupport::TestCase
   test "sharing now retries a failed share" do
     share = share_for(title: "A title", content: "Some words")
     share.update!(error: "Bluesky couldn't be reached.")
-    Bluesky.any_instance.stubs(:post).returns("https://bsky.app/profile/joel.bsky.social/post/abc")
+    Bluesky.any_instance.stubs(:post).returns(SHARED_URL)
 
-    share.post.share_now
+    perform_enqueued_jobs { share.post.share_now }
 
     assert share.reload.delivered?
   end
@@ -282,14 +366,14 @@ class Post::ShareTest < ActiveSupport::TestCase
     post = @blog.posts.create!(title: "Old", content: "World", published_at: 15.days.ago)
     Bluesky.any_instance.expects(:post).never
 
-    post.share_now
+    perform_enqueued_jobs { post.share_now }
 
     assert_empty post.shares
   end
 
   test "disconnecting keeps what was shared and forgets what wasn't" do
     delivered = share_for(title: "Shared", content: "Some words")
-    delivered.update!(delivered_at: Time.current, url: "https://bsky.app/profile/joel.bsky.social/post/abc")
+    delivered.update!(delivered_at: Time.current, url: SHARED_URL)
     pending = share_for(title: "Waiting", content: "Some words")
 
     @account.destroy!
