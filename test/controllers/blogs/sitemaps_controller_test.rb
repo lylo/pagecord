@@ -15,6 +15,20 @@ class Blogs::SitemapsControllerTest < ActionDispatch::IntegrationTest
     assert_equal @blog.all_posts.visible.count + 1, Nokogiri::XML(@response.body).xpath("//xmlns:url").count
   end
 
+  test "a cached sitemap is replaced once a scheduled post is released" do
+    post = @blog.posts.create!(title: "Scheduled", content: "later", published_at: 1.hour.from_now)
+    get blog_sitemap_path(subdomain: @blog.subdomain)
+    etag = response.headers["ETag"]
+
+    travel 2.hours do
+      post.release
+      get blog_sitemap_path(subdomain: @blog.subdomain), headers: { "If-None-Match" => etag }
+
+      assert_response :success
+      assert_includes response.body, post_url(post)
+    end
+  end
+
   test "sitemap includes pages" do
     get blog_sitemap_path(subdomain: @blog.subdomain)
 
