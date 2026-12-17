@@ -22,7 +22,7 @@ module Post::Shareable
   def share
     return unless shareable? && published_at.after?(SHARE_WINDOW.ago)
 
-    unshared_accounts.each { |account| shares.create!(social_account: account).deliver_later }
+    unshared_accounts.where(automatic: true).each { |account| shares.create!(social_account: account).deliver_later }
   end
 
   def share_now

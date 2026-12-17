@@ -46,6 +46,17 @@ class Post::ShareTest < ActiveSupport::TestCase
     assert post.shares.sole.pending?
   end
 
+  test "an account set to manual shares nothing by itself, only when asked" do
+    @account.update!(automatic: false)
+    post = @blog.posts.create!(title: "Hello", content: "World")
+    assert_empty post.shares
+
+    Bluesky.any_instance.stubs(:post).returns("https://bsky.app/profile/joel.bsky.social/post/abc")
+    post.share_now
+
+    assert post.shares.sole.delivered?
+  end
+
   test "nothing is shared from a blog without a subscription" do
     @blog.user.stubs(:subscribed?).returns(false)
 

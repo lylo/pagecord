@@ -6,18 +6,27 @@
           <%= inline_svg_tag "icons/check.svg", class: "w-4 h-4 text-pagecord-accent-strong shrink-0" %>
           Connected as @<%= account.handle %>
         </p>
-        <p class="mt-1 text-sm text-muted">
-          <% if account.blog.shares_posts? %>
-            New posts are shared five minutes after they go live.
-          <% elsif account.blog.password_protected? %>
-            Nothing is shared while your blog is password protected.
-          <% else %>
-            Sharing is paused until you subscribe again.
-          <% end %>
-        </p>
+        <% unless account.blog.shares_posts? %>
+          <p class="mt-1 text-sm text-muted">
+            <%= account.blog.password_protected? ? "Nothing is shared while your blog is password protected." : "Sharing is paused until you subscribe again." %>
+          </p>
+        <% end %>
       </div>
       <%= button_to "Disconnect", app_settings_social_account_path(account), method: :delete, class: "btn-secondary", form_class: "contents", data: { turbo_confirm: "Stop sharing new posts to Bluesky?" } %>
     </div>
+
+    <%= form_with model: account, scope: :social_account, url: app_settings_social_account_path(account), class: "mt-4 flex flex-col gap-3 sm:flex-row", data: { controller: "auto-submit", action: "change->auto-submit#submit" } do |form| %>
+      <label class="option-card flex-1 flex-col">
+        <%= form.radio_button :automatic, true, class: "sr-only" %>
+        <span class="block text-sm">Automatic</span>
+        <span class="block text-xs text-muted mt-1">Every new post is shared five minutes after it goes live.</span>
+      </label>
+      <label class="option-card flex-1 flex-col">
+        <%= form.radio_button :automatic, false, class: "sr-only" %>
+        <span class="block text-sm">Manual</span>
+        <span class="block text-xs text-muted mt-1">You choose which posts to share, from the post editor.</span>
+      </label>
+    <% end %>
   <% else %>
     <% disabled = !Current.user.subscribed? %>
     <%= form_with model: account, scope: :social_account, url: app_settings_social_accounts_path, class: class_names("space-y-4", "opacity-50": disabled) do |form| %>

@@ -128,7 +128,7 @@ Rails.application.routes.draw do
         resource :about, only: [ :show, :update ], controller: "about"
         resource :audience, only: [ :show, :update ], controller: "audience"
         resources :subscribers, only: [ :index ]
-        resources :social_accounts, only: [ :create, :destroy ]
+        resources :social_accounts, only: [ :create, :update, :destroy ]
         resources :users, only: :update
         resource :blog, only: [ :show, :update ], controller: "blogs"
         resource :appearance, only: [ :show, :update ], controller: "appearance"

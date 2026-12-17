@@ -115,6 +115,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_100000) do
     t.text "secret", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "automatic", default: true, null: false
     t.index ["blog_id", "platform"], name: "index_blog_social_accounts_on_blog_id_and_platform", unique: true
   end
 

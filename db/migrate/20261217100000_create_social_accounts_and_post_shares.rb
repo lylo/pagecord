@@ -6,6 +6,7 @@ class CreateSocialAccountsAndPostShares < ActiveRecord::Migration[8.2]
       t.string :uid, null: false
       t.string :handle, null: false
       t.text :secret, null: false
+      t.boolean :automatic, null: false, default: true
       t.timestamps
     end
 

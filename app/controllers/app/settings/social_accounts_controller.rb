@@ -13,6 +13,12 @@ class App::Settings::SocialAccountsController < App::BaseController
     end
   end
 
+  def update
+    @blog.social_accounts.find(params[:id]).update!(params.expect(social_account: [ :automatic ]))
+
+    redirect_to app_settings_audience_path
+  end
+
   def destroy
     @blog.social_accounts.find(params[:id]).destroy!
 

@@ -61,6 +61,17 @@ class App::Settings::SocialAccountsControllerTest < ActionDispatch::IntegrationT
     assert_redirected_to app_settings_audience_path
   end
 
+  test "update switches between automatic and manual sharing" do
+    account = connect_bluesky(blogs(:joel))
+
+    patch app_settings_social_account_path(account), params: { social_account: { automatic: false } }
+
+    assert_redirected_to app_settings_audience_path
+    assert_not account.reload.automatic?
+    follow_redirect!
+    assert_select "turbo-frame#bluesky_account input[name='social_account[automatic]'][value=false][checked]"
+  end
+
   test "destroy disconnects the account" do
     account = connect_bluesky(blogs(:joel))
 
