@@ -18,10 +18,11 @@ class Bluesky
   end
 
   # Returns the web address of the new post.
-  def post(text:, links: [], images: [], card: nil, tags: [])
+  def post(text:, links: [], images: [], card: nil, tags: [], language: nil)
     record = { "$type" => "app.bsky.feed.post", text: text, createdAt: Time.current.iso8601 }
     record[:facets] = links.map { |link| link_facet(link) } if links.any?
     record[:tags] = tags.first(TAG_LIMIT) if tags.any?
+    record[:langs] = [ language ] if language
     record[:embed] = images_embed(images) if images.any?
     record[:embed] ||= external_embed(card) if card
 

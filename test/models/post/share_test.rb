@@ -114,6 +114,13 @@ class Post::ShareTest < ActiveSupport::TestCase
     end
   end
 
+  test "deliver sends the post's language" do
+    share = share_for(title: "Un titre", content: "Quelques mots", locale: "fr")
+    Bluesky.any_instance.expects(:post).with(has_entry(language: "fr")).returns("https://bsky.app/profile/joel.bsky.social/post/abc")
+
+    share.deliver
+  end
+
   test "deliver sends the post's tags" do
     share = share_for(title: "A title", content: "Some words", tags_string: "film, photography")
     Bluesky.any_instance.expects(:post).with(has_entry(tags: %w[ film photography ])).returns("https://bsky.app/profile/joel.bsky.social/post/abc")
@@ -123,7 +130,7 @@ class Post::ShareTest < ActiveSupport::TestCase
 
   test "deliver records the address of the shared post" do
     share = share_for(title: "A title", content: "Some words")
-    Bluesky.any_instance.expects(:post).with(text: "A title", links: [], images: [], card: share.card, tags: []).returns("https://bsky.app/profile/joel.bsky.social/post/abc")
+    Bluesky.any_instance.expects(:post).with(text: "A title", links: [], images: [], card: share.card, tags: [], language: "en").returns("https://bsky.app/profile/joel.bsky.social/post/abc")
 
     share.deliver
 
