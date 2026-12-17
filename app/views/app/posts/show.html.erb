@@ -1,0 +1,4 @@
+<%= render "email_banner", send_window_notice: false %>
+<%= render "share_banner" %>
+
+<%= render "show", record: @post, edit_path: edit_app_post_path(@post), public_url: post_url(@post) %>

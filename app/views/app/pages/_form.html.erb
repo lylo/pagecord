@@ -19,7 +19,7 @@
       <div class="flex flex-wrap items-center justify-end gap-2 ms-auto">
         <%= render "app/posts/writing_mode_button" %>
         <%= render "app/posts/settings_button", record: @page, label: "Page settings" %>
-        <%= link_to (is_new ? "Discard" : "Cancel"), app_pages_path,
+        <%= link_to (is_new ? "Discard" : "Cancel"), (editing_published?(@page) ? app_page_path(@page) : app_pages_path),
               class: "btn-optional",
               data: { action: "click->autosave#cancel" } %>
         <%= render "app/posts/draft_button", form: form, record: @page %>

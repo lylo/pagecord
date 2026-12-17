@@ -1,3 +1,4 @@
+<%# locals: (send_window_notice: true) %>
 <% subscriber_count = @blog.email_subscribers.confirmed.count %>
 <% if @post.individually_sent? %>
   <% digest = @post.post_digests.individual.first %>
@@ -47,7 +48,7 @@
       </div>
     </div>
   </div>
-<% elsif @post.send_window_closed? %>
+<% elsif send_window_notice && @post.send_window_closed? %>
   <div class="sheet-top-band writing-mode:hidden py-4 text-sm text-muted">
     <div class="flex items-center gap-2">
       <%= inline_svg_tag "icons/envelope.svg", class: "w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" %>

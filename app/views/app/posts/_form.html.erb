@@ -31,7 +31,7 @@
         <%= render "app/posts/writing_mode_button" %>
         <%= render "settings_button", record: @post, label: "Post settings" %>
         <%= link_to (is_new ? "Discard" : "Cancel"),
-              app_posts_path(page: params[:page].presence),
+              (editing_published?(@post) ? app_post_path(@post) : app_posts_path(page: params[:page].presence)),
               class: "btn-optional",
               data: { action: "click->autosave#cancel" } %>
         <%= render "app/posts/draft_button", form: form, record: @post %>

@@ -9,7 +9,7 @@
 
   <div class="flex w-full items-start justify-between gap-x-4 sm:gap-x-6">
     <div class="flex flex-wrap items-baseline gap-x-2 min-w-0">
-      <%= link_to edit_app_post_path(post, page: params[:page]), title: "Click to edit this post", data: { turbo_frame: "_top", turbo_prefetch: false } do %>
+      <%= link_to (post.draft? ? edit_app_post_path(post, page: params[:page]) : app_post_path(post)), title: (post.draft? ? "Click to edit this post" : "Click to open this post"), data: { turbo_frame: "_top", turbo_prefetch: false } do %>
         <span class="font-medium group-hover:underline [overflow-wrap:anywhere]"><%= post.display_title %></span>
       <% end %>
 

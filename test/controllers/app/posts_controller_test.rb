@@ -35,6 +35,32 @@ class App::PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".post-it", 0
   end
 
+  test "show is a read-only page for a published post, with a way to edit it" do
+    post = posts(:three)
+
+    get app_post_url(post)
+
+    assert_response :success
+    assert_select "h1", text: post.title
+    assert_select "a[href='#{edit_app_post_path(post)}'][data-hotkey='e']"
+    assert_select "lexxy-editor", count: 0
+  end
+
+  test "show gives an untitled post no heading" do
+    post = @user.blog.posts.create!(content: "Just a note")
+
+    get app_post_url(post)
+
+    assert_select "h1", count: 0
+    assert_select ".lexxy-content", text: /Just a note/
+  end
+
+  test "show sends a draft to the editor" do
+    get app_post_url(posts(:vivian_draft))
+
+    assert_redirected_to edit_app_post_url(posts(:vivian_draft))
+  end
+
   test "edit shows the settings panel" do
     get edit_app_post_url(@user.blog.posts.published.first)
 
@@ -167,7 +193,7 @@ class App::PostsControllerTest < ActionDispatch::IntegrationTest
       }
     end
 
-    assert_redirected_to app_posts_url(tab: "published")
+    assert_redirected_to app_post_url(Post.last)
     assert @user.blog.posts.last.published?
     assert_equal "New Post", @user.blog.posts.last.title
     assert_equal "New content", @user.blog.posts.last.content.to_s.strip
@@ -195,7 +221,7 @@ class App::PostsControllerTest < ActionDispatch::IntegrationTest
       }
     end
 
-    assert_redirected_to app_posts_url(tab: "published")
+    assert_redirected_to app_post_url(Post.last)
     created_post = @user.blog.posts.last
     assert created_post.published?
     assert created_post.hidden?
@@ -298,7 +324,7 @@ class App::PostsControllerTest < ActionDispatch::IntegrationTest
       }
     }
 
-    assert_redirected_to app_posts_url(tab: "published")
+    assert_redirected_to app_post_url(@user.blog.posts.first)
     assert_equal "New Title", @user.blog.posts.first.title
     assert_equal "New content", @user.blog.posts.first.content.to_s.strip
     assert_equal 1.month.ago.to_date, @user.blog.posts.first.published_at
@@ -401,7 +427,7 @@ class App::PostsControllerTest < ActionDispatch::IntegrationTest
 
     patch app_post_url(post), params: { post: { open_graph_image: image } }
 
-    assert_redirected_to app_posts_url(tab: "published")
+    assert_redirected_to app_post_url(post)
     assert post.reload.open_graph_image.attached?
   end
 
@@ -423,7 +449,7 @@ class App::PostsControllerTest < ActionDispatch::IntegrationTest
 
     patch app_post_url(post), params: { post: { open_graph_image_suppressed: true } }
 
-    assert_redirected_to app_posts_url(tab: "published")
+    assert_redirected_to app_post_url(post)
     assert post.reload.open_graph_image_suppressed?
   end
 
@@ -433,17 +459,18 @@ class App::PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[type=hidden][name=page][value='3']"
   end
 
-  test "should update post and return to the page it was edited from" do
-    patch app_post_url(@user.blog.posts.first), params: {
+  test "should update a draft and return to the page it was edited from" do
+    patch app_post_url(posts(:vivian_draft)), params: {
       page: 3,
       post: {
         title: "Updated Title",
-        content: "Updated content"
+        content: "Updated content",
+        status: "draft"
       }
     }
 
-    assert_redirected_to app_posts_url(page: 3, tab: "published")
-    assert_equal "Updated Title", @user.blog.posts.first.title
+    assert_redirected_to app_posts_url(page: 3, tab: "drafts")
+    assert_equal "Updated Title", posts(:vivian_draft).reload.title
   end
 
   test "should create post with tags" do
@@ -461,7 +488,7 @@ class App::PostsControllerTest < ActionDispatch::IntegrationTest
     created_post = @user.blog.posts.last
     assert_equal [ "javascript", "rails", "web-development" ], created_post.tag_list
     assert_equal "javascript, rails, web-development", created_post.tags_string
-    assert_redirected_to app_posts_url(tab: "published")
+    assert_redirected_to app_post_url(Post.last)
   end
 
   test "should update post with tags" do
@@ -477,7 +504,7 @@ class App::PostsControllerTest < ActionDispatch::IntegrationTest
 
     post.reload
     assert_equal [ "rails", "ruby", "updated" ], post.tag_list
-    assert_redirected_to app_posts_url(tab: "published")
+    assert_redirected_to app_post_url(post)
   end
 
   test "should preserve tags on validation errors" do

@@ -12,6 +12,11 @@ class App::PagesController < App::BaseController
     @tab = params[:tab].presence_in(%w[ published drafts ]) || default_tab
   end
 
+  def show
+    @page = @blog.pages.kept.find_by!(token: params[:token])
+    redirect_to edit_app_page_path(@page) if @page.draft?
+  end
+
   def new
     @page = @blog.pages.build
   end
@@ -22,7 +27,7 @@ class App::PagesController < App::BaseController
     return render_stale_form_context unless context_blog_id_matches_current_blog?
 
     if @page.save
-      redirect_to app_pages_path(tab: @page.draft? ? "drafts" : "published"), notice: "Page was successfully created."
+      redirect_to saved_page_path, notice: "Page was successfully created."
     else
       render :new, status: :unprocessable_entity
     end
@@ -36,7 +41,7 @@ class App::PagesController < App::BaseController
     @page = @blog.pages.kept.find_by!(token: params[:token])
 
     if @page.update(page_params)
-      redirect_to app_pages_path(tab: @page.draft? ? "drafts" : "published"), notice: "Page was successfully updated."
+      redirect_to saved_page_path, notice: "Page was successfully updated."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -50,6 +55,10 @@ class App::PagesController < App::BaseController
   end
 
   private
+
+    def saved_page_path
+      @page.draft? ? app_pages_path(tab: "drafts") : app_page_path(@page)
+    end
 
     def matching(pages)
       @search_term ? pages.search_by_title_and_content(@search_term) : pages

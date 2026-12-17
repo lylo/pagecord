@@ -1,6 +1,6 @@
 <%# locals: (page:, link:, link_title:) %>
 <div class="group flex items-center justify-between gap-3 -mx-2 rounded-md px-2 py-1 hover:bg-slate-50 dark:hover:bg-slate-800/60">
-  <%= link_to (page.home_page? ? edit_app_home_page_path : edit_app_page_path(page)), title: "Click to edit this page", class: "flex min-w-0 items-center gap-2" do %>
+  <%= link_to (page.home_page? ? edit_app_home_page_path : page.draft? ? edit_app_page_path(page) : app_page_path(page)), title: (page.draft? || page.home_page? ? "Click to edit this page" : "Click to open this page"), class: "flex min-w-0 items-center gap-2" do %>
     <% if page.home_page? %>
       <span title="This page is your home page">🏠</span>
     <% end %>

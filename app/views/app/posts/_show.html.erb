@@ -1,0 +1,34 @@
+<%# locals: (record:, edit_path:, public_url:) %>
+<% noun = record.is_page? ? "page" : "post" %>
+<div class="sheet-header mb-6 flex-wrap justify-between gap-x-3 gap-y-2">
+  <div class="flex min-w-0 flex-wrap items-center gap-x-2 text-muted">
+    <% view_title = record.scheduled? ? "Preview scheduled #{noun}" : "View this #{noun}" %>
+    <%= link_to (record.scheduled? ? blog_post_preview_url(record.signed_id(purpose: :preview), host: record.blog.host) : public_url),
+          target: "_blank", rel: "noopener", title: view_title, class: "group flex items-center gap-x-1.5 hover:text-strong" do %>
+      <span class="group-hover:underline"><%= record.scheduled? ? "Scheduled for" : "Published" %> <%= record.published_at_in_user_timezone.strftime("%-d %b %Y") %></span>
+      <%= inline_svg_tag "icons/arrow-top-right-on-square.svg", class: "h-3.5 w-3.5" %>
+    <% end %>
+  </div>
+
+  <div class="flex items-center gap-2 ms-auto">
+    <%= link_to edit_path, **hotkey_options("e", class: "btn-primary") do %>
+      Edit<%= hotkey "e" %>
+    <% end %>
+  </div>
+</div>
+
+<% if record.title.present? %>
+  <h1 class="text-3xl font-semibold leading-tight text-strong"><%= record.title %></h1>
+<% end %>
+
+<div class="lexxy-content leading-[1.75] <%= "mt-4" if record.title.present? %>">
+  <%= record.content %>
+</div>
+
+<% if record.tag_list.any? %>
+  <p class="mt-8 flex flex-wrap gap-x-3 gap-y-1 text-muted">
+    <% record.tag_list.each do |tag| %>
+      <span>#<%= tag %></span>
+    <% end %>
+  </p>
+<% end %>

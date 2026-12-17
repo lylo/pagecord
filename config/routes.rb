@@ -93,7 +93,7 @@ Rails.application.routes.draw do
         resources :tags, only: [ :index, :update, :destroy ], param: :name
         resources :links, only: [ :index ]
       end
-      resources :posts, param: :token, except: [ :show ] do
+      resources :posts, param: :token do
         resource :broadcast, only: [ :create ], controller: "posts/broadcasts" do
           resource :test, only: [ :create ], controller: "posts/broadcasts/tests"
         end
@@ -107,7 +107,7 @@ Rails.application.routes.draw do
         resource :trash, only: [ :show, :create, :destroy ], controller: "trash"
         resource :sort_order, only: :update
       end
-      resources :pages, except: [ :show ], param: :token do
+      resources :pages, param: :token do
         resource :restoration, only: [ :create ], controller: "pages/restorations"
         resource :home_page, only: [ :create ], controller: "pages/home_pages"
       end

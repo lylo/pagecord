@@ -41,6 +41,11 @@ class App::PostsController < App::BaseController
     preload_untitled_content(@tab == "published" ? @posts : @drafts)
   end
 
+  def show
+    @post = @blog.posts.kept.find_by!(token: params[:token])
+    redirect_to edit_app_post_path(@post) if @post.draft?
+  end
+
   def new
     @post = @blog.posts.build
   end
@@ -55,7 +60,7 @@ class App::PostsController < App::BaseController
     return render_stale_form_context unless context_blog_id_matches_current_blog?
 
     if @post.save
-      redirect_to app_posts_path(tab: @post.draft? ? "drafts" : "published"), notice: sharing_notice || "Post was successfully created"
+      redirect_to saved_post_path, notice: sharing_notice || "Post was successfully created"
     else
       render :new, status: :unprocessable_entity
     end
@@ -65,7 +70,7 @@ class App::PostsController < App::BaseController
     @post = @blog.posts.kept.find_by!(token: params[:token])
 
     if @post.update(post_params)
-      redirect_to app_posts_path(page: params[:page].presence, tab: @post.draft? ? "drafts" : "published"), notice: sharing_notice || "Post was successfully updated"
+      redirect_to saved_post_path, notice: sharing_notice || "Post was successfully updated"
     else
       render :edit, status: :unprocessable_entity
     end
@@ -79,6 +84,10 @@ class App::PostsController < App::BaseController
   end
 
   private
+
+    def saved_post_path
+      @post.draft? ? app_posts_path(page: params[:page].presence, tab: "drafts") : app_post_path(@post)
+    end
 
     def sharing_notice
       queued = @post.shares.select(&:previously_new_record?)
