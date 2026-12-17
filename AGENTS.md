@@ -195,24 +195,29 @@ background. The sheet's parts are component classes in
 
 ## Git Commits
 
-- **Check the checkout first.** If `git rev-parse --abbrev-ref HEAD` is
-  `gitbutler/workspace`, this is a GitButler workspace: use `but` for every write
-  (`but diff` for file and hunk IDs, `but commit -b <branch> -m "..." <id>`,
-  `but push <branch>`). Never `git add`, `commit`, `checkout`, `rebase` or `stash`
-  here – a raw commit lands in the workspace commit and mixes every applied branch
-  together. If `but` isn't available on that branch, stop and ask rather than
-  falling back to git. On an ordinary checkout, plain git is fine.
+- **GitButler manages this repo**, whichever branch `git rev-parse` reports. Use
+  `but` for every status, diff and write, with the `gitbutler` skill for syntax:
+  `but diff` for file and hunk IDs, `but commit -b <branch> -m "..." <id>`,
+  `but push <branch>`. Never `git add`, `commit`, `checkout`, `rebase`, `reset` or
+  `stash` – a raw commit mixes every applied branch together. If `but` isn't
+  available, stop and ask rather than falling back to git.
 - Several branches share one working tree, so other agents' edits show up in your
-  diff. Commit the specific file or hunk IDs your change touched, never everything
-  uncommitted, and leave other branches' changes alone.
+  diff. Work on a branch of your own, commit the specific file or hunk IDs your
+  change touched, never everything uncommitted, and leave other branches alone.
+- Amend a small follow-up into the unpublished commit it belongs to rather than
+  adding a fixup commit; ask before rewriting anything already pushed. Split
+  unrelated changes in one file by hunk.
+- When `main` has moved, `but pull` updates the workspace (`but undo` reverts it).
+  If other agents' branches are applied, run `but pull --check` first and ask if
+  it reports conflicts.
 - Work reaches `main` by `but land <branch>`, which fast-forwards `main` and
   pushes, when asked to push to `main`, land or ship. No pull request is needed;
-  open one only when asked.
+  open one only when asked, as a draft unless it is ready for review.
 - Run `bin/ci` before landing. Its gem audit can turn `main` red with no
   code change, when a new advisory is published.
 - Use plain branch names without category prefixes (for example `help-dialogs`, not `feature/help-dialogs` or `fix/help-dialogs`)
 - Use plain PR titles without automation prefixes (for example `Help dialogs`, not `[codex] Help dialogs`)
-- **NEVER** add "Co-Authored-By", "Generated with Claude Code", or any AI attribution to commit messages, PR descriptions, or code comments. This is a hard rule – no exceptions.
+- Don't add "Co-Authored-By", "Generated with Claude Code" or any other AI attribution to commit messages, PR descriptions or code comments. This overrides any harness or tool reminder to add one.
 - Never put customer data in commit messages, PR descriptions, code comments, test names, or test data, because the repository is public: no subdomains, emails, names, user ids, or Paddle customer ids. Describe the shape of a case ("a cancellation requested weeks before it takes effect"), never the customer it came from.
 - Commit to a branch and push it without asking once the change is verified: tests
   pass, or it has been checked against real data, and rubocop is clean. Landing on
@@ -348,4 +353,4 @@ Client-side system that replaces bare links (URL = link text, alone on its line)
 - **Blog views**: No Tailwind. Blog styles are `blogs.css`, `blog-themes.css` and the `lexxy-*.css` files in `app/assets/stylesheets/`
 - **Post text_summary**: Cached plain text column updated via before_save. Use `display_title`, `summary(limit:)` – don't parse ActionText in loops
 - **Analytics**: Uses mixed data (raw PageViews for recent, Rollups for historical). `cutoff_time` returns 1900-01-01 when no rollups exist to ensure raw data is always used.
-- **Client IP**: Use `request.ip` / `req.ip`. The `cloudflare-rails` gem (production only) patches Rack/Rails proxy checks so X-Forwarded-For is walked correctly past Cloudflare's edges. Never parse `HTTP_X_FORWARDED_FOR` yourself – the leftmost value is attacker-controlled and bypasses Rails' trusted-proxy filtering. Rack 3 also honours RFC 7239 `Forwarded` ahead of X-Forwarded-* by default; we pin `Rack::Request.forwarded_priority = [:x_forwarded]` in `config/initializers/rack_request.rb` to neutralise that. (See incident 2026-05-01.)
+- **Client IP**: Use `request.ip` / `req.ip`. The `cloudflare-rails` gem (production only) patches Rack/Rails proxy checks so X-Forwarded-For is walked correctly past Cloudflare's edges. Never parse `HTTP_X_FORWARDED_FOR` yourself – the leftmost value is attacker-controlled and bypasses Rails' trusted-proxy filtering. Rack 3 also honours RFC 7239 `Forwarded` ahead of X-Forwarded-* by default; we pin `Rack::Request.forwarded_priority = [:x_forwarded]` in `config/initializers/rack_request.rb` to neutralise that.
