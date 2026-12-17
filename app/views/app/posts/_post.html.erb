@@ -20,7 +20,7 @@
         <% end %>
       <% end %>
 
-      <% if post.published? && post.blog.shares_posts? %>
+      <% if post.share_offered? %>
         <% if post.shares.any?(&:failed?) %>
           <%= pill class: "inline-flex items-center gap-x-1 self-center" do %>
             <%= inline_svg_tag "icons/alert-triangle.svg", class: "w-3 h-3", aria: { hidden: true } %>

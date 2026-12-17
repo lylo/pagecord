@@ -67,7 +67,7 @@ class Post::Share < ApplicationRecord
   end
 
   def cancel
-    update!(cancelled_at: Time.current) if pending?
+    update!(cancelled_at: Time.current, error: nil) unless delivered?
   end
 
   def text

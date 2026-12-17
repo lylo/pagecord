@@ -12,7 +12,10 @@
         <%= inline_svg_tag "icons/alert-triangle.svg", class: "w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" %>
         <span><strong class="font-medium">This post wasn't shared to <%= failed.platform.titleize %>.</strong> <%= failed.error %></span>
       </div>
-      <%= button_to "Try again", app_post_share_path(@post), class: "btn-secondary shrink-0 whitespace-nowrap", form_class: "contents", data: { turbo_submits_with: "Sharing…" } %>
+      <div class="group/actions flex flex-wrap items-center gap-2">
+        <%= button_to "Try again", app_post_share_path(@post), class: "btn-secondary shrink-0 whitespace-nowrap", form_class: "contents", data: { turbo_submits_with: "Sharing…" } %>
+        <%= button_to "Dismiss", app_post_share_path(@post), method: :delete, class: "btn-secondary shrink-0 whitespace-nowrap group-has-[form[aria-busy=true]]/actions:hidden", form_class: "contents" %>
+      </div>
     </div>
   </div>
 <% elsif offered && shares.any?(&:pending?) %>

@@ -8,7 +8,7 @@ class App::Posts::SharesController < App::BaseController
   end
 
   def destroy
-    @post.shares.pending.each(&:cancel)
+    @post.shares.undelivered.each(&:cancel)
     redirect_to edit_app_post_path(@post)
   end
 

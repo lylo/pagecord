@@ -59,6 +59,26 @@ class App::Posts::SharesControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#post_share button", text: "Share"
   end
 
+  test "destroy dismisses a failed share" do
+    share = @post.shares.create!(social_account: @account, error: "Bluesky couldn't be reached.")
+
+    delete app_post_share_path(@post)
+
+    assert share.reload.cancelled?
+    follow_redirect!
+    assert_select "turbo-frame#post_share button", text: "Try again", count: 0
+    assert_select "turbo-frame#post_share button", text: "Share"
+  end
+
+  test "the posts list stops marking an unshared post after a fortnight" do
+    @post.shares.create!(social_account: @account, error: "Bluesky couldn't be reached.")
+    @post.update!(published_at: 15.days.ago)
+
+    get app_posts_path
+
+    assert_select "span", text: "Not shared", count: 0
+  end
+
   test "publishing says the post will be shared" do
     travel_to Time.utc(2026, 12, 17, 15, 11) do
       post app_posts_path, params: { context_blog_id: blogs(:joel).id, post: { title: "Hello", content: "World" } }
