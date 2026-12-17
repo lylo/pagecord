@@ -90,6 +90,22 @@ class Post::ShareTest < ActiveSupport::TestCase
     assert_nil share.card
   end
 
+  test "a photo post with no words takes its text from the caption" do
+    blob = ActiveStorage::Blob.create_and_upload!(io: file_fixture("space.jpg").open, filename: "space.jpg", content_type: "image/jpeg")
+    share = share_for(content: ActionText::Attachment.from_attachable(blob, caption: "Orion, last night").to_html)
+
+    assert_equal "Orion, last night", share.text
+    assert_equal 1, share.images.size
+    assert_nil share.card
+  end
+
+  test "a photo post with words of its own leaves the caption out" do
+    blob = ActiveStorage::Blob.create_and_upload!(io: file_fixture("space.jpg").open, filename: "space.jpg", content_type: "image/jpeg")
+    share = share_for(content: "<p>Clear skies.</p>#{ActionText::Attachment.from_attachable(blob, caption: "Orion, last night").to_html}")
+
+    assert_equal "Clear skies.", share.text
+  end
+
   test "a titled post with a photo keeps its link card" do
     blob = ActiveStorage::Blob.create_and_upload!(io: file_fixture("space.jpg").open, filename: "space.jpg", content_type: "image/jpeg")
     share = share_for(title: "Stars", content: ActionText::Attachment.from_attachable(blob).to_html)

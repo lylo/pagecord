@@ -73,9 +73,14 @@ class Post::Share < ApplicationRecord
         fragment = Nokogiri::HTML5.fragment(post.content.body&.to_html.to_s)
         fragment.css("#{ActionText::Attachment.tag_name}, figure, sup[data-footnote-ref]").remove
         append(fragment, text, links)
+        text = captions.join("\n\n") if text.blank?
 
         { text: text.rstrip, links: links }
       end
+    end
+
+    def captions
+      image_attachments.first(IMAGE_LIMIT).filter_map { |attachment| attachment.node["caption"].presence }
     end
 
     def append(node, text, links)
