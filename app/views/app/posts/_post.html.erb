@@ -20,16 +20,18 @@
         <% end %>
       <% end %>
 
-      <% if post.published? && post.shares.any?(&:failed?) %>
-        <%= pill class: "inline-flex items-center gap-x-1 self-center" do %>
-          <%= inline_svg_tag "icons/alert-triangle.svg", class: "w-3 h-3", aria: { hidden: true } %>
-          Not shared
-        <% end %>
-      <% elsif post.published? && (pending = post.shares.select(&:pending?)).any? %>
-        <% due = pending.map(&:due_at).max.in_time_zone(Current.user.timezone) %>
-        <%= pill class: "inline-flex items-center gap-x-1 self-center" do %>
-          <%= inline_svg_tag "icons/share.svg", class: "w-3 h-3", aria: { hidden: true } %>
-          <%= due.future? ? "Sharing at #{due.strftime("%H:%M")}" : "Sharing shortly" %>
+      <% if post.published? && post.blog.shares_posts? %>
+        <% if post.shares.any?(&:failed?) %>
+          <%= pill class: "inline-flex items-center gap-x-1 self-center" do %>
+            <%= inline_svg_tag "icons/alert-triangle.svg", class: "w-3 h-3", aria: { hidden: true } %>
+            Not shared
+          <% end %>
+        <% elsif (pending = post.shares.select(&:pending?)).any? %>
+          <% due = pending.map(&:due_at).max.in_time_zone(Current.user.timezone) %>
+          <%= pill class: "inline-flex items-center gap-x-1 self-center" do %>
+            <%= inline_svg_tag "icons/share.svg", class: "w-3 h-3", aria: { hidden: true } %>
+            <%= due.future? ? "Sharing at #{due.strftime("%H:%M")}" : "Sharing shortly" %>
+          <% end %>
         <% end %>
       <% end %>
 

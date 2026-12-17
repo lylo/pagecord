@@ -91,12 +91,22 @@ class App::Posts::SharesControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#post_share button", text: "Try again"
   end
 
-  test "the editor offers nothing once the sharing feature is off" do
-    @post.shares.create!(social_account: @account, error: "Bluesky couldn't be reached.")
+  test "the editor says nothing about sharing once the sharing feature is off" do
+    @post.shares.create!(social_account: @account, delivered_at: Time.current, url: "https://bsky.app/profile/joel.bsky.social/post/abc")
     users(:joel).update!(features: [])
 
     get edit_app_post_path(@post)
 
-    assert_select "turbo-frame#post_share button", count: 0
+    assert_select "turbo-frame#post_share *", count: 0
+  end
+
+  test "the editor says nothing about sharing once the account is disconnected" do
+    @post.shares.create!(social_account: @account, delivered_at: Time.current, url: "https://bsky.app/profile/joel.bsky.social/post/abc")
+    @account.destroy!
+
+    get edit_app_post_path(@post)
+
+    assert_select "turbo-frame#post_share *", count: 0
+    assert @post.shares.sole.delivered?
   end
 end
