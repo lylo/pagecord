@@ -1,5 +1,5 @@
 namespace :accounts do
-  desc "Expire the cache for the home page"
+  desc "Delete cancelled accounts a week after they were discarded, once any paid period has run out"
   task purge_cancellations: :environment do
     discard_date = 7.days.ago
     users = User.purgeable_discarded(before: discard_date)
