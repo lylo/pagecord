@@ -37,7 +37,7 @@
       </span>
     </div>
   </div>
-<% elsif @post.shareable? && @blog.social_accounts.any? %>
+<% elsif @post.share_offered? && @blog.social_accounts.any? %>
   <div class="sheet-top-band writing-mode:hidden py-4 text-sm text-slate-700 dark:text-slate-300">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex items-center gap-2">

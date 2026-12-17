@@ -3,6 +3,7 @@ module Post::Shareable
 
   SHARE_DELAY = 5.minutes
   SHARE_WINDOW = 1.day
+  OFFER_WINDOW = 14.days
 
   included do
     has_many :shares, class_name: "Post::Share", dependent: :destroy
@@ -12,6 +13,10 @@ module Post::Shareable
 
   def shareable?
     post? && kept? && published? && !scheduled? && !hidden? && blog.user.subscribed?
+  end
+
+  def share_offered?
+    shareable? && published_at.after?(OFFER_WINDOW.ago)
   end
 
   def share

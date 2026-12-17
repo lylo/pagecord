@@ -153,6 +153,17 @@ class Post::ShareTest < ActiveSupport::TestCase
     assert_equal "joel.bsky.social", @account.handle
   end
 
+  test "sharing is offered for a fortnight after publishing" do
+    post = posts(:one)
+    post.blog.user.stubs(:subscribed?).returns(true)
+
+    post.published_at = 13.days.ago
+    assert post.share_offered?
+
+    post.published_at = 15.days.ago
+    assert_not post.share_offered?
+  end
+
   private
     def share_for(**attributes)
       Post::Share.any_instance.stubs(:open_graph_image_url).returns(nil)
