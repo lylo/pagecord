@@ -1,6 +1,6 @@
 class Post < ApplicationRecord
   include Discard::Model
-  include Draftable, Sluggable, Tokenable, Trimmable, HeadingIdentifiable, Upvotable, Taggable, Post::Searchable, Post::Moderatable, Post::Commentable, Localisable, Post::Emailable, Post::Filterable
+  include Draftable, Sluggable, Tokenable, Trimmable, HeadingIdentifiable, Upvotable, Taggable, Post::Searchable, Post::Moderatable, Post::Commentable, Localisable, Post::Emailable, Post::Filterable, Post::Schedulable
 
   enum :source, [ :editor, :email, :api ]
 
@@ -36,7 +36,6 @@ class Post < ApplicationRecord
 
   scope :posts, -> { where(is_page: false) }
   scope :pages, -> { where(is_page: true) }
-  scope :released, -> { where("published_at <= ?", Time.current) }
   scope :visible, -> { kept.where.not(hidden: true).published.released }
   scope :titled, ->(flag) { flag == "true" ? where.not(title: [ nil, "" ]) : where(title: [ nil, "" ]) }
   scope :link_posts, ->(flag) { flag.to_s == "true" ? where.not(link_url: nil) : where(link_url: nil) }
@@ -84,10 +83,6 @@ class Post < ApplicationRecord
 
   def to_param
     token
-  end
-
-  def pending?
-    published_at.present? && published_at > Time.current
   end
 
   def summary(limit: 64)
@@ -264,8 +259,7 @@ class Post < ApplicationRecord
         self.published_at = Time.current
       end
 
-      # A home page is a landing page, never scheduled — a future published_at
-      # would make it pending and drop the blog to its empty "nothing to read" state.
+      # A home page can't be scheduled, so a future date becomes now.
       self.published_at = Time.current if home_page? && published_at&.future?
     end
 

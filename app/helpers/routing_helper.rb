@@ -24,7 +24,7 @@ module RoutingHelper
   end
 
   def published_post_url(post)
-    post_url(post) if post.published? && !post.pending?
+    post_url(post) if post.published? && !post.scheduled?
   end
 
   def blog_home_path(blog, options = {})

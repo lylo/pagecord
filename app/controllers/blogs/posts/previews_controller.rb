@@ -8,7 +8,7 @@ class Blogs::Posts::PreviewsController < Blogs::BaseController
 
   def show
     @post = @blog.all_posts.kept.for_blog_render.find_signed(params[:id], purpose: :preview) or raise ActiveRecord::RecordNotFound
-    return redirect_to post_path(@post) if @post.published? && !@post.pending?
+    return redirect_to post_path(@post) if @post.published? && !@post.scheduled?
 
     no_store
   end

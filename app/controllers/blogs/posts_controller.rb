@@ -18,7 +18,7 @@ class Blogs::PostsController < Blogs::BaseController
   def index
     if request.format.html? && @blog.has_custom_home_page? && !filtered?
       @post = @blog.home_page
-      if @post&.published? && !@post.pending?
+      if @post&.published? && !@post.scheduled?
         set_blog_cache_headers
         return if fresh_when etag: [ @post.id, @blog.updated_at ], last_modified: @blog.updated_at, public: true, template: "blogs/posts/show"
         return render :show

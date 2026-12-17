@@ -47,7 +47,7 @@
         <% end %>
       <% end %>
 
-      <% if post.draft? || post.pending? %>
+      <% if post.draft? || post.scheduled? %>
         <%= link_to blog_post_preview_url(post.signed_id(purpose: :preview), host: post.blog.host), title: "Preview draft", aria: { label: "Preview draft" }, target: "_blank", data: { turbo_frame: "_top" } do %>
           <%= inline_svg_tag "icons/arrow-top-right-on-square.svg", class: "w-4 h-4" %>
         <% end %>
