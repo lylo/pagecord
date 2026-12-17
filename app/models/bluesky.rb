@@ -22,7 +22,8 @@ class Bluesky
     record = { "$type" => "app.bsky.feed.post", text: text, createdAt: Time.current.iso8601 }
     record[:facets] = links.map { |link| link_facet(link) } if links.any?
     record[:tags] = tags.first(TAG_LIMIT) if tags.any?
-    record[:embed] = images.any? ? images_embed(images) : (external_embed(card) if card)
+    record[:embed] = images_embed(images) if images.any?
+    record[:embed] ||= external_embed(card) if card
 
     created = call("com.atproto.repo.createRecord", repo: session["did"], collection: "app.bsky.feed.post", record: record)
     "https://bsky.app/profile/#{session["handle"]}/post/#{created["uri"].split("/").last}"
