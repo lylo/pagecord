@@ -1,5 +1,0 @@
-<%= settings_section "Sharing", description: "Share your posts to Bluesky when you publish" do %>
-  <%= settings_row "Bluesky" do %>
-    <%= render "app/settings/social_accounts/bluesky", account: @blog.social_accounts.find(&:bluesky?) || Blog::SocialAccount.new(platform: :bluesky) %>
-  <% end %>
-<% end %>

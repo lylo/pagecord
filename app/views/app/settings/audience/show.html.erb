@@ -129,8 +129,8 @@
 
 <% end %>
 
-<% if current_features.enabled?(:sharing) || @blog.social_accounts.any? %>
+<% if current_features.enabled?(:syndication) || @blog.syndication_targets.any? %>
   <div class="mt-6">
-    <%= render "app/settings/social_accounts/sharing" %>
+    <%= render "app/settings/syndication_targets/syndication" %>
   </div>
 <% end %>

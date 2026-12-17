@@ -29,7 +29,7 @@ class Blog < ApplicationRecord
 
   has_many :sender_email_addresses, dependent: :destroy
   has_many :mcp_connections, dependent: :destroy
-  has_many :social_accounts, class_name: "Blog::SocialAccount", dependent: :destroy
+  has_many :syndication_targets, class_name: "Blog::SyndicationTarget", dependent: :destroy
 
   has_many :navigation_items, dependent: :destroy
 
@@ -87,8 +87,8 @@ class Blog < ApplicationRecord
     email_subscriptions_enabled && user.subscribed?
   end
 
-  def shares_posts?
-    kept? && !password_protected? && user.kept? && user.subscribed? && Rails.features.for(user: user).enabled?(:sharing)
+  def syndicates?
+    kept? && !password_protected? && user.kept? && user.subscribed? && Rails.features.for(user: user).enabled?(:syndication)
   end
 
   def accepts_comments?

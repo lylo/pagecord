@@ -1,27 +1,27 @@
-<%= turbo_frame_tag "bluesky_account" do %>
-  <% if account.persisted? %>
+<%= turbo_frame_tag "bluesky_syndication_target" do %>
+  <% if target.persisted? %>
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <p class="flex items-center gap-2 text-strong">
           <%= inline_svg_tag "icons/check.svg", class: "w-4 h-4 text-pagecord-accent-strong shrink-0" %>
-          Connected as @<%= account.handle %>
+          Connected as @<%= target.handle %>
         </p>
-        <% if account.unauthorized? %>
+        <% if target.unauthorized? %>
           <p class="mt-1 flex items-center gap-2 text-sm text-danger">
             <%= inline_svg_tag "icons/alert-triangle.svg", class: "w-4 h-4 shrink-0", aria: { hidden: true } %>
             Bluesky no longer accepts this app password. Disconnect, then connect again with a new one.
           </p>
-        <% elsif account.blog.password_protected? %>
+        <% elsif target.blog.password_protected? %>
           <p class="mt-1 text-sm text-muted">Nothing is shared while your blog is password protected.</p>
-        <% elsif !account.blog.user.subscribed? %>
+        <% elsif !target.blog.user.subscribed? %>
           <p class="mt-1 text-sm text-muted">Sharing is paused until you subscribe again.</p>
         <% end %>
       </div>
-      <%= button_to "Disconnect", app_settings_social_account_path(account), method: :delete, class: "btn-secondary", form_class: "contents", form: { data: { turbo_frame: "_top" } }, data: { turbo_confirm: "Stop sharing new posts to Bluesky?" } %>
+      <%= button_to "Disconnect", app_settings_syndication_target_path(target), method: :delete, class: "btn-secondary", form_class: "contents", form: { data: { turbo_frame: "_top" } }, data: { turbo_confirm: "Stop sharing new posts to Bluesky?" } %>
     </div>
 
-    <% if current_features.enabled?(:sharing) %>
-    <%= form_with model: account, scope: :social_account, url: app_settings_social_account_path(account), class: "mt-4 flex flex-col gap-3 sm:flex-row", data: { controller: "auto-submit", action: "change->auto-submit#submit" } do |form| %>
+    <% if current_features.enabled?(:syndication) %>
+    <%= form_with model: target, scope: :syndication_target, url: app_settings_syndication_target_path(target), class: "mt-4 flex flex-col gap-3 sm:flex-row", data: { controller: "auto-submit", action: "change->auto-submit#submit" } do |form| %>
       <label class="option-card flex-1 flex-col">
         <%= form.radio_button :automatic, true, class: "sr-only" %>
         <span class="block text-sm">Automatic</span>
@@ -36,10 +36,10 @@
     <% end %>
   <% else %>
     <% disabled = !Current.user.subscribed? %>
-    <%= form_with model: account, scope: :social_account, url: app_settings_social_accounts_path, class: class_names("space-y-4", "opacity-50": disabled) do |form| %>
-      <%= form.hidden_field :platform %>
-      <% if account.errors.any? %>
-        <p class="text-danger" role="alert"><%= account.errors.full_messages.to_sentence %></p>
+    <%= form_with model: target, scope: :syndication_target, url: app_settings_syndication_targets_path, class: class_names("space-y-4", "opacity-50": disabled) do |form| %>
+      <%= form.hidden_field :service %>
+      <% if target.errors.any? %>
+        <p class="text-danger" role="alert"><%= target.errors.full_messages.to_sentence %></p>
       <% end %>
       <div>
         <%= form.label :handle, "Handle", class: "mb-2 block text-strong" %>

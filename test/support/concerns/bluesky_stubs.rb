@@ -9,8 +9,8 @@ module BlueskyStubs
 
   def connect_bluesky(blog)
     stub_bluesky_account
-    blog.user.update!(features: [ "sharing" ])
-    blog.social_accounts.create!(platform: :bluesky, handle: "@Joel.bsky.social", secret: APP_PASSWORD)
+    blog.user.update!(features: [ "syndication" ])
+    blog.syndication_targets.create!(service: "bluesky", handle: "@Joel.bsky.social", secret: APP_PASSWORD)
   end
 
   def uploaded_image(file = "space.jpg")

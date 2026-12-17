@@ -18,7 +18,7 @@ module Post::Schedulable
   def release
     if published? && kept? && !scheduled?
       blog.touch
-      share
+      syndicate
     end
   end
 

@@ -1,0 +1,5 @@
+<%= settings_section "Sharing", description: "Share your posts to Bluesky when you publish" do %>
+  <%= settings_row "Bluesky" do %>
+    <%= render "app/settings/syndication_targets/bluesky", target: @blog.syndication_targets.find { it.service == "bluesky" } || Blog::SyndicationTarget::Bluesky.new %>
+  <% end %>
+<% end %>

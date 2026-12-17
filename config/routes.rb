@@ -98,7 +98,7 @@ Rails.application.routes.draw do
           resource :test, only: [ :create ], controller: "posts/broadcasts/tests"
         end
         resource :open_graph_image, only: [ :destroy ], controller: "posts/open_graph_images"
-        resource :share, only: [ :show, :create, :destroy ], controller: "posts/shares"
+        resource :syndication, only: [ :show, :create, :destroy ], controller: "posts/syndications"
         resource :restoration, only: [ :create ], controller: "posts/restorations"
         resources :comments, only: [ :index ], controller: "comments"
       end
@@ -128,7 +128,7 @@ Rails.application.routes.draw do
         resource :about, only: [ :show, :update ], controller: "about"
         resource :audience, only: [ :show, :update ], controller: "audience"
         resources :subscribers, only: [ :index ]
-        resources :social_accounts, only: [ :create, :update, :destroy ]
+        resources :syndication_targets, only: [ :create, :update, :destroy ]
         resources :users, only: :update
         resource :blog, only: [ :show, :update ], controller: "blogs"
         resource :appearance, only: [ :show, :update ], controller: "appearance"

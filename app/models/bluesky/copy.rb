@@ -1,83 +1,26 @@
-class Post::Share < ApplicationRecord
+# The copy of a post that goes to Bluesky: the IndieWeb's "syndicated copy".
+class Bluesky::Copy
   include RoutingHelper, Rails.application.routes.url_helpers
-
-  self.table_name = "post_shares"
 
   IMAGE_LIMIT = 4
   IMAGE_SIZE = [ 2000, 2000 ]
   CARD_IMAGE_SIZE = [ 1200, 630 ]
   IMAGE_QUALITIES = [ 85, 60, 40 ]
-  STALLED_AFTER = 10.minutes
 
-  belongs_to :post
-  belongs_to :social_account, class_name: "Blog::SocialAccount", optional: true
+  attr_reader :post
 
-  enum :platform, Blog::SocialAccount.platforms
-
-  before_validation { self.platform ||= social_account&.platform }
-  before_create { self.due_at ||= Post::Shareable::SHARE_DELAY.from_now }
-
-  scope :delivered, -> { where.not(delivered_at: nil) }
-  scope :undelivered, -> { where(delivered_at: nil) }
-  scope :pending, -> { undelivered.where(error: nil, cancelled_at: nil) }
-  scope :failed, -> { undelivered.where.not(error: nil) }
-
-  def delivered?
-    delivered_at?
+  def initialize(post)
+    @post = post
   end
 
-  def failed?
-    !delivered? && error?
-  end
-
-  def cancelled?
-    !delivered? && cancelled_at?
-  end
-
-  def pending?
-    !delivered? && !failed? && !cancelled?
-  end
-
-  def stalled?
-    pending? && due_at.before?(STALLED_AFTER.ago)
-  end
-
-  def deliver_later
-    Post::Share::DeliverJob.set(wait_until: due_at).perform_later(self)
-  end
-
-  # A share that can't go out when its turn comes is removed, which leaves the post free to be shared later.
-  def deliver
-    with_lock do
-      next unless pending?
-      next destroy unless post.shareable? && social_account
-
-      update!(url: post_to_platform, delivered_at: Time.current)
-    rescue Bluesky::Unauthorized
-      social_account.update_column(:unauthorized_at, Time.current)
-      update!(error: "Bluesky no longer accepts this blog's app password. Connect the account again in Settings.")
-    rescue Bluesky::Error => e
-      update!(error: e.message)
-    rescue StandardError => e
-      Sentry.capture_exception(e)
-      update!(error: "Something went wrong sharing this post. Try again in a few minutes.")
-    end
-  end
-
-  def expedite
-    update!(due_at: Time.current, error: nil, cancelled_at: nil)
-    deliver_later
-  end
-
-  def cancel
-    update!(cancelled_at: Time.current, error: nil) unless delivered?
+  def to_h
+    { text: text, links: links, images: images, card: card, tags: post.tag_list, language: post.effective_locale }
   end
 
   def text
     whole? ? whole_post[:text] : shortened(post.title.presence || post.text_summary.to_s)
   end
 
-  # Byte ranges of the text that link somewhere.
   def links
     whole? ? whole_post[:links] : []
   end
@@ -91,14 +34,6 @@ class Post::Share < ApplicationRecord
   end
 
   private
-    def post_to_platform
-      client = social_account.client
-      url = client.post(key: Bluesky.record_key(created_at, id), text: text, links: links, images: images, card: card,
-        tags: post.tag_list, language: post.effective_locale)
-      social_account.update_columns(handle: client.handle, unauthorized_at: nil)
-      url
-    end
-
     # An untitled post that Bluesky can show in full: its words fit, and it holds nothing but a few photos.
     def whole?
       return @whole if defined?(@whole)

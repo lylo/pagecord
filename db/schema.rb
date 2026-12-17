@@ -107,24 +107,24 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_100000) do
     t.datetime "updated_at", null: false
   end
 
-  create_table "blog_social_accounts", force: :cascade do |t|
-    t.bigint "blog_id", null: false
-    t.string "platform", null: false
-    t.string "uid", null: false
-    t.string "handle", null: false
-    t.text "secret", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.boolean "automatic", default: true, null: false
-    t.datetime "unauthorized_at"
-    t.index ["blog_id", "platform"], name: "index_blog_social_accounts_on_blog_id_and_platform", unique: true
-  end
-
   create_table "blog_spotlight_exclusions", id: :bigserial, force: :cascade do |t|
     t.bigint "blog_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["blog_id"], name: "index_blog_spotlight_exclusions_on_blog_id", unique: true
+  end
+
+  create_table "blog_syndication_targets", force: :cascade do |t|
+    t.bigint "blog_id", null: false
+    t.string "service", null: false
+    t.string "uid", null: false
+    t.string "handle", null: false
+    t.text "secret", null: false
+    t.boolean "automatic", default: true, null: false
+    t.datetime "unauthorized_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["blog_id", "service"], name: "index_blog_syndication_targets_on_blog_id_and_service", unique: true
   end
 
   create_table "blogs", id: :bigserial, force: :cascade do |t|
@@ -374,19 +374,19 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_100000) do
     t.index ["post_id"], name: "index_post_replies_on_post_id"
   end
 
-  create_table "post_shares", force: :cascade do |t|
+  create_table "post_syndications", force: :cascade do |t|
     t.bigint "post_id", null: false
-    t.bigint "social_account_id"
-    t.string "platform", null: false
+    t.bigint "target_id"
+    t.string "service", null: false
     t.string "url"
     t.string "error"
+    t.datetime "due_at", null: false
     t.datetime "delivered_at"
     t.datetime "cancelled_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.datetime "due_at", null: false
-    t.index ["post_id", "platform"], name: "index_post_shares_on_post_id_and_platform", unique: true
-    t.index ["social_account_id"], name: "index_post_shares_on_social_account_id"
+    t.index ["post_id", "service"], name: "index_post_syndications_on_post_id_and_service", unique: true
+    t.index ["target_id"], name: "index_post_syndications_on_target_id"
   end
 
   create_table "posts", id: :bigserial, force: :cascade do |t|
@@ -549,8 +549,8 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_100000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "blog_annuals", "blogs", on_delete: :cascade
   add_foreign_key "blog_exports", "blogs"
-  add_foreign_key "blog_social_accounts", "blogs", on_delete: :cascade
   add_foreign_key "blog_spotlight_exclusions", "blogs"
+  add_foreign_key "blog_syndication_targets", "blogs", on_delete: :cascade
   add_foreign_key "blogs", "posts", column: "home_page_id", on_delete: :nullify
   add_foreign_key "blogs", "theme_templates"
   add_foreign_key "blogs", "users"
@@ -573,8 +573,8 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_100000) do
   add_foreign_key "post_digest_deliveries", "post_digests"
   add_foreign_key "post_digests", "blogs"
   add_foreign_key "post_replies", "posts"
-  add_foreign_key "post_shares", "blog_social_accounts", column: "social_account_id", on_delete: :nullify
-  add_foreign_key "post_shares", "posts", on_delete: :cascade
+  add_foreign_key "post_syndications", "blog_syndication_targets", column: "target_id", on_delete: :nullify
+  add_foreign_key "post_syndications", "posts", on_delete: :cascade
   add_foreign_key "posts", "blogs"
   add_foreign_key "sender_email_addresses", "blogs"
   add_foreign_key "subscription_renewal_reminders", "subscriptions"
