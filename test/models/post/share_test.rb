@@ -76,12 +76,44 @@ class Post::ShareTest < ActiveSupport::TestCase
     assert_empty post.shares
   end
 
-  test "only the first few posts in a minute are shared by themselves" do
+  test "a post beyond the first few in a minute is marked as not shared, saying why" do
     Post::Shareable::BURST_LIMIT.times { @blog.posts.create!(title: "Imported", content: "World") }
 
-    assert_no_difference -> { Post::Share.count } do
-      @blog.posts.create!(title: "One too many", content: "World")
-    end
+    share = @blog.posts.create!(title: "One too many", content: "World").shares.sole
+
+    assert share.failed?
+    assert_match "went live within a minute", share.error
+  end
+
+  test "a failed share doesn't count towards the limit" do
+    Post::Shareable::BURST_LIMIT.times { @blog.posts.create!(title: "Imported", content: "World").shares.sole.update!(error: "Bluesky couldn't be reached.") }
+
+    assert @blog.posts.create!(title: "Next", content: "World").shares.sole.pending?
+  end
+
+  test "a scheduled post moved to now is shared" do
+    post = @blog.posts.create!(title: "Later", content: "World", published_at: 3.days.from_now)
+
+    post.update!(published_at: Time.current)
+
+    assert post.shares.sole.pending?
+  end
+
+  test "a hidden post is shared when it is unhidden" do
+    post = @blog.posts.create!(title: "Hidden", content: "World", hidden: true)
+
+    post.update!(hidden: false)
+
+    assert post.shares.sole.pending?
+  end
+
+  test "editing a live post doesn't share it again" do
+    share = share_for(title: "A title", content: "Some words")
+    share.cancel
+
+    share.post.update!(title: "A new title")
+
+    assert_equal [ share ], share.post.shares.reload.to_a
   end
 
   test "nothing is shared once the subscription has lapsed" do
@@ -101,6 +133,13 @@ class Post::ShareTest < ActiveSupport::TestCase
     2.times { Post::Share::DeliverJob.perform_now(share) }
 
     assert share.reload.delivered?
+  end
+
+  test "a share removed before its job runs is let go" do
+    share = share_for(title: "A title", content: "Some words")
+    Post::Share.where(id: share.id).delete_all
+
+    assert_nothing_raised { Post::Share::DeliverJob.perform_now(share) }
   end
 
   test "sharing now queues the share and leaves the request free" do
@@ -130,6 +169,15 @@ class Post::ShareTest < ActiveSupport::TestCase
     share.deliver
 
     assert_equal "joel.example.com", @account.reload.handle
+  end
+
+  test "a colour photo keeps its colours" do
+    blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new(Vips::Image.black(40, 40).new_from_image([ 200, 30, 60 ]).copy(interpretation: :srgb).write_to_buffer(".png")), filename: "red.png", content_type: "image/png")
+    share = share_for(content: ActionText::Attachment.from_attachable(blob).to_html)
+
+    picture = Vips::Image.new_from_buffer(share.images.sole[:data], "")
+    assert_equal 3, picture.bands
+    assert_in_delta 200, picture.getpoint(5, 5).first, 3
   end
 
   test "a transparent picture is put on white" do

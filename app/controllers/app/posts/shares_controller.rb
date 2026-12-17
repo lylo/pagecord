@@ -1,6 +1,10 @@
 class App::Posts::SharesController < App::BaseController
   before_action :set_post
-  before_action :require_sharing
+  before_action :require_sharing, except: :show
+
+  def show
+    render partial: "app/posts/share_banner"
+  end
 
   def create
     @post.share_now

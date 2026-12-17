@@ -129,7 +129,7 @@
 
 <% end %>
 
-<% if current_features.enabled?(:sharing) %>
+<% if current_features.enabled?(:sharing) || @blog.social_accounts.any? %>
   <div class="mt-6">
     <%= render "app/settings/social_accounts/sharing" %>
   </div>

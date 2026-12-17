@@ -182,10 +182,15 @@ class Post::Share < ApplicationRecord
       prepared(image, CARD_IMAGE_SIZE, :resize_to_fill) if image.try(:variable?) && !post.open_graph_image_suppressed?
     end
 
+    def opaque(image)
+      image = image.colourspace(:srgb)
+      image.has_alpha? ? image.flatten(background: 255) : image
+    end
+
     def prepared(blob, size, resize)
       blob.open do |file|
         IMAGE_QUALITIES.each do |quality|
-          resized = ImageProcessing::Vips.source(file).flatten(background: 255).public_send(resize, *size).convert("jpg").saver(quality: quality, strip: true).call
+          resized = ImageProcessing::Vips.source(file).custom { opaque(it) }.public_send(resize, *size).convert("jpg").saver(quality: quality, strip: true).call
           next if resized.size > Bluesky::IMAGE_LIMIT
 
           picture = Vips::Image.new_from_file(resized.path)

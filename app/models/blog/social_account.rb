@@ -20,6 +20,10 @@ class Blog::SocialAccount < ApplicationRecord
 
   after_update_commit -> { shares.pending.each(&:cancel) }, if: -> { saved_change_to_automatic?(to: false) }
 
+  def recent_shares
+    shares.where(created_at: 1.minute.ago.., error: nil, cancelled_at: nil)
+  end
+
   def unauthorized?
     unauthorized_at?
   end

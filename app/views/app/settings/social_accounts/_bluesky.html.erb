@@ -7,19 +7,20 @@
           Connected as @<%= account.handle %>
         </p>
         <% if account.unauthorized? %>
-          <p class="mt-1 flex items-center gap-2 text-sm text-danger" role="alert">
+          <p class="mt-1 flex items-center gap-2 text-sm text-danger">
             <%= inline_svg_tag "icons/alert-triangle.svg", class: "w-4 h-4 shrink-0", aria: { hidden: true } %>
             Bluesky no longer accepts this app password. Disconnect, then connect again with a new one.
           </p>
-        <% elsif !account.blog.shares_posts? %>
-          <p class="mt-1 text-sm text-muted">
-            <%= account.blog.password_protected? ? "Nothing is shared while your blog is password protected." : "Sharing is paused until you subscribe again." %>
-          </p>
+        <% elsif account.blog.password_protected? %>
+          <p class="mt-1 text-sm text-muted">Nothing is shared while your blog is password protected.</p>
+        <% elsif !account.blog.user.subscribed? %>
+          <p class="mt-1 text-sm text-muted">Sharing is paused until you subscribe again.</p>
         <% end %>
       </div>
-      <%= button_to "Disconnect", app_settings_social_account_path(account), method: :delete, class: "btn-secondary", form_class: "contents", data: { turbo_confirm: "Stop sharing new posts to Bluesky?" } %>
+      <%= button_to "Disconnect", app_settings_social_account_path(account), method: :delete, class: "btn-secondary", form_class: "contents", form: { data: { turbo_frame: "_top" } }, data: { turbo_confirm: "Stop sharing new posts to Bluesky?" } %>
     </div>
 
+    <% if current_features.enabled?(:sharing) %>
     <%= form_with model: account, scope: :social_account, url: app_settings_social_account_path(account), class: "mt-4 flex flex-col gap-3 sm:flex-row", data: { controller: "auto-submit", action: "change->auto-submit#submit" } do |form| %>
       <label class="option-card flex-1 flex-col">
         <%= form.radio_button :automatic, true, class: "sr-only" %>
@@ -31,6 +32,7 @@
         <span class="block text-sm">Manual</span>
         <span class="block text-xs text-muted mt-1">You choose which posts to share, from the post editor.</span>
       </label>
+    <% end %>
     <% end %>
   <% else %>
     <% disabled = !Current.user.subscribed? %>

@@ -29,6 +29,16 @@ class App::Posts::SharesControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#post_share a[href='#{SHARED_URL}']", text: "Bluesky"
   end
 
+  test "show renders only the band, for the editor to poll" do
+    @post.shares.create!(social_account: @account, due_at: 1.minute.ago)
+
+    get app_post_share_path(@post)
+
+    assert_response :success
+    assert_select "turbo-frame#post_share[aria-live=polite]", text: /Sharing to Bluesky…/
+    assert_select "form#post-form", count: 0
+  end
+
   test "create shares nothing from a post published over a fortnight ago" do
     @post.update!(published_at: 15.days.ago)
     Bluesky.any_instance.expects(:post).never

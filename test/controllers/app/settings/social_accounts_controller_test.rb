@@ -95,7 +95,7 @@ class App::Settings::SocialAccountsControllerTest < ActionDispatch::IntegrationT
 
     get app_settings_audience_path
 
-    assert_select "turbo-frame#bluesky_account [role=alert]", text: /no longer accepts this app password/
+    assert_select "turbo-frame#bluesky_account p.text-danger", text: /no longer accepts this app password/
   end
 
   test "destroy still disconnects once the sharing feature is off" do
@@ -105,6 +105,16 @@ class App::Settings::SocialAccountsControllerTest < ActionDispatch::IntegrationT
     assert_difference "Blog::SocialAccount.count", -1 do
       delete app_settings_social_account_path(account)
     end
+  end
+
+  test "the audience page keeps the Disconnect button once the sharing feature is off" do
+    connect_bluesky(blogs(:joel))
+    users(:joel).update!(features: [])
+
+    get app_settings_audience_path
+
+    assert_select "turbo-frame#bluesky_account button", text: "Disconnect"
+    assert_select "turbo-frame#bluesky_account input[name='social_account[automatic]']", count: 0
   end
 
   test "destroy disconnects the account" do

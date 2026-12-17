@@ -22,8 +22,12 @@ export default class extends Controller {
     }
 
     this.element.addEventListener("turbo:submit-end", (event) => {
-      if (event.detail.success) this.clear()
+      if (event.detail.success && this.holdsDraft(event.target)) this.clear()
     })
+  }
+
+  holdsDraft(form) {
+    return [this.titleTargets, this.contentTargets].flat().some((field) => form.contains(field))
   }
 
   save() {

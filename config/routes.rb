@@ -98,7 +98,7 @@ Rails.application.routes.draw do
           resource :test, only: [ :create ], controller: "posts/broadcasts/tests"
         end
         resource :open_graph_image, only: [ :destroy ], controller: "posts/open_graph_images"
-        resource :share, only: [ :create, :destroy ], controller: "posts/shares"
+        resource :share, only: [ :show, :create, :destroy ], controller: "posts/shares"
         resource :restoration, only: [ :create ], controller: "posts/restorations"
         resources :comments, only: [ :index ], controller: "comments"
       end

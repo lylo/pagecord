@@ -4,7 +4,7 @@
 <% shares = shares.select { connected.include?(it.platform) } %>
 <% platforms = connected.map(&:titleize).to_sentence %>
 
-<%= turbo_frame_tag "post_share", class: "contents", data: { controller: "frame-refresh", frame_refresh_url_value: edit_app_post_path(@post) } do %>
+<%= turbo_frame_tag "post_share", class: "contents", aria: { live: "polite" }, data: { controller: "frame-refresh", frame_refresh_url_value: app_post_share_path(@post) } do %>
 <% if offered && (failed = shares.find { it.failed? || it.stalled? }) %>
   <div class="sheet-top-band writing-mode:hidden py-4 text-sm bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

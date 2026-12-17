@@ -9,7 +9,7 @@ module Post::Shareable
   included do
     has_many :shares, class_name: "Post::Share", dependent: :destroy
 
-    after_commit :share, on: [ :create, :update ], if: :just_published?
+    after_commit :share, on: [ :create, :update ], if: :went_live?
   end
 
   def shareable?
@@ -21,9 +21,15 @@ module Post::Shareable
   end
 
   def share
-    return unless shareable? && published_at.after?(SHARE_WINDOW.ago) && !burst_limit_reached?
+    return unless shareable? && published_at.after?(SHARE_WINDOW.ago)
 
-    unshared_accounts.where(automatic: true).each { |account| start_share(account)&.deliver_later }
+    unshared_accounts.where(automatic: true).each do |account|
+      if account.recent_shares.count >= BURST_LIMIT
+        start_share(account, error: "More than #{BURST_LIMIT} posts went live within a minute, so this one wasn't shared automatically.")
+      else
+        start_share(account)&.deliver_later
+      end
+    end
   end
 
   def share_now
@@ -38,17 +44,21 @@ module Post::Shareable
       blog.social_accounts.where.not(platform: shares.select(:platform))
     end
 
-    def burst_limit_reached?
-      Post::Share.where(post: blog.posts, created_at: 1.minute.ago..).count >= BURST_LIMIT
-    end
-
-    def start_share(account)
-      shares.create!(social_account: account)
+    def start_share(account, **attributes)
+      shares.create!(social_account: account, **attributes)
     rescue ActiveRecord::RecordNotUnique
       nil
     end
 
-    def just_published?
-      published? && !scheduled? && (previously_new_record? || status_previously_changed?)
+    def went_live?
+      live? && (previously_new_record? || !was_live?)
+    end
+
+    def live?
+      published? && !scheduled? && !hidden?
+    end
+
+    def was_live?
+      status_previously_was == "published" && !hidden_previously_was && published_at_previously_was&.past?
     end
 end
