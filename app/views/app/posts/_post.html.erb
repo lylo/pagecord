@@ -13,6 +13,15 @@
         <span class="font-medium group-hover:underline [overflow-wrap:anywhere]"><%= post.display_title %></span>
       <% end %>
 
+      <% if post.published? && post.scheduled? %>
+        <% publish_time = post.published_at_in_user_timezone %>
+        <span class="inline-flex items-center gap-x-1 self-center rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-body dark:bg-slate-700"
+              title="Publishes on <%= publish_time.strftime("%-d %b %Y at %H:%M") %>">
+          <%= inline_svg_tag "icons/clock.svg", class: "w-3 h-3", aria: { hidden: true } %>
+          Scheduled
+        </span>
+      <% end %>
+
       <% if @show_info %>
         <% post.tag_list.each do |tag| %>
           <span class="text-sm text-muted">#<%= tag %></span>
@@ -48,7 +57,7 @@
       <% end %>
 
       <% if post.draft? || post.scheduled? %>
-        <%= link_to blog_post_preview_url(post.signed_id(purpose: :preview), host: post.blog.host), title: "Preview draft", aria: { label: "Preview draft" }, target: "_blank", data: { turbo_frame: "_top" } do %>
+        <%= link_to blog_post_preview_url(post.signed_id(purpose: :preview), host: post.blog.host), title: (post.draft? ? "Preview draft" : "Preview scheduled post"), aria: { label: (post.draft? ? "Preview draft" : "Preview scheduled post") }, target: "_blank", data: { turbo_frame: "_top" } do %>
           <%= inline_svg_tag "icons/arrow-top-right-on-square.svg", class: "w-4 h-4" %>
         <% end %>
       <% elsif post.published? %>
