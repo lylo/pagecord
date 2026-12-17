@@ -43,15 +43,17 @@ class Post::Syndication < ApplicationRecord
       next destroy unless post.syndicatable? && target
 
       update!(url: target.publish(self), delivered_at: Time.current)
-    rescue Blog::SyndicationTarget::Unauthorized => e
-      target.touch(:unauthorized_at)
-      update!(error: e.message)
-    rescue Blog::SyndicationTarget::Error => e
-      update!(error: e.message)
-    rescue StandardError => e
-      Sentry.capture_exception(e)
-      update!(error: "Something went wrong sharing this post. Try again in a few minutes.")
     end
+  rescue ActiveRecord::RecordNotFound
+    nil
+  rescue Blog::SyndicationTarget::Unauthorized => e
+    target.touch(:unauthorized_at)
+    update!(error: e.message)
+  rescue Blog::SyndicationTarget::Error => e
+    update!(error: e.message)
+  rescue StandardError => e
+    Sentry.capture_exception(e)
+    update!(error: "Something went wrong sharing this post. Try again in a few minutes.")
   end
 
   def expedite

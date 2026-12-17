@@ -81,7 +81,10 @@ class App::PostsController < App::BaseController
   private
 
     def syndication_notice
-      queued = @post.syndications.select { it.previously_new_record? && it.pending? }
+      started = @post.syndications.select(&:previously_new_record?)
+      return "Post published. #{started.find(&:failed?).error}" if started.any?(&:failed?)
+
+      queued = started.select(&:pending?)
       return if queued.empty?
 
       "Post published. Sharing to #{queued.map { it.service.titleize }.to_sentence} at #{queued.first.due_at.in_time_zone(Current.user.timezone).strftime("%H:%M")}."

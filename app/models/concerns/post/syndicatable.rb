@@ -26,7 +26,7 @@ module Post::Syndicatable
 
     unsyndicated_targets.where(automatic: true).each do |target|
       if target.recent_syndications.count >= BURST_LIMIT
-        start_syndication(target, error: "More than #{BURST_LIMIT} posts went live within a minute, so this one wasn't shared automatically.")
+        start_syndication(target, error: "Too many posts were shared at once, so this one wasn't shared automatically.")
       else
         start_syndication(target)&.deliver_later
       end

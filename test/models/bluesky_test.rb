@@ -7,7 +7,6 @@ class BlueskyTest < ActiveSupport::TestCase
 
   setup do
     stub_bluesky_account
-    Bluesky.any_instance.unstub(:request)
     @bluesky = Bluesky.new(identifier: "did:plc:joel", app_password: APP_PASSWORD)
   end
 
@@ -75,6 +74,7 @@ class BlueskyTest < ActiveSupport::TestCase
   end
 
   test "a refused sign-in is unauthorised, a refused post is not explained to the customer" do
+    Bluesky.any_instance.unstub(:request)
     HTTParty.stubs(:post).returns(stub(success?: false, code: 401, body: '{"message":"Invalid identifier or password"}'))
     assert_raises(Bluesky::Unauthorized) { @bluesky.send(:request, "com.atproto.server.createSession", body: "{}", headers: {}) }
 
@@ -84,6 +84,7 @@ class BlueskyTest < ActiveSupport::TestCase
   end
 
   test "an outage and a dropped connection are both reported as Bluesky being unreachable" do
+    Bluesky.any_instance.unstub(:request)
     HTTParty.stubs(:post).returns(stub(success?: false, code: 503, body: ""))
     error = assert_raises(Bluesky::Error) { @bluesky.send(:request, "com.atproto.repo.createRecord", body: "{}", headers: {}) }
     assert_equal Bluesky::UNREACHABLE_MESSAGE, error.message
@@ -94,6 +95,7 @@ class BlueskyTest < ActiveSupport::TestCase
   end
 
   test "a refused connection is reported as Bluesky being unreachable" do
+    Bluesky.any_instance.unstub(:request)
     HTTParty.stubs(:post).raises(Errno::ECONNREFUSED)
 
     error = assert_raises(Bluesky::Error) { @bluesky.send(:request, "com.atproto.repo.createRecord", body: "{}", headers: {}) }

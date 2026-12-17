@@ -104,6 +104,14 @@ class App::Posts::SyndicationsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "publishing says when the post is one too many to share" do
+    Post::Syndicatable::BURST_LIMIT.times { blogs(:joel).posts.create!(title: "Imported", content: "World") }
+
+    post app_posts_path, params: { context_blog_id: blogs(:joel).id, post: { title: "Hello", content: "World" } }
+
+    assert_equal "Post published. Too many posts were shared at once, so this one wasn't shared automatically.", flash[:notice]
+  end
+
   test "the posts list marks a post that wasn't shared" do
     @post.syndications.create!(target: @target, error: "Bluesky couldn't be reached.")
 

@@ -16,6 +16,16 @@ class Bluesky::CopyTest < ActiveSupport::TestCase
     assert_in_delta 200, picture.getpoint(5, 5).first, 3
   end
 
+  test "a wide-gamut photo keeps its colours" do
+    wide = Vips::Image.black(40, 40).new_from_image([ 255, 40, 40 ]).copy(interpretation: :srgb).cast(:uchar).icc_transform("p3")
+    blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new(wide.write_to_buffer(".png")), filename: "wide.png", content_type: "image/png")
+    copy = copy_for(content: ActionText::Attachment.from_attachable(blob).to_html)
+
+    red, green, = Vips::Image.new_from_buffer(copy.images.sole[:data], "").getpoint(5, 5)
+    assert_in_delta 255, red, 4
+    assert_in_delta 40, green, 6
+  end
+
   test "a transparent picture is put on white" do
     blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new(Vips::Image.black(40, 40).bandjoin([ 0, 0, 0 ]).copy(interpretation: :srgb).write_to_buffer(".png")), filename: "clear.png", content_type: "image/png")
     copy = copy_for(content: ActionText::Attachment.from_attachable(blob).to_html)

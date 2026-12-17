@@ -118,8 +118,14 @@ class Bluesky::Copy
     end
 
     def opaque(image)
-      image = image.colourspace(:srgb)
+      image = srgb(image)
       image.has_alpha? ? image.flatten(background: 255) : image
+    end
+
+    def srgb(image)
+      image.get_typeof("icc-profile-data").zero? ? image.colourspace(:srgb) : image.icc_transform("srgb")
+    rescue Vips::Error
+      image.colourspace(:srgb)
     end
 
     def prepared(blob, size, resize)

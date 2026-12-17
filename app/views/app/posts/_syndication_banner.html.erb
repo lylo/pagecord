@@ -4,7 +4,7 @@
 <% syndications = syndications.select { connected.include?(it.service) } %>
 <% services = connected.map(&:titleize).to_sentence %>
 
-<%= turbo_frame_tag "post_syndication", class: "contents", aria: { live: "polite" }, data: { controller: "frame-refresh", frame_refresh_url_value: app_post_syndication_path(@post) } do %>
+<%= turbo_frame_tag "post_syndication", class: "contents", aria: { live: "polite" }, data: { controller: "frame-refresh", frame_refresh_url_value: app_post_syndication_path(@post), action: "turbo:frame-missing->frame-refresh#keep" } do %>
 <% if offered && (failed = syndications.find { it.failed? || it.stalled? }) %>
   <div class="sheet-top-band writing-mode:hidden py-4 text-sm bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

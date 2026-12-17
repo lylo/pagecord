@@ -26,10 +26,6 @@ class Blog::SyndicationTarget < ApplicationRecord
     Blog::SyndicationTarget.const_get(service.to_s.camelize, false)
   end
 
-  def service_name
-    service.titleize
-  end
-
   def recent_syndications
     syndications.where(created_at: 1.minute.ago.., error: nil, cancelled_at: nil)
   end

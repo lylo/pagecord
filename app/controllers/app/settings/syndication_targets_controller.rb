@@ -6,9 +6,9 @@ class App::Settings::SyndicationTargetsController < App::BaseController
   rescue_from ActiveRecord::SubclassNotFound, with: -> { head :unprocessable_entity }
 
   def create
-    target = @blog.syndication_targets.new(target_params)
+    target = Blog::SyndicationTarget.sti_class_for(target_params[:service]).new(target_params.merge(blog: @blog))
 
-    if target.save
+    if target.save || target.errors.of_kind?(:service, :taken)
       redirect_to app_settings_audience_path
     else
       render partial: "app/settings/syndication_targets/#{target.service}", locals: { target: target }, status: :unprocessable_entity

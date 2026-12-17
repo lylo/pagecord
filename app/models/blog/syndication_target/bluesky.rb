@@ -10,7 +10,7 @@ class Blog::SyndicationTarget::Bluesky < Blog::SyndicationTarget
 
   def publish(syndication)
     url = client.post(key: ::Bluesky.record_key(syndication.created_at, syndication.id), **::Bluesky::Copy.new(syndication.post).to_h)
-    update_columns(handle: client.handle, unauthorized_at: nil)
+    update_columns(handle: client.handle.presence || handle, unauthorized_at: nil)
     url
   rescue ::Bluesky::Unauthorized
     raise Unauthorized, "Bluesky no longer accepts this blog's app password. Connect the account again in Settings."

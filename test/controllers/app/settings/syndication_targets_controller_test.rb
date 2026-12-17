@@ -41,6 +41,22 @@ class App::Settings::SyndicationTargetsControllerTest < ActionDispatch::Integrat
     assert_response :unprocessable_entity
   end
 
+  test "create refuses a request that names no service" do
+    post app_settings_syndication_targets_path, params: { syndication_target: { handle: "joel.bsky.social", secret: APP_PASSWORD } }
+
+    assert_response :unprocessable_entity
+  end
+
+  test "create returns to Audience when the account is already connected" do
+    connect_bluesky(blogs(:joel))
+
+    assert_no_difference "Blog::SyndicationTarget.count" do
+      post app_settings_syndication_targets_path, params: { syndication_target: { service: "bluesky", handle: "joel.bsky.social", secret: APP_PASSWORD } }
+    end
+
+    assert_redirected_to app_settings_audience_path
+  end
+
   test "create connects nothing without the syndication feature" do
     users(:joel).update!(features: [])
 

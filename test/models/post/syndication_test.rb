@@ -82,7 +82,7 @@ class Post::SyndicationTest < ActiveSupport::TestCase
     syndication = @blog.posts.create!(title: "One too many", content: "World").syndications.sole
 
     assert syndication.failed?
-    assert_match "went live within a minute", syndication.error
+    assert_match "Too many posts were shared at once", syndication.error
   end
 
   test "a failed syndication doesn't count towards the limit" do
@@ -235,6 +235,27 @@ class Post::SyndicationTest < ActiveSupport::TestCase
     assert_nothing_raised { syndication.deliver }
 
     assert syndication.failed?
+  end
+
+  test "deliver fails the syndication when the database refuses what it recorded" do
+    syndication = @blog.posts.create!(title: "Hello", content: "World").syndications.sole
+    Bluesky.any_instance.stubs(:post).returns(SHARED_URL)
+    Blog::SyndicationTarget::Bluesky.any_instance.stubs(:update_columns).raises(ActiveRecord::StatementInvalid)
+
+    syndication.deliver
+
+    assert syndication.reload.failed?
+  end
+
+  test "deliver keeps the handle when Bluesky gives none" do
+    syndication = @blog.posts.create!(title: "Hello", content: "World").syndications.sole
+    Bluesky.any_instance.stubs(:post).returns(SHARED_URL)
+    Bluesky.any_instance.stubs(:handle).returns(nil)
+
+    syndication.deliver
+
+    assert syndication.reload.delivered?
+    assert_equal "joel.bsky.social", syndication.target.reload.handle
   end
 
   test "deliver removes a syndication whose post is no longer live, so it is shared when it next goes live" do

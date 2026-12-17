@@ -13,6 +13,10 @@ export default class extends Controller {
   }
 
   refresh() {
-    this.element.src ? this.element.reload() : (this.element.src = this.urlValue)
+    this.element.getAttribute("src") === this.urlValue ? this.element.reload() : (this.element.src = this.urlValue)
+  }
+
+  keep(event) {
+    event.preventDefault()
   }
 }
