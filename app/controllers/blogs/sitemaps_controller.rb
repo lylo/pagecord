@@ -2,10 +2,6 @@ class Blogs::SitemapsController < Blogs::BaseController
   rate_limit to: 60, within: 1.minute
 
   def show
-    fresh_when(
-      etag: @blog.all_posts.kept.maximum(:updated_at),
-      last_modified: @blog.all_posts.kept.maximum(:updated_at),
-      public: true
-    )
+    fresh_when etag: @blog.updated_at, last_modified: @blog.updated_at, public: true
   end
 end
