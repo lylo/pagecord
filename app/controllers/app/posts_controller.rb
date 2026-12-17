@@ -84,8 +84,7 @@ class App::PostsController < App::BaseController
       queued = @post.shares.select(&:previously_new_record?)
       return if queued.empty?
 
-      due = (queued.first.created_at + Post::Shareable::SHARE_DELAY).in_time_zone(Current.user.timezone)
-      "Post published. Sharing to #{queued.map { it.social_account.platform.titleize }.to_sentence} at #{due.strftime("%H:%M")}."
+      "Post published. Sharing to #{queued.map { it.platform.titleize }.to_sentence} at #{queued.first.due_at.in_time_zone(Current.user.timezone).strftime("%H:%M")}."
     end
 
     def default_tab

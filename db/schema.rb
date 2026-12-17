@@ -110,6 +110,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_100000) do
   create_table "blog_social_accounts", force: :cascade do |t|
     t.bigint "blog_id", null: false
     t.string "platform", null: false
+    t.string "uid", null: false
     t.string "handle", null: false
     t.text "secret", null: false
     t.datetime "created_at", null: false
@@ -373,13 +374,15 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_100000) do
 
   create_table "post_shares", force: :cascade do |t|
     t.bigint "post_id", null: false
-    t.bigint "social_account_id", null: false
+    t.bigint "social_account_id"
+    t.string "platform", null: false
     t.string "url"
     t.string "error"
     t.datetime "delivered_at"
+    t.datetime "cancelled_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["post_id", "social_account_id"], name: "index_post_shares_on_post_id_and_social_account_id", unique: true
+    t.index ["post_id", "platform"], name: "index_post_shares_on_post_id_and_platform", unique: true
     t.index ["social_account_id"], name: "index_post_shares_on_social_account_id"
   end
 
@@ -567,7 +570,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_17_100000) do
   add_foreign_key "post_digest_deliveries", "post_digests"
   add_foreign_key "post_digests", "blogs"
   add_foreign_key "post_replies", "posts"
-  add_foreign_key "post_shares", "blog_social_accounts", column: "social_account_id", on_delete: :cascade
+  add_foreign_key "post_shares", "blog_social_accounts", column: "social_account_id", on_delete: :nullify
   add_foreign_key "post_shares", "posts", on_delete: :cascade
   add_foreign_key "posts", "blogs"
   add_foreign_key "sender_email_addresses", "blogs"

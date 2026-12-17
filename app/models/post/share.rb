@@ -4,44 +4,74 @@ class Post::Share < ApplicationRecord
   self.table_name = "post_shares"
 
   IMAGE_LIMIT = 4
-  IMAGE_SIZE = 2000
+  IMAGE_SIZE = [ 2000, 2000 ]
+  CARD_IMAGE_SIZE = [ 1200, 630 ]
   IMAGE_QUALITIES = [ 85, 60, 40 ]
 
   belongs_to :post
-  belongs_to :social_account, class_name: "Blog::SocialAccount"
+  belongs_to :social_account, class_name: "Blog::SocialAccount", optional: true
+
+  enum :platform, Blog::SocialAccount.platforms
+
+  before_validation { self.platform ||= social_account&.platform }
 
   scope :delivered, -> { where.not(delivered_at: nil) }
-  scope :pending, -> { where(delivered_at: nil, error: nil) }
-  scope :failed, -> { where.not(error: nil) }
+  scope :undelivered, -> { where(delivered_at: nil) }
+  scope :pending, -> { undelivered.where(error: nil, cancelled_at: nil) }
+  scope :failed, -> { undelivered.where.not(error: nil) }
 
   def delivered?
     delivered_at?
   end
 
   def failed?
-    error?
+    !delivered? && error?
+  end
+
+  def cancelled?
+    !delivered? && cancelled_at?
   end
 
   def pending?
-    !delivered? && !failed?
+    !delivered? && !failed? && !cancelled?
   end
 
-  def deliver_later(wait: Post::Shareable::SHARE_DELAY)
-    Post::Share::DeliverJob.set(wait: wait).perform_later(self)
+  def due_at
+    created_at + Post::Shareable::SHARE_DELAY
   end
 
+  def deliver_later
+    Post::Share::DeliverJob.set(wait_until: due_at).perform_later(self)
+  end
+
+  # A share whose post is no longer live is removed, so the post is shared when it next goes live.
   def deliver
     with_lock do
-      next if delivered? || !post.shareable?
+      next unless pending?
+      next destroy unless post.shareable? && social_account
 
-      update!(url: social_account.client.post(text: text, links: links, images: images, card: card, tags: post.tag_list, language: post.effective_locale), delivered_at: Time.current, error: nil)
+      update!(url: post_to_platform, delivered_at: Time.current)
+    rescue Bluesky::Unauthorized
+      update!(error: "Bluesky no longer accepts this blog's app password. Connect the account again in Settings.")
     rescue Bluesky::Error => e
       update!(error: e.message)
+    rescue StandardError => e
+      Sentry.capture_exception(e)
+      update!(error: "Something went wrong sharing this post. Try again in a few minutes.")
     end
   end
 
+  def deliver_now
+    update!(error: nil, cancelled_at: nil)
+    deliver
+  end
+
+  def cancel
+    update!(cancelled_at: Time.current) if pending?
+  end
+
   def text
-    whole? ? whole_post[:text] : (post.title.presence || post.text_summary.to_s).truncate(Bluesky::CHARACTER_LIMIT, separator: /\s/, omission: "…")
+    whole? ? whole_post[:text] : shortened(post.title.presence || post.text_summary.to_s)
   end
 
   # Byte ranges of the text that link somewhere.
@@ -50,21 +80,26 @@ class Post::Share < ApplicationRecord
   end
 
   def images
-    return [] unless whole?
-
-    image_attachments.first(IMAGE_LIMIT).filter_map { |attachment| image_for(attachment) }
+    whole? ? photos : []
   end
 
   def card
-    return if whole? && (text.present? || image_attachments.any?)
-
-    { uri: post_url(post), title: post.display_title, description: post.summary(limit: 200), image_url: open_graph_image_url }
+    { uri: post_url(post), title: post.display_title, description: post.summary(limit: 200), image: card_image }.compact unless whole?
   end
 
   private
-    # An untitled post short enough to be shared as it is, with no link back.
+    def post_to_platform
+      social_account.client.post(key: Bluesky.record_key(created_at, id), text: text, links: links, images: images, card: card,
+        tags: post.tag_list, language: post.effective_locale)
+    end
+
+    # An untitled post that Bluesky can show in full: its words fit, and it holds nothing but a few photos.
     def whole?
-      post.title.blank? && whole_post[:text].length <= Bluesky::CHARACTER_LIMIT
+      return @whole if defined?(@whole)
+
+      @whole = post.title.blank? && whole_post[:text].length <= Bluesky::CHARACTER_LIMIT &&
+        attachments.all? { photo?(it) } && attachments.size <= IMAGE_LIMIT && photos.size == attachments.size &&
+        (whole_post[:text].present? || photos.any?)
     end
 
     def whole_post
@@ -73,26 +108,24 @@ class Post::Share < ApplicationRecord
         fragment = Nokogiri::HTML5.fragment(post.content.body&.to_html.to_s)
         fragment.css("#{ActionText::Attachment.tag_name}, figure, sup[data-footnote-ref]").remove
         append(fragment, text, links)
-        text = captions.join("\n\n") if text.blank?
+        text.rstrip!
+        text = captions.join("\n\n") if text.empty?
 
-        { text: text.rstrip, links: links }
+        { text: text, links: links.each { it[:to] = [ it[:to], text.bytesize ].min }.select { it[:to] > it[:from] } }
       end
     end
 
-    def captions
-      image_attachments.first(IMAGE_LIMIT).filter_map { |attachment| attachment.node["caption"].presence }
-    end
-
-    def append(node, text, links)
+    def append(node, text, links, preformatted: false)
       node.children.each do |child|
         if child.text?
-          words = child.text.gsub(/\{\{\s*more\s*\}\}/, "").gsub(/\s+/, " ")
+          words = child.text.gsub(/\{\{\s*more\s*\}\}/, "")
+          words = words.gsub(/\s+/, " ") unless preformatted
           text << (text.empty? || text.end_with?("\n") ? words.lstrip : words)
         elsif child.name == "br"
           text << "\n"
         elsif child.element?
           from = text.bytesize
-          append(child, text, links)
+          append(child, text, links, preformatted: preformatted || child.name == "pre")
 
           if child.name == "a" && child["href"].to_s.match?(%r{\Ahttps?://}) && text.bytesize > from
             links << { from: from, to: text.bytesize, uri: child["href"] }
@@ -104,28 +137,53 @@ class Post::Share < ApplicationRecord
       end
     end
 
-    def image_attachments
-      @image_attachments ||= post.content.body&.attachments.to_a.select { it.attachable.try(:image?) && it.attachable.variable? }
+    def shortened(text)
+      return text if text.length <= Bluesky::CHARACTER_LIMIT
+
+      cut = text.grapheme_clusters.each_with_object(+"") do |cluster, kept|
+        break kept if kept.length + cluster.length >= Bluesky::CHARACTER_LIMIT
+        kept << cluster
+      end
+
+      "#{cut.sub(/\s+\S*\z/, "").presence || cut}…"
     end
 
-    def image_for(attachment)
-      attachment.attachable.open do |file|
+    def attachments
+      @attachments ||= post.content.body&.attachments.to_a
+    end
+
+    def photo?(attachment)
+      attachment.attachable.try(:image?) && attachment.attachable.variable?
+    end
+
+    def photos
+      @photos ||= attachments.select { photo?(it) }.first(IMAGE_LIMIT).filter_map do |attachment|
+        prepared(attachment.attachable, IMAGE_SIZE, :resize_to_limit)&.merge(alt: attachment.node["alt"].to_s)
+      end
+    end
+
+    def captions
+      attachments.filter_map { it.node["caption"].presence }
+    end
+
+    def card_image
+      image = post.open_graph_image.attached? ? post.open_graph_image.blob : post.first_image
+      prepared(image, CARD_IMAGE_SIZE, :resize_to_fill) if image.try(:variable?) && !post.open_graph_image_suppressed?
+    end
+
+    def prepared(blob, size, resize)
+      blob.open do |file|
         IMAGE_QUALITIES.each do |quality|
-          resized = ImageProcessing::Vips.source(file).resize_to_limit(IMAGE_SIZE, IMAGE_SIZE).convert("jpg").saver(quality: quality, strip: true).call
+          resized = ImageProcessing::Vips.source(file).public_send(resize, *size).convert("jpg").saver(quality: quality, strip: true).call
           next if resized.size > Bluesky::IMAGE_LIMIT
 
           picture = Vips::Image.new_from_file(resized.path)
-          return { data: resized.read, content_type: "image/jpeg", alt: attachment.node["alt"].to_s, width: picture.width, height: picture.height }
+          return { data: resized.read, content_type: "image/jpeg", width: picture.width, height: picture.height }
         end
 
         nil
       end
-    end
-
-    def open_graph_image_url
-      page = HTTParty.get(post_url(post), timeout: Bluesky::TIMEOUT)
-      Nokogiri::HTML(page.body).at_css('meta[property="og:image"]')&.[]("content") if page.success?
-    rescue HTTParty::Error, Timeout::Error, SocketError
+    rescue Vips::Error, ActiveStorage::FileNotFoundError
       nil
     end
 end

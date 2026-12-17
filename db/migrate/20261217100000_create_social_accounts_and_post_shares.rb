@@ -3,6 +3,7 @@ class CreateSocialAccountsAndPostShares < ActiveRecord::Migration[8.2]
     create_table :blog_social_accounts do |t|
       t.references :blog, null: false, foreign_key: { on_delete: :cascade }, index: false
       t.string :platform, null: false
+      t.string :uid, null: false
       t.string :handle, null: false
       t.text :secret, null: false
       t.timestamps
@@ -12,13 +13,15 @@ class CreateSocialAccountsAndPostShares < ActiveRecord::Migration[8.2]
 
     create_table :post_shares do |t|
       t.references :post, null: false, foreign_key: { on_delete: :cascade }, index: false
-      t.references :social_account, null: false, foreign_key: { to_table: :blog_social_accounts, on_delete: :cascade }
+      t.references :social_account, foreign_key: { to_table: :blog_social_accounts, on_delete: :nullify }
+      t.string :platform, null: false
       t.string :url
       t.string :error
       t.datetime :delivered_at
+      t.datetime :cancelled_at
       t.timestamps
     end
 
-    add_index :post_shares, [ :post_id, :social_account_id ], unique: true
+    add_index :post_shares, [ :post_id, :platform ], unique: true
   end
 end

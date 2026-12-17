@@ -3,13 +3,13 @@ require "test_helper"
 class App::Posts::SharesControllerTest < ActionDispatch::IntegrationTest
   include AuthenticatedTest
   include ActiveJob::TestHelper
+  include BlueskyStubs
 
   setup do
-    users(:joel).update!(features: [ "sharing" ])
+    @account = connect_bluesky(blogs(:joel))
     login_as users(:joel)
-    Bluesky.any_instance.stubs(:verify).returns(true)
-    blogs(:joel).social_accounts.create!(platform: :bluesky, handle: "joel.bsky.social", secret: "abcd")
     @post = posts(:photography_and_tech)
+    @post.update!(published_at: 1.hour.ago)
   end
 
   test "create shares the post there and then" do
@@ -24,14 +24,39 @@ class App::Posts::SharesControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#post_share a[href='https://bsky.app/profile/joel.bsky.social/post/abc']", text: "Bluesky"
   end
 
-  test "destroy cancels a pending share" do
-    @post.shares.create!(social_account: blogs(:joel).social_accounts.sole)
+  test "create shares nothing from a post published over a fortnight ago" do
+    @post.update!(published_at: 15.days.ago)
+    Bluesky.any_instance.expects(:post).never
 
-    assert_difference "Post::Share.count", -1 do
-      delete app_post_share_path(@post)
-    end
+    post app_post_share_path(@post)
+
+    assert_empty @post.shares
+  end
+
+  test "create shares nothing without the sharing feature, and stays in the editor" do
+    users(:joel).update!(features: [])
+    Bluesky.any_instance.expects(:post).never
+
+    post app_post_share_path(@post)
 
     assert_redirected_to edit_app_post_path(@post)
+    assert_empty @post.shares
+  end
+
+  test "create can't reach another blog's post" do
+    post app_post_share_path(posts(:three))
+
+    assert_response :not_found
+  end
+
+  test "destroy cancels a pending share, and the editor offers to share again" do
+    share = @post.shares.create!(social_account: @account)
+
+    delete app_post_share_path(@post)
+
+    assert share.reload.cancelled?
+    follow_redirect!
+    assert_select "turbo-frame#post_share button", text: "Share"
   end
 
   test "publishing says the post will be shared" do
@@ -39,18 +64,39 @@ class App::Posts::SharesControllerTest < ActionDispatch::IntegrationTest
       post app_posts_path, params: { context_blog_id: blogs(:joel).id, post: { title: "Hello", content: "World" } }
     end
 
+    assert_equal "Post published. Sharing to Bluesky at #{Time.utc(2026, 12, 17, 15, 16).in_time_zone(users(:joel).timezone).strftime("%H:%M")}.", flash[:notice]
     get app_posts_path
     assert_select "span", text: /Sharing at \d\d:\d\d|Sharing shortly/
-    assert_equal "Post published. Sharing to Bluesky at #{Time.utc(2026, 12, 17, 15, 16).in_time_zone(users(:joel).timezone).strftime("%H:%M")}.", flash[:notice]
   end
 
-  test "the editor offers to share, then to cancel or share now" do
+  test "the posts list marks a post that wasn't shared" do
+    @post.shares.create!(social_account: @account, error: "Bluesky couldn't be reached.")
+
+    get app_posts_path
+
+    assert_select "span", text: "Not shared"
+  end
+
+  test "the editor offers to share, then to cancel or share now, then to try again" do
     get edit_app_post_path(@post)
     assert_select "turbo-frame#post_share button", text: "Share"
 
-    @post.shares.create!(social_account: blogs(:joel).social_accounts.sole)
+    share = @post.shares.create!(social_account: @account)
     get edit_app_post_path(@post)
     assert_select "turbo-frame#post_share button", text: "Cancel"
     assert_select "turbo-frame#post_share button", text: "Share now"
+
+    share.update!(error: "Bluesky couldn't be reached.")
+    get edit_app_post_path(@post)
+    assert_select "turbo-frame#post_share button", text: "Try again"
+  end
+
+  test "the editor offers nothing once the sharing feature is off" do
+    @post.shares.create!(social_account: @account, error: "Bluesky couldn't be reached.")
+    users(:joel).update!(features: [])
+
+    get edit_app_post_path(@post)
+
+    assert_select "turbo-frame#post_share button", count: 0
   end
 end

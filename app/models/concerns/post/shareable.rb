@@ -12,7 +12,7 @@ module Post::Shareable
   end
 
   def shareable?
-    post? && kept? && published? && !scheduled? && !hidden? && blog.user.subscribed? && Rails.features.for(user: blog.user).enabled?(:sharing)
+    post? && kept? && published? && !scheduled? && !hidden? && blog.shares_posts?
   end
 
   def share_offered?
@@ -26,14 +26,15 @@ module Post::Shareable
   end
 
   def share_now
-    unshared_accounts.each { |account| shares.create!(social_account: account) }
+    return unless share_offered?
 
-    shares.where(delivered_at: nil).each(&:deliver)
+    unshared_accounts.each { |account| shares.create!(social_account: account) }
+    shares.undelivered.each(&:deliver_now)
   end
 
   private
     def unshared_accounts
-      blog.social_accounts.where.not(id: shares.select(:social_account_id))
+      blog.social_accounts.where.not(platform: shares.select(:platform))
     end
 
     def just_published?

@@ -1,23 +1,24 @@
-<% shares = @post.shares.includes(:social_account).to_a %>
-<% platforms = (shares.map(&:social_account).presence || @blog.social_accounts).map { it.platform.titleize }.to_sentence %>
+<% shares = @post.shares.to_a %>
+<% offered = @post.share_offered? %>
+<% platforms = (shares.presence || @blog.social_accounts).map { it.platform.titleize }.to_sentence %>
 
 <%= turbo_frame_tag "post_share", class: "contents" do %>
-<% if (failed = shares.find(&:failed?)) %>
+<% if offered && (failed = shares.find(&:failed?)) %>
   <div class="sheet-top-band writing-mode:hidden py-4 text-sm bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex items-center gap-2">
         <%= inline_svg_tag "icons/alert-triangle.svg", class: "w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" %>
-        <span><strong class="font-medium">This post wasn't shared to <%= failed.social_account.platform.titleize %>.</strong> <%= failed.error %></span>
+        <span><strong class="font-medium">This post wasn't shared to <%= failed.platform.titleize %>.</strong> <%= failed.error %></span>
       </div>
       <%= button_to "Try again", app_post_share_path(@post), class: "btn-secondary shrink-0 whitespace-nowrap", form_class: "contents", data: { turbo_submits_with: "Sharing…" } %>
     </div>
   </div>
-<% elsif shares.any?(&:pending?) %>
+<% elsif offered && shares.any?(&:pending?) %>
   <div class="sheet-top-band writing-mode:hidden py-4 text-sm text-slate-700 dark:text-slate-300">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex items-center gap-2">
         <%= inline_svg_tag "icons/share.svg", class: "w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" %>
-        <% due = shares.select(&:pending?).map { it.created_at + Post::Shareable::SHARE_DELAY }.max %>
+        <% due = shares.select(&:pending?).map(&:due_at).max %>
         <span>Sharing to <%= platforms %> <%= due.future? ? "at #{due.in_time_zone(Current.user.timezone).strftime("%H:%M")}" : "shortly" %>.</span>
       </div>
       <div class="group/actions flex flex-wrap items-center gap-2">
@@ -26,18 +27,18 @@
       </div>
     </div>
   </div>
-<% elsif shares.any? %>
+<% elsif (delivered = shares.select(&:delivered?)).any? %>
   <div class="sheet-top-band writing-mode:hidden py-4 text-sm text-slate-700 dark:text-slate-300">
     <div class="flex items-center gap-2">
       <%= inline_svg_tag "icons/share.svg", class: "w-4 h-4 text-pagecord-accent shrink-0" %>
       <span>
         Shared to
-        <%= safe_join(shares.map { link_to it.social_account.platform.titleize, it.url, class: "underline", target: "_blank", rel: "noopener" }, " and ") %>
-        on <%= l(shares.first.delivered_at.in_time_zone(Current.user.timezone).to_date, format: :post_date) %>.
+        <%= safe_join(delivered.map { link_to it.platform.titleize, it.url, class: "underline", target: "_blank", rel: "noopener" }, " and ") %>
+        on <%= l(delivered.first.delivered_at.in_time_zone(Current.user.timezone).to_date, format: :post_date) %>.
       </span>
     </div>
   </div>
-<% elsif @post.share_offered? && @blog.social_accounts.any? %>
+<% elsif offered && @blog.social_accounts.any? %>
   <div class="sheet-top-band writing-mode:hidden py-4 text-sm text-slate-700 dark:text-slate-300">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex items-center gap-2">

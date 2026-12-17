@@ -6,7 +6,15 @@
           <%= inline_svg_tag "icons/check.svg", class: "w-4 h-4 text-pagecord-accent-strong shrink-0" %>
           Connected as @<%= account.handle %>
         </p>
-        <p class="mt-1 text-sm text-muted">New posts are shared five minutes after they go live.</p>
+        <p class="mt-1 text-sm text-muted">
+          <% if account.blog.shares_posts? %>
+            New posts are shared five minutes after they go live.
+          <% elsif account.blog.password_protected? %>
+            Nothing is shared while your blog is password protected.
+          <% else %>
+            Sharing is paused until you subscribe again.
+          <% end %>
+        </p>
       </div>
       <%= button_to "Disconnect", app_settings_social_account_path(account), method: :delete, class: "btn-secondary", form_class: "contents", data: { turbo_confirm: "Stop sharing new posts to Bluesky?" } %>
     </div>

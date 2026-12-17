@@ -87,6 +87,10 @@ class Blog < ApplicationRecord
     email_subscriptions_enabled && user.subscribed?
   end
 
+  def shares_posts?
+    kept? && !password_protected? && user.kept? && user.subscribed? && Rails.features.for(user: user).enabled?(:sharing)
+  end
+
   def accepts_comments?
     comments_enabled && user.has_premium_access?
   end

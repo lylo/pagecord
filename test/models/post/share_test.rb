@@ -2,12 +2,11 @@ require "test_helper"
 
 class Post::ShareTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
+  include BlueskyStubs
 
   setup do
-    Bluesky.any_instance.stubs(:verify).returns(true)
     @blog = blogs(:joel)
-    @blog.user.update!(features: [ "sharing" ])
-    @account = @blog.social_accounts.create!(platform: :bluesky, handle: "@Joel.bsky.social", secret: "abcd-efgh-ijkl-mnop")
+    @account = connect_bluesky(@blog)
   end
 
   test "publishing a post queues a share five minutes later" do
@@ -47,13 +46,37 @@ class Post::ShareTest < ActiveSupport::TestCase
     assert post.shares.sole.pending?
   end
 
-  test "posts on a blog without a subscription are not shared" do
-    blog = blogs(:vivian)
-    blog.social_accounts.create!(platform: :bluesky, handle: "vivian.bsky.social", secret: "abcd")
+  test "nothing is shared from a blog without a subscription" do
+    @blog.user.stubs(:subscribed?).returns(false)
 
-    assert_no_difference "Post::Share.count" do
-      blog.posts.create!(title: "Hello", content: "World")
+    assert_not @blog.shares_posts?
+  end
+
+  test "nothing is shared without the sharing feature" do
+    @blog.user.update!(features: [])
+
+    assert_no_difference -> { Post::Share.count } do
+      @blog.posts.create!(title: "Hello", content: "World")
     end
+  end
+
+  test "nothing is shared from a password protected blog" do
+    @blog.update!(password: "open sesame")
+
+    assert_no_difference -> { Post::Share.count } do
+      @blog.posts.create!(content: "For members only")
+    end
+  end
+
+  test "nothing is shared from a blog in the trash" do
+    post = @blog.posts.create!(title: "Later", content: "World", published_at: 1.hour.from_now)
+    @blog.discard!
+
+    travel_to 1.hour.from_now + 1.second do
+      post.reload.release
+    end
+
+    assert_empty post.shares
   end
 
   test "a titled post is shared as its title with a link card" do
@@ -62,6 +85,15 @@ class Post::ShareTest < ActiveSupport::TestCase
     assert_equal "A title", share.text
     assert_equal "A title", share.card[:title]
     assert_match "joel.", share.card[:uri]
+    assert_not share.card.key?(:image)
+  end
+
+  test "a card takes its picture from the post's first image" do
+    share = share_for(title: "Stars", content: ActionText::Attachment.from_attachable(uploaded_image).to_html)
+
+    assert_empty share.images
+    assert_equal "image/jpeg", share.card[:image][:content_type]
+    assert_operator share.card[:image][:data].bytesize, :<=, Bluesky::IMAGE_LIMIT
   end
 
   test "a short untitled post is shared whole, without a link card" do
@@ -79,9 +111,21 @@ class Post::ShareTest < ActiveSupport::TestCase
     assert_nil share.card
   end
 
+  test "a link ends where the text does" do
+    share = share_for(content: '<p>Go <a href="https://example.com">hére </a></p>')
+
+    assert_equal "Go hére", share.text
+    assert_equal [ { from: 3, to: share.text.bytesize, uri: "https://example.com" } ], share.links
+  end
+
+  test "code keeps its line breaks" do
+    share = share_for(content: "<pre>one\n  two</pre>")
+
+    assert_equal "one\n  two", share.text
+  end
+
   test "an untitled photo post is shared as the photo, without a link card" do
-    blob = ActiveStorage::Blob.create_and_upload!(io: file_fixture("space.jpg").open, filename: "space.jpg", content_type: "image/jpeg")
-    share = share_for(content: ActionText::Attachment.from_attachable(blob, alt: "The night sky").to_html)
+    share = share_for(content: ActionText::Attachment.from_attachable(uploaded_image, alt: "The night sky").to_html)
 
     image = share.images.sole
     assert_equal "", share.text
@@ -91,8 +135,7 @@ class Post::ShareTest < ActiveSupport::TestCase
   end
 
   test "a photo post with no words takes its text from the caption" do
-    blob = ActiveStorage::Blob.create_and_upload!(io: file_fixture("space.jpg").open, filename: "space.jpg", content_type: "image/jpeg")
-    share = share_for(content: ActionText::Attachment.from_attachable(blob, caption: "Orion, last night").to_html)
+    share = share_for(content: ActionText::Attachment.from_attachable(uploaded_image, caption: "Orion, last night").to_html)
 
     assert_equal "Orion, last night", share.text
     assert_equal 1, share.images.size
@@ -100,15 +143,24 @@ class Post::ShareTest < ActiveSupport::TestCase
   end
 
   test "a photo post with words of its own leaves the caption out" do
-    blob = ActiveStorage::Blob.create_and_upload!(io: file_fixture("space.jpg").open, filename: "space.jpg", content_type: "image/jpeg")
-    share = share_for(content: "<p>Clear skies.</p>#{ActionText::Attachment.from_attachable(blob, caption: "Orion, last night").to_html}")
+    share = share_for(content: "<p>Clear skies.</p>#{ActionText::Attachment.from_attachable(uploaded_image, caption: "Orion, last night").to_html}")
 
     assert_equal "Clear skies.", share.text
   end
 
-  test "a titled post with a photo keeps its link card" do
-    blob = ActiveStorage::Blob.create_and_upload!(io: file_fixture("space.jpg").open, filename: "space.jpg", content_type: "image/jpeg")
-    share = share_for(title: "Stars", content: ActionText::Attachment.from_attachable(blob).to_html)
+  test "an untitled post with more than photos links back to the post" do
+    pdf = ActiveStorage::Blob.create_and_upload!(io: file_fixture("document.pdf").open, filename: "document.pdf", content_type: "application/pdf")
+    share = share_for(content: "<p>The slides.</p>#{ActionText::Attachment.from_attachable(pdf).to_html}")
+
+    assert_equal "The slides.", share.text
+    assert_empty share.images
+    assert share.card
+  end
+
+  test "an untitled post whose photo can't be read links back to the post" do
+    blob = uploaded_image
+    share = share_for(content: ActionText::Attachment.from_attachable(blob).to_html)
+    blob.service.delete(blob.key)
 
     assert_empty share.images
     assert share.card
@@ -117,36 +169,21 @@ class Post::ShareTest < ActiveSupport::TestCase
   test "a long untitled post is cut at a word with an ellipsis and a link card" do
     share = share_for(content: "word " * 100)
 
-    assert_equal 300, share.text.length
+    assert_operator share.text.length, :<=, 300
     assert share.text.end_with?("word…")
     assert share.card
   end
 
-  test "nothing is shared without the sharing feature" do
-    @blog.user.update!(features: [])
+  test "a long title with no spaces is never cut inside an emoji" do
+    share = share_for(title: "👨‍👩‍👧‍👦" * 60, content: "Family")
 
-    assert_no_difference -> { Post::Share.count } do
-      @blog.posts.create!(title: "Hello", content: "World")
-    end
+    assert_operator share.text.length, :<=, 300
+    assert_equal "👨‍👩‍👧‍👦", share.text.grapheme_clusters[-2]
   end
 
-  test "deliver sends the post's language" do
-    share = share_for(title: "Un titre", content: "Quelques mots", locale: "fr")
-    Bluesky.any_instance.expects(:post).with(has_entry(language: "fr")).returns("https://bsky.app/profile/joel.bsky.social/post/abc")
-
-    share.deliver
-  end
-
-  test "deliver sends the post's tags" do
-    share = share_for(title: "A title", content: "Some words", tags_string: "film, photography")
-    Bluesky.any_instance.expects(:post).with(has_entry(tags: %w[ film photography ])).returns("https://bsky.app/profile/joel.bsky.social/post/abc")
-
-    share.deliver
-  end
-
-  test "deliver records the address of the shared post" do
-    share = share_for(title: "A title", content: "Some words")
-    Bluesky.any_instance.expects(:post).with(text: "A title", links: [], images: [], card: share.card, tags: [], language: "en").returns("https://bsky.app/profile/joel.bsky.social/post/abc")
+  test "deliver posts under the share's own key with the post's tags and language" do
+    share = share_for(title: "Un titre", content: "Quelques mots", locale: "fr", tags_string: "film, photography")
+    Bluesky.any_instance.expects(:post).with(has_entries(key: Bluesky.record_key(share.created_at, share.id), text: "Un titre", tags: %w[ film photography ], language: "fr")).returns("https://bsky.app/profile/joel.bsky.social/post/abc")
 
     share.deliver
 
@@ -154,24 +191,70 @@ class Post::ShareTest < ActiveSupport::TestCase
     assert_equal "https://bsky.app/profile/joel.bsky.social/post/abc", share.url
   end
 
-  test "deliver records why Bluesky refused" do
+  test "deliver records what Bluesky said" do
     share = share_for(title: "A title", content: "Some words")
-    Bluesky.any_instance.stubs(:post).raises(Bluesky::Error, "Bluesky didn't accept that handle and app password.")
+    Bluesky.any_instance.stubs(:post).raises(Bluesky::Error, "Bluesky couldn't be reached. Try again in a few minutes.")
 
     share.deliver
 
     assert share.failed?
-    assert_equal "Bluesky didn't accept that handle and app password.", share.error
+    assert_equal "Bluesky couldn't be reached. Try again in a few minutes.", share.error
   end
 
-  test "deliver does nothing once the post is hidden" do
+  test "deliver says when the app password has stopped working" do
     share = share_for(title: "A title", content: "Some words")
-    share.post.update!(hidden: true)
-    Bluesky.any_instance.expects(:post).never
+    Bluesky.any_instance.stubs(:post).raises(Bluesky::Unauthorized)
 
     share.deliver
 
-    assert share.pending?
+    assert_match "Connect the account again", share.error
+  end
+
+  test "deliver fails the share when something unexpected breaks" do
+    share = share_for(title: "A title", content: "Some words")
+    Bluesky.any_instance.stubs(:post).raises(URI::InvalidURIError)
+
+    assert_nothing_raised { share.deliver }
+
+    assert share.failed?
+  end
+
+  test "deliver removes a share whose post is no longer live, so it is shared when it next goes live" do
+    share = share_for(title: "A title", content: "Some words")
+    post = share.post
+    post.update!(published_at: 1.hour.from_now)
+    Bluesky.any_instance.expects(:post).never
+
+    share.deliver
+    assert_empty post.shares.reload
+
+    travel_to 1.hour.from_now + 1.second do
+      post.release
+    end
+    assert post.shares.reload.sole.pending?
+  end
+
+  test "a cancelled share is not delivered, and the post is not shared by itself again" do
+    share = share_for(title: "A title", content: "Some words")
+    Bluesky.any_instance.expects(:post).never
+
+    share.cancel
+    share.deliver
+    share.post.unpublish!
+    share.post.publish!
+
+    assert share.reload.cancelled?
+    assert_equal [ share ], share.post.shares.reload.to_a
+  end
+
+  test "sharing now sends a cancelled share" do
+    share = share_for(title: "A title", content: "Some words")
+    share.cancel
+    Bluesky.any_instance.stubs(:post).returns("https://bsky.app/profile/joel.bsky.social/post/abc")
+
+    share.post.share_now
+
+    assert share.reload.delivered?
   end
 
   test "sharing now retries a failed share" do
@@ -182,30 +265,56 @@ class Post::ShareTest < ActiveSupport::TestCase
     share.post.share_now
 
     assert share.reload.delivered?
-    assert_nil share.error
+  end
+
+  test "sharing now does nothing for a post published over a fortnight ago" do
+    post = @blog.posts.create!(title: "Old", content: "World", published_at: 15.days.ago)
+    Bluesky.any_instance.expects(:post).never
+
+    post.share_now
+
+    assert_empty post.shares
+  end
+
+  test "disconnecting keeps what was shared and forgets what wasn't" do
+    delivered = share_for(title: "Shared", content: "Some words")
+    delivered.update!(delivered_at: Time.current, url: "https://bsky.app/profile/joel.bsky.social/post/abc")
+    pending = share_for(title: "Waiting", content: "Some words")
+
+    @account.destroy!
+    connect_bluesky(@blog)
+
+    assert delivered.reload.delivered?
+    assert_not Post::Share.exists?(pending.id)
+    assert_no_difference -> { Post::Share.count } do
+      delivered.post.share_now
+    end
+  end
+
+  test "an account is known by its Bluesky identity, so a new handle doesn't break it" do
+    assert_equal "did:plc:joel", @account.uid
+    assert_equal "joel.bsky.social", @account.handle
+
+    Bluesky.expects(:new).with(identifier: "did:plc:joel", app_password: APP_PASSWORD)
+    @account.client
+  end
+
+  test "an account needs an app password, not a main password" do
+    account = @blog.social_accounts.new(platform: :bluesky, handle: "joel.bsky.social", secret: "my main password")
+    Bluesky.expects(:new).never
+
+    assert_not account.valid?
+    assert_match "isn't an app password", account.errors.full_messages.to_sentence
   end
 
   test "the app password is encrypted" do
     stored = Blog::SocialAccount.connection.select_value("SELECT secret FROM blog_social_accounts WHERE id = #{@account.id}")
 
     assert_not_includes stored, "abcd-efgh"
-    assert_equal "joel.bsky.social", @account.handle
-  end
-
-  test "sharing is offered for a fortnight after publishing" do
-    post = posts(:one)
-    post.blog.user.stubs(:subscribed?).returns(true)
-
-    post.published_at = 13.days.ago
-    assert post.share_offered?
-
-    post.published_at = 15.days.ago
-    assert_not post.share_offered?
   end
 
   private
     def share_for(**attributes)
-      Post::Share.any_instance.stubs(:open_graph_image_url).returns(nil)
       @blog.posts.create!(**attributes).shares.sole
     end
 end

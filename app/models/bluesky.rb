@@ -1,38 +1,63 @@
 class Bluesky
   class Error < StandardError; end
+  class Unauthorized < Error; end
 
   HOST = "https://bsky.social"
   CHARACTER_LIMIT = 300
   IMAGE_LIMIT = 950.kilobytes
   TAG_LIMIT = 8
   TIMEOUT = 10
+  UNREACHABLE = [ HTTParty::Error, Timeout::Error, SocketError, SystemCallError, OpenSSL::SSL::SSLError, JSON::ParserError ]
+  KEY_ALPHABET = "234567abcdefghijklmnopqrstuvwxyz"
+  UNREACHABLE_MESSAGE = "Bluesky couldn't be reached. Try again in a few minutes."
 
-  def initialize(handle:, app_password:)
-    @handle = handle
+  # A post's record key, which Bluesky calls a TID: a time in microseconds and a 10-bit sequence, in 13 characters.
+  def self.record_key(time, sequence)
+    value = (time.to_i * 1_000_000 + time.usec) << 10 | sequence % 1024
+    12.downto(0).map { |place| KEY_ALPHABET[(value >> (5 * place)) & 31] }.join
+  end
+
+  def initialize(identifier:, app_password:)
+    @identifier = identifier
     @app_password = app_password
   end
 
-  def verify
-    session
-    true
+  def did
+    session["did"]
   end
 
-  # Returns the web address of the new post.
-  def post(text:, links: [], images: [], card: nil, tags: [], language: nil)
-    record = { "$type" => "app.bsky.feed.post", text: text, createdAt: Time.current.iso8601 }
-    record[:facets] = links.map { |link| link_facet(link) } if links.any?
-    record[:tags] = tags.first(TAG_LIMIT) if tags.any?
-    record[:langs] = [ language ] if language
-    record[:embed] = images_embed(images) if images.any?
-    record[:embed] ||= external_embed(card) if card
+  def handle
+    session["handle"]
+  end
 
-    created = call("com.atproto.repo.createRecord", repo: session["did"], collection: "app.bsky.feed.post", record: record)
-    "https://bsky.app/profile/#{session["handle"]}/post/#{created["uri"].split("/").last}"
+  # Returns the web address of the post. Posting twice with one key makes one post.
+  def post(key:, text:, links: [], images: [], card: nil, tags: [], language: nil)
+    unless posted?(key)
+      record = { "$type" => "app.bsky.feed.post", text: text, createdAt: Time.current.iso8601 }
+      record[:facets] = links.map { |link| link_facet(link) } if links.any?
+      record[:tags] = tags.first(TAG_LIMIT) if tags.any?
+      record[:langs] = [ language ] if language
+      record[:embed] = images_embed(images) if images.any?
+      record[:embed] ||= external_embed(card) if card
+
+      call("com.atproto.repo.createRecord", repo: did, collection: "app.bsky.feed.post", rkey: key, record: record)
+    end
+
+    "https://bsky.app/profile/#{handle}/post/#{key}"
   end
 
   private
     def session
-      @session ||= call("com.atproto.server.createSession", authenticated: false, identifier: @handle, password: @app_password)
+      @session ||= call("com.atproto.server.createSession", authenticated: false, identifier: @identifier, password: @app_password)
+    end
+
+    def posted?(key)
+      response = HTTParty.get("#{HOST}/xrpc/com.atproto.repo.getRecord", query: { repo: did, collection: "app.bsky.feed.post", rkey: key }, timeout: TIMEOUT)
+      return response.success? if response.success? || response.code == 400
+
+      raise Error, UNREACHABLE_MESSAGE
+    rescue *UNREACHABLE
+      raise Error, UNREACHABLE_MESSAGE
     end
 
     def link_facet(link)
@@ -43,27 +68,20 @@ class Bluesky
       {
         "$type" => "app.bsky.embed.images",
         images: images.map do |image|
-          { alt: image[:alt], image: upload(image[:data], image[:content_type]), aspectRatio: image.slice(:width, :height) }
+          { alt: image[:alt].to_s, image: upload(image), aspectRatio: image.slice(:width, :height) }
         end
       }
     end
 
     def external_embed(card)
       external = card.slice(:uri, :title, :description)
-      external[:thumb] = thumbnail(card[:image_url]) if card[:image_url]
+      external[:thumb] = upload(card[:image]) if card[:image]
 
-      { "$type" => "app.bsky.embed.external", external: external.compact }
+      { "$type" => "app.bsky.embed.external", external: external }
     end
 
-    def thumbnail(image_url)
-      image = HTTParty.get(image_url, timeout: TIMEOUT)
-      upload(image.body, image.content_type) if image.success? && image.body.bytesize <= IMAGE_LIMIT
-    rescue Error, HTTParty::Error, Timeout::Error, SocketError
-      nil
-    end
-
-    def upload(data, content_type)
-      request("com.atproto.repo.uploadBlob", body: data, headers: authorization.merge("Content-Type" => content_type))["blob"]
+    def upload(image)
+      request("com.atproto.repo.uploadBlob", body: image[:data], headers: authorization.merge("Content-Type" => image[:content_type]))["blob"]
     end
 
     def call(method, authenticated: true, **params)
@@ -75,22 +93,23 @@ class Bluesky
 
     def request(method, body:, headers:)
       response = HTTParty.post("#{HOST}/xrpc/#{method}", body: body, headers: headers, timeout: TIMEOUT)
-      raise Error, error_message(response) unless response.success?
+      return response.parsed_response if response.success?
 
-      response.parsed_response
-    rescue HTTParty::Error, Timeout::Error, SocketError
-      raise Error, "Bluesky couldn't be reached. Try again in a few minutes."
+      Rails.logger.warn "Bluesky refused #{method} with #{response.code}: #{response.body.to_s.truncate(500)}"
+      raise refusal(response.code)
+    rescue *UNREACHABLE
+      raise Error, UNREACHABLE_MESSAGE
     end
 
     def authorization
       { "Authorization" => "Bearer #{session["accessJwt"]}" }
     end
 
-    def error_message(response)
-      if response.code == 401
-        "Bluesky didn't accept that handle and app password."
-      else
-        response.parsed_response.try(:[], "message").presence || "Bluesky returned an error (#{response.code})."
+    def refusal(code)
+      case code
+      when 401 then Unauthorized.new("Bluesky didn't accept that handle and app password.")
+      when 429 then Error.new("Bluesky is limiting how often this account can post. Try again later.")
+      else Error.new("Bluesky didn't accept this post.")
       end
     end
 end
