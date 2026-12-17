@@ -34,7 +34,7 @@ class Post::Share < ApplicationRecord
     with_lock do
       next if delivered? || !post.shareable?
 
-      update!(url: social_account.client.post(text: text, links: links, images: images, card: card), delivered_at: Time.current, error: nil)
+      update!(url: social_account.client.post(text: text, links: links, images: images, card: card, tags: post.tag_list), delivered_at: Time.current, error: nil)
     rescue Bluesky::Error => e
       update!(error: e.message)
     end

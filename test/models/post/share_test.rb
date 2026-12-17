@@ -105,9 +105,16 @@ class Post::ShareTest < ActiveSupport::TestCase
     assert share.card
   end
 
+  test "deliver sends the post's tags" do
+    share = share_for(title: "A title", content: "Some words", tags_string: "film, photography")
+    Bluesky.any_instance.expects(:post).with(has_entry(tags: %w[ film photography ])).returns("https://bsky.app/profile/joel.bsky.social/post/abc")
+
+    share.deliver
+  end
+
   test "deliver records the address of the shared post" do
     share = share_for(title: "A title", content: "Some words")
-    Bluesky.any_instance.expects(:post).with(text: "A title", links: [], images: [], card: share.card).returns("https://bsky.app/profile/joel.bsky.social/post/abc")
+    Bluesky.any_instance.expects(:post).with(text: "A title", links: [], images: [], card: share.card, tags: []).returns("https://bsky.app/profile/joel.bsky.social/post/abc")
 
     share.deliver
 

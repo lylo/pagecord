@@ -4,6 +4,7 @@ class Bluesky
   HOST = "https://bsky.social"
   CHARACTER_LIMIT = 300
   IMAGE_LIMIT = 950.kilobytes
+  TAG_LIMIT = 8
   TIMEOUT = 10
 
   def initialize(handle:, app_password:)
@@ -17,9 +18,10 @@ class Bluesky
   end
 
   # Returns the web address of the new post.
-  def post(text:, links: [], images: [], card: nil)
+  def post(text:, links: [], images: [], card: nil, tags: [])
     record = { "$type" => "app.bsky.feed.post", text: text, createdAt: Time.current.iso8601 }
     record[:facets] = links.map { |link| link_facet(link) } if links.any?
+    record[:tags] = tags.first(TAG_LIMIT) if tags.any?
     record[:embed] = images.any? ? images_embed(images) : (external_embed(card) if card)
 
     created = call("com.atproto.repo.createRecord", repo: session["did"], collection: "app.bsky.feed.post", record: record)
