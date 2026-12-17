@@ -2,7 +2,7 @@ module AnnualsHelper
   def annual_to_announce
     return @annual_to_announce if defined?(@annual_to_announce)
 
-    annual = Current.blog&.annual_to_announce if current_features.enabled?(:annual)
+    annual = Current.blog&.annual_to_announce
     @annual_to_announce = annual unless annual&.id.in?(Array(cookies.encrypted[:annual_banners_dismissed]))
   end
 

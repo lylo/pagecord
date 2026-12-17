@@ -11,7 +11,7 @@
     { icon: "⚙️", title: "My Account", hotkey: "y", description: "Update your email, timezone or close your account", path: edit_app_settings_account_path },
     { icon: "💳", title: "Billing", hotkey: "l", description: "Manage your Pagecord subscription", path: app_settings_subscriptions_path, data: { turbo: false } }
   ]
-  annual = Current.blog.annuals.order(:year).last if current_features.enabled?(:annual)
+  annual = Current.blog.annuals.order(:year).last
 %>
 
 <div>

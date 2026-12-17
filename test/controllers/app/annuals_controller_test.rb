@@ -5,7 +5,6 @@ class App::AnnualsControllerTest < ActionDispatch::IntegrationTest
 
   setup do
     @user = users(:joel)
-    @user.update!(features: [ "annual" ])
     @annual = blogs(:joel).annuals.create!(year: 2026, stats: { "posts" => 12, "words" => 4_000, "months" => [ 1, 2, 0, 0, 3, 0, 0, 2, 0, 4, 0, 0 ], "weekday" => 0, "part_of_day" => "morning", "top_post_ids" => [], "pictures" => 0 })
     login_as @user
   end
@@ -30,14 +29,6 @@ class App::AnnualsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".annual-page", count: 4
     assert_select ".annual-pictures", count: 0
-  end
-
-  test "is hidden without the feature" do
-    @user.update!(features: [])
-
-    get app_annual_path(2026)
-
-    assert_redirected_to app_root_path
   end
 
   test "a year without an annual is not found" do

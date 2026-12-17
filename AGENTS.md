@@ -291,7 +291,7 @@ bundle exec brakeman             # Security scanner
 - `Blog::Annual` is a blog's year in review, one `blog_annuals` row per blog and year with its numbers in `stats`. `bin/rails annuals:compile YEAR=2026` queues `Blogs::CompileAnnualJob` for every blog with enough posts, and `qualifies?` decides in the owner's timezone: 5 posts across 3 months. Recompiling overwrites the stats and removes an annual that no longer qualifies
 - It stores only what the pages show. Reads, comments and subscriber counts are never kept: an annual is private until its owner shares it, and those numbers are often small. Most-read posts are kept as ids and rendered live, so a post hidden since stays off the share card. Whether there is a pictures page is decided at compile: no subscription, no `pictures` count
 - `/app/annual/:year` (`App::AnnualsController`, layout `annual`) is the story pages, and stays reachable after the banner is dismissed. Blogs without a subscription get no pictures page. The share card is saved as a PNG that `annual_controller.js` draws on a canvas from the browser's own layout; nothing is rendered or stored on the server
-- The banner (`_annual_banner`) shows until Twelfth Night, 5 January, unless dismissed; a cookie remembers the dismissal for a year on that browser. Its stylesheet, and so the display face, loads only when it shows. Settings links to the latest annual. All of it sits behind the `annual` feature, on per user or for everyone with `FEATURE_ANNUAL=true`
+- The banner (`_annual_banner`) shows until Twelfth Night, 5 January, unless dismissed; a cookie remembers the dismissal for a year on that browser. Its stylesheet, and so the display face, loads only when it shows. Settings links to the latest annual
 
 ### Email Features
 - **Mailers**: transactional mail inherits `CloudflareMailer`; newsletter mail (digests, digest replies, subscription confirmations) inherits `NewsletterMailer`, which sends through Amazon SES. SES drops sends to addresses on its suppression list without an error; the admin Deliverability page (`DeliverabilityReport`) lists those subscribers and the account's health
@@ -324,7 +324,7 @@ Pagecord follows the IndieWeb's POSSE: publish on your own site, syndicate elsew
 - **Cancellation**: `SendCancellationEmailJob` sends appropriate email (subscriber vs free account). `DestroyUserJob` soft-deletes, records an `AccountTombstone` and cancels Paddle; the hard delete comes later (see Storage).
 
 ### Feature Toggles
-- Feature flags are stored on `users.features` as an array column. `annual` and `syndication` are defined.
+- Feature flags are stored on `users.features` as an array column. `syndication` is the only one defined.
 - Define one in `config/features.rb` using the `feature_toggles` gem: `feature :name do |user: nil, blog: nil| ... end`
 - `ApplicationController#current_features` returns `Rails.features.for(user: Current.user, blog: @blog)` and is exposed to controllers/views. In app code prefer `current_features.enabled?(:feature_name)`; in models check `user.features.include?("feature_name")`.
 - Feature-gated app UI should also guard direct routes with a `before_action` and redirect when disabled.
