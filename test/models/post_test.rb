@@ -93,7 +93,7 @@ class PostTest < ActiveSupport::TestCase
 
     page.update!(published_at: 1.week.from_now)
 
-    assert_not page.pending?
+    assert_not page.scheduled?
     assert page.published_at <= Time.current
   end
 
@@ -102,6 +102,60 @@ class PostTest < ActiveSupport::TestCase
     post = blogs(:joel).posts.create!(title: "scheduled", content: "later", published_at:)
 
     assert_equal published_at.to_time.to_i, post.published_at.to_time.to_i
+  end
+
+  test "scheduling a post queues its release for the publish time" do
+    published_at = 1.week.from_now.change(usec: 0)
+
+    assert_enqueued_with(job: Post::ReleaseJob, at: published_at) do
+      blogs(:joel).posts.create!(title: "scheduled", content: "later", published_at:)
+    end
+  end
+
+  test "rescheduling a post queues its release for the new time" do
+    post = blogs(:joel).posts.create!(title: "scheduled", content: "later", published_at: 1.week.from_now)
+    published_at = 2.weeks.from_now.change(usec: 0)
+
+    assert_enqueued_with(job: Post::ReleaseJob, at: published_at) do
+      post.update!(published_at:)
+    end
+  end
+
+  test "editing a scheduled post queues no further release" do
+    post = blogs(:joel).posts.create!(title: "scheduled", content: "later", published_at: 1.week.from_now)
+
+    assert_no_enqueued_jobs(only: Post::ReleaseJob) do
+      post.update!(title: "still scheduled")
+    end
+  end
+
+  test "releasing a post that has gone live touches its blog" do
+    post = blogs(:joel).posts.create!(title: "scheduled", content: "later", published_at: 1.hour.from_now)
+
+    travel 2.hours do
+      assert_changes -> { post.blog.reload.updated_at } do
+        post.release
+      end
+    end
+  end
+
+  test "releasing a post that is still scheduled or back in draft leaves its blog alone" do
+    scheduled = blogs(:joel).posts.create!(title: "scheduled", content: "later", published_at: 1.day.from_now)
+    draft = blogs(:joel).posts.create!(title: "draft", content: "later", status: :draft, published_at: 1.hour.from_now)
+
+    travel 2.hours do
+      assert_no_changes -> { blogs(:joel).reload.updated_at } do
+        scheduled.release
+        draft.release
+      end
+    end
+  end
+
+  test "a post published now or left as a draft queues no release" do
+    assert_no_enqueued_jobs(only: Post::ReleaseJob) do
+      blogs(:joel).posts.create!(title: "now", content: "now")
+      blogs(:joel).posts.create!(title: "draft", content: "later", status: :draft, published_at: 1.week.from_now)
+    end
   end
 
   test "summary should return truncated text content" do

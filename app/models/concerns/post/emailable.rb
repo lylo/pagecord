@@ -40,7 +40,7 @@ module Post::Emailable
         post? &&
         kept? &&
         published? &&
-        !pending? &&
+        !scheduled? &&
         post_digests.none? &&
         blog.individual? &&
         blog.accepts_subscribers? &&
