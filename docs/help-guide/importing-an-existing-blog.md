@@ -13,7 +13,7 @@ Imports aren't self-serve yet. You send us your export file, we do the work and 
 Most people arrive from one of these:
 
 - **WordPress** – the platform we import from most often, from a standard WXR export. See [moving from WordPress](https://pagecord.com/wordpress-alternative)
-- **Blogger** – from the Atom XML file under Settings → Manage blog → Back up content
+- **Blogger** – from the Atom XML file under Settings → Manage blog → Back up content. See [moving from Blogger](https://pagecord.com/blogger-alternative)
 - **Medium** – from the archive at Settings → Security and apps → Download your information
 - **Substack** – posts *and* your subscriber list, from Settings → Exports
 

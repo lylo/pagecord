@@ -1,0 +1,110 @@
+<%# landing-page: standalone marketing / SEO page (app/views/public), not part of a user's blog %>
+<%= content_for :title do %>
+  A Modern Blogger Alternative for Personal Blogs - Pagecord
+<% end %>
+
+<% content_for :og_image, image_url("social/blogger-alternative.webp") %>
+
+<%= content_for :meta_description do %>
+  A modern Blogger alternative for personal blogs. A clean design, a built-in newsletter and no ads, and the Pagecord concierge moves your posts for you. Free to start.
+<% end %>
+
+<% faqs = [
+  [ "Is Pagecord a good alternative to Blogger?",
+    "For a personal blog, yes. You get posts, pages, a home page, comments, an email newsletter and private analytics, in a clean design that works well on a phone. If you earn money from ads on your blog, Blogger is the better choice." ],
+  [ "Can I import my Blogger blog into Pagecord?",
+    "Yes, and you don't have to do it yourself. In Blogger, go to Settings, then Manage blog, then Back up content, and email the file to the Pagecord concierge at hello@pagecord.com. Your posts, publish dates, labels and images come across, and you check the result before anything is settled." ],
+  [ "Will my old links break?",
+    "No. Each post keeps the slug it had on Blogger, and addresses like /2013/07/my-post.html redirect to the post's new home." ],
+  [ "What happens to my images?",
+    "They are copied into Pagecord, so they no longer depend on your Blogger account. Keep your old blog live until the import is finished, because that's where the images are fetched from." ],
+  [ "Can I keep my domain name?",
+    "Yes. Premium blogs can use a custom domain. Once you're happy with the import, you point your domain at Pagecord. If your blog lives at a blogspot.com address, that address stays with Blogger, so leave a last post there telling readers where you've gone." ],
+  [ "How much does it cost to move?",
+    "Checking the import is free. Keeping it needs Pagecord Premium, which is $#{localised_price} a year or $#{localised_price(:monthly)} a month. There is no separate migration fee." ],
+  [ "What if I change my mind later?",
+    "Export your whole blog as HTML or Markdown whenever you like, including on the free plan. Pagecord is <a href=\"https://github.com/lylo/pagecord\" class=\"home-link\">open source</a> too, so you could even host it yourself." ],
+  [ "Do I need to know how to code?",
+    "No. Pick a theme and start writing. If you like to tinker, there's custom CSS, custom code, an API and a command line tool." ]
+] %>
+
+<script type="application/ld+json">
+<%= raw({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map { |question, answer| { "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: strip_tags(answer) } } }
+}.to_json) %>
+</script>
+
+<div class="md:mt-4 mb-4 md:mb-8 mx-auto max-w-4xl px-4">
+  <h1 class="source-serif font-semibold text-center text-4xl md:text-6xl tracking-tight text-strong">
+    The modern Blogger alternative for personal blogs
+  </h1>
+
+  <div class="md:text-xl text-base leading-relaxed text-body flex flex-col gap-y-4 mt-8 md:mt-12">
+    <p>
+      Blogger made it easy to start a blog, and it still works. But it has barely changed in years, the designs look their age, and there's no way to email your readers when you publish.
+    </p>
+    <p>
+      Pagecord is a personal blog that feels current. Posts, pages, comments, a newsletter and private analytics, in a clean design with no ads.
+    </p>
+    <p>
+      Email your Blogger backup and the Pagecord concierge moves everything across for you. Here's <%= link_to "how moving works", "https://help.pagecord.com/importing-an-existing-blog", class: "home-link" %>.
+    </p>
+    <p>
+      Classic is free forever. Premium is $<%= localised_price %> a year.
+    </p>
+  </div>
+
+  <div class="mt-10 flex flex-col items-center gap-5">
+    <%= render "home/letter" %>
+  </div>
+</div>
+
+<%= render "screenshots" %>
+
+<div class="md:mt-4 mb-4 md:mb-8 mx-auto max-w-4xl px-4">
+  <section class="my-10 md:my-14">
+    <h2 class="source-serif font-semibold text-3xl md:text-4xl tracking-tight text-strong">Your old links keep working</h2>
+    <div class="mt-6 text-base md:text-lg leading-relaxed text-body flex flex-col gap-y-4">
+      <p>
+        Years of posts mean years of links, bookmarks and search results. Every post keeps the slug it had on Blogger, and Pagecord recognises Blogger's addresses, so <span class="font-mono text-sm md:text-base">/2013/07/my-post.html</span> takes readers straight to the same post.
+      </p>
+      <p>
+        Read more about <%= link_to "post URLs", "https://help.pagecord.com/post-urls", class: "home-link" %> and <%= link_to "custom domains", "https://help.pagecord.com/custom-domains", class: "home-link" %>.
+      </p>
+    </div>
+  </section>
+
+  <section class="my-10 md:my-14">
+    <h2 class="source-serif font-semibold text-3xl md:text-4xl tracking-tight text-strong">When Blogger is the better choice</h2>
+    <div class="mt-6 text-base md:text-lg leading-relaxed text-body flex flex-col gap-y-4">
+      <p>
+        Blogger does some things Pagecord doesn't. Stay where you are if you need:
+      </p>
+      <ul class="list-disc ps-6 flex flex-col gap-y-2">
+        <li>Adverts on your blog that pay you</li>
+        <li>Your own domain name without paying for a plan</li>
+        <li>Several authors writing on one blog</li>
+        <li>A template you've built or edited by hand</li>
+      </ul>
+      <p>
+        If none of that is you, and what you want is a good-looking place to write, Pagecord will suit you better.
+      </p>
+    </div>
+  </section>
+
+  <section class="my-10 md:my-14">
+    <h2 class="source-serif font-semibold text-3xl md:text-4xl tracking-tight text-strong">Moving from Blogger FAQ</h2>
+    <div class="mt-6 text-base md:text-lg leading-relaxed text-body flex flex-col gap-y-4">
+      <% faqs.each do |question, answer| %>
+        <h3 class="source-serif font-semibold text-2xl mt-2 text-strong"><%= question %></h3>
+        <p><%= sanitize answer %></p>
+      <% end %>
+    </div>
+  </section>
+</div>
+
+<%= render "home/testimonials" %>
+
+<%= render "landing_cta" %>

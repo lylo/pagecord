@@ -8,6 +8,7 @@ class Public::SitemapsControllerTest < ActionDispatch::IntegrationTest
     assert_includes @response.body, "https://pagecord.com/minimalist-blogging"
     assert_includes @response.body, "https://pagecord.com/indie-blogging-platform"
     assert_includes @response.body, "https://pagecord.com/wordpress-alternative"
+    assert_includes @response.body, "https://pagecord.com/blogger-alternative"
     assert_includes @response.body, "https://pagecord.com/simple-newsletter"
     assert_includes @response.body, "https://pagecord.com/spotlight"
   end
