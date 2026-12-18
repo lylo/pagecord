@@ -22,7 +22,7 @@
     <p class="letter-signature" data-signature-target="output"></p>
 
     <div class="letter-send">
-      <%= render "/shared/turnstile", theme: "auto", appearance: "interaction-only" %>
+      <%= render "/shared/turnstile" %>
       <%= render "letters/send", form: form, label: "Send me a reset link" %>
       <span class="letter-aside"><%= link_to "Never mind, I remember it", login_path(mode: :password) %></span>
     </div>

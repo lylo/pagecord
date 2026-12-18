@@ -19,7 +19,7 @@ class DesignSnapshotsTest < ApplicationSystemTestCase
     ".bio", ".bio p", ".bio a", "header hr",
     ".email-subscriber-form", ".email-form-container", ".subscription-description", ".form-fieldset", ".email-input", ".email-subscriber-form input[type=submit]",
     "article", "article .post-title", "article .post-title a", "article .post-body", ".post-body p", ".post-body a", ".post-body h2", ".post-body blockquote", ".post-body ul", ".post-body li", ".post-body img",
-    "article footer", "article footer a", ".post-actions", ".tags-container", ".tag-link",
+    "article footer", "article footer a", "article footer button", ".post-actions", ".tags-container", ".tag-link",
     ".stream_layout", ".title_layout", ".cards_layout", ".post-stream-item", ".posts-titles", ".year-header", ".post-row", ".post-row time", ".post-row a",
     ".post-card", ".post-card-link", ".post-card-content", ".post-card-title", ".post-card-meta", ".post-card-image img",
     "footer.blog-footer", ".custom-footer", "#brand", "#brand svg"

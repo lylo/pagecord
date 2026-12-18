@@ -673,6 +673,8 @@ footer.blog-footer #brand svg {
       a,
       .comment-link-form,
       .comment-link,
+      .reply-by-email-form,
+      .reply-by-email,
       .upvote-form,
       .upvote {
         display: flex;
@@ -706,13 +708,6 @@ footer.blog-footer #brand svg {
 
     .button {
       font-size: 0.875em;
-    }
-
-    a.btn-cancel {
-      display: inline-flex;
-      align-items: center;
-      font-weight: 500;
-      color: inherit;
     }
 
     input[type="text"],
@@ -847,8 +842,7 @@ footer.blog-footer #brand svg {
   }
 }
 
-.contact-form,
-.reply-form {
+.contact-form {
   width: 100%;
   max-width: var(--content-width-standard);
   margin-inline: auto;
@@ -877,8 +871,8 @@ footer.blog-footer #brand svg {
   }
 }
 
-/* The shared .form styles are built for full-page contact and reply forms.
-   A comment box sits inside a thread and has to be much tighter. */
+/* The shared .form styles suit the full-page contact form. Forms under a post
+   are tighter. */
 .comment-form {
   padding-block: 1.375rem;
 
@@ -993,19 +987,6 @@ turbo-frame > .comment:first-child {
 
   &:hover {
     opacity: 0.75;
-  }
-}
-
-.reply-sent {
-  padding-block-end: 1.5rem;
-
-  input[type="submit"] {
-    background-color: var(--color-bg-elevated);
-    color: var(--color-text-muted);
-
-    &:hover {
-      color: var(--color-text);
-    }
   }
 }
 

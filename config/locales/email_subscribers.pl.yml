@@ -46,8 +46,8 @@ pl:
       previous: "Poprzedni"
       next: "Następny"
   replies:
+    heading: "Odpowiedz e-mailem"
     form:
       subject_label: "Temat"
-      cancel_link: "Anuluj"
     mailer:
       intro: "Hurra! Ktoś odpowiedział na Twój wpis"

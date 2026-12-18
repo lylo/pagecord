@@ -23,6 +23,7 @@ class Blogs::Posts::CommentsControllerTest < ActionDispatch::IntegrationTest
   test "the post page shows nothing when the thread was never open" do
     @post.comments.destroy_all
     @post.close_comments!
+    @post.blog.update!(reply_by_email: false)
 
     get blog_post_path(@post.slug)
 
@@ -249,12 +250,5 @@ class Blogs::Posts::CommentsControllerTest < ActionDispatch::IntegrationTest
         form_token: post.signed_id(purpose: :comment_form),
         rendered_at: signed_rendered_at(10.seconds.ago)
       }
-    end
-
-    def with_turnstile_enabled
-      ENV["TURNSTILE_ENABLED"] = "true"
-      yield
-    ensure
-      ENV.delete("TURNSTILE_ENABLED")
     end
 end

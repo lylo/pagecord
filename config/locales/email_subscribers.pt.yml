@@ -46,8 +46,8 @@ pt:
       previous: "Anterior"
       next: "Seguinte"
   replies:
+    heading: "Responder por e-mail"
     form:
       subject_label: "Assunto"
-      cancel_link: "Cancelar"
     mailer:
       intro: "Oba! Alguém respondeu ao seu post"

@@ -46,8 +46,8 @@ de:
       previous: "Zurück"
       next: "Weiter"
   replies:
+    heading: "Per E-Mail antworten"
     form:
       subject_label: "Betreff"
-      cancel_link: "Abbrechen"
     mailer:
       intro: "Toll! Jemand hat auf deinen Beitrag geantwortet"

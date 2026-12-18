@@ -46,8 +46,8 @@ ja:
       previous: "前の記事"
       next: "次の記事"
   replies:
+    heading: "メールで返信"
     form:
       subject_label: "件名"
-      cancel_link: "キャンセル"
     mailer:
       intro: "投稿に返信がありました"

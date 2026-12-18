@@ -38,6 +38,7 @@ hr { border: revert; margin-block: 1em; }
 article footer { justify-content: flex-start; gap: 0.5em; font-size: revert; }
 article footer .post-actions::before { content: "\00b7"; }
 article footer .comment-link,
+article footer .reply-by-email,
 article footer .upvote { color: LinkText; }
 .icon { width: 1em; height: 1em; }
 .post-navigation { font-size: revert; }
@@ -81,7 +82,7 @@ article footer .upvote { color: LinkText; }
 /* Forms – old-school browser defaults */
 .form { padding: 0; background: transparent; border-radius: 0; }
 .form-container { padding: 0; }
-.contact-form, .reply-form { max-width: 80ch; margin-inline: auto; }
+.contact-form { max-width: 80ch; margin-inline: auto; }
 
 .blog input[type="text"],
 .blog input[type="email"],

@@ -407,7 +407,6 @@ article a.post-date:hover {
 /* Forms and comments sit on white sheets, with filled fields and no borders */
 
 .contact-form,
-.reply-form,
 .comments {
   max-width: none;
   padding: 2.25rem 3.25rem;
@@ -458,7 +457,7 @@ article .contact-form,
   color: var(--color-text-muted);
 }
 
-.blog :is(.contact-form, .reply-form, .comment-form) :is(input[type="text"], input[type="email"], input[type="url"], textarea) {
+.blog :is(.contact-form, .comment-form) :is(input[type="text"], input[type="email"], input[type="url"], textarea) {
   padding: 0.75rem 1rem;
   background: var(--color-bg-subtle);
   border: 1px solid transparent;
@@ -466,23 +465,15 @@ article .contact-form,
   transition: border-color 200ms, background-color 200ms;
 }
 
-.blog :is(.contact-form, .reply-form, .comment-form) :is(input[type="text"], input[type="email"], input[type="url"], textarea):focus {
+.blog :is(.contact-form, .comment-form) :is(input[type="text"], input[type="email"], input[type="url"], textarea):focus {
   background: var(--card);
   border-color: var(--color-border-strong);
 }
 
-.blog :is(.contact-form, .reply-form, .comment-form) input[type="submit"] {
+.blog :is(.contact-form, .comment-form) input[type="submit"] {
   padding: 0.65rem 1.5rem;
   border-radius: 9999px;
   font-weight: 600;
-}
-
-.blog .form a.btn-cancel {
-  color: var(--color-text-muted);
-}
-
-.blog .form a.btn-cancel:hover {
-  color: var(--color-text-heading);
 }
 
 .comment-by-author {
@@ -550,7 +541,6 @@ article .contact-form,
   [data-page-type="post"] article.post,
   article.page,
   .contact-form,
-  .reply-form,
   .comments {
     padding: 1.75rem 1.375rem;
     border-radius: 1.25rem;

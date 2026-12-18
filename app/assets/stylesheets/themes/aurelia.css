@@ -108,9 +108,11 @@ a:hover {
 footer a,
 .post-navigation-link { text-decoration: none; }
 footer .comment-link,
+footer .reply-by-email,
 footer .upvote { color: var(--color-text); }
 footer a:hover,
 footer .comment-link:hover,
+footer .reply-by-email:hover,
 footer .upvote:hover,
 .post-navigation-link:hover {
   color: var(--color-accent);

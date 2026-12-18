@@ -1,59 +1,66 @@
-<% content_for :robots_meta do %>
-  <meta name="robots" content="noindex, nofollow">
-<% end %>
+<%= turbo_frame_tag comments_frame_id(@post) do %>
+  <div class="comments">
+    <h2 class="comments-heading"><%= t("replies.heading") %></h2>
 
-<%= render "blogs/header", hide_email_form: true, hide_bio: true %>
+    <% if @notice %>
+      <p class="form comment-notice"><%= @notice %></p>
+    <% end %>
 
-<div class="form reply-form">
-<%= form_with model: [@post, @reply],
-          url: post_replies_path(@post),
-          method: :post,
-          scope: :reply,
-          data: { turbo: false, controller: "form-nonce", action: "focusin->form-nonce#prepare", form_nonce_url_value: blog_form_nonce_path },
-          class: "form-container" do |form| %>
+    <% if @reply.persisted? %>
+      <p class="form comment-notice"><%= t("email_form.success_message") %></p>
+    <% else %>
+      <div class="form comment-form">
+      <%= form_with model: [@post, @reply],
+                url: post_replies_path(@post),
+                method: :post,
+                scope: :reply,
+                data: { controller: "form-nonce", action: "focusin->form-nonce#prepare", form_nonce_url_value: blog_form_nonce_path },
+                class: "form-container" do |form| %>
 
-  <%= hidden_field_tag :form_token, @form_token %>
-  <%= render "/shared/spam_prevention" %>
+        <%= hidden_field_tag :form_token, @post.signed_id(purpose: :reply_form) %>
+        <%= render "/shared/spam_prevention" %>
 
-  <div class="form-row">
-    <div class="form-field">
-      <%= form.label :name, t('email_form.form.name_label') %>
-      <%= form.text_field :name, required: true, autofocus: true %>
-      <% if @reply.errors[:name].any? %>
-        <span class="form-error"><%= @reply.errors.full_messages_for(:name).first %></span>
+        <div class="form-row">
+          <div class="form-field">
+            <%= form.label :name, t("email_form.form.name_label") %>
+            <%= form.text_field :name, required: true, autofocus: true %>
+            <% if @reply.errors[:name].any? %>
+              <span class="form-error"><%= @reply.errors.full_messages_for(:name).first %></span>
+            <% end %>
+          </div>
+
+          <div class="form-field">
+            <%= form.label :email, t("email_form.form.email_label") %>
+            <%= form.email_field :email, required: true, pattern: ".+@.+\\..+" %>
+            <% if @reply.errors[:email].any? %>
+              <span class="form-error"><%= @reply.errors.full_messages_for(:email).first %></span>
+            <% end %>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <%= form.label :subject, t("replies.form.subject_label") %>
+          <%= form.text_field :subject, required: true %>
+          <% if @reply.errors[:subject].any? %>
+            <span class="form-error"><%= @reply.errors.full_messages_for(:subject).first %></span>
+          <% end %>
+        </div>
+
+        <div class="form-field">
+          <%= form.label :message, t("email_form.form.message_label") %>
+          <%= form.text_area :message, rows: 6, required: true, class: "autogrow" %>
+          <% if @reply.errors[:message].any? %>
+            <span class="form-error"><%= @reply.errors.full_messages_for(:message).first %></span>
+          <% end %>
+        </div>
+
+        <%= render "/shared/turnstile" %>
+
+        <div class="form-actions">
+          <%= form.submit t("email_form.form.submit_button"), class: "button" %>
+        </div>
       <% end %>
-    </div>
-
-    <div class="form-field">
-      <%= form.label :email, t('email_form.form.email_label') %>
-      <%= form.email_field :email, required: true, pattern: ".+@.+\\..+" %>
-      <% if @reply.errors[:email].any? %>
-        <span class="form-error"><%= @reply.errors.full_messages_for(:email).first %></span>
-      <% end %>
-    </div>
-  </div>
-
-  <div class="form-field">
-    <%= form.label :subject, t('replies.form.subject_label') %>
-    <%= form.text_field :subject, required: true %>
-    <% if @reply.errors[:subject].any? %>
-      <span class="form-error"><%= @reply.errors.full_messages_for(:subject).first %></span>
+      </div>
     <% end %>
   </div>
-
-  <div class="form-field">
-    <%= form.label :message, t('email_form.form.message_label') %>
-    <%= form.text_area :message, rows: 6, required: true, class: "autogrow" %>
-    <% if @reply.errors[:message].any? %>
-      <span class="form-error"><%= @reply.errors.full_messages_for(:message).first %></span>
-    <% end %>
-  </div>
-
-  <%= render "/shared/turnstile" %>
-
-  <div class="form-actions">
-    <%= form.submit t('email_form.form.submit_button'), class: "button" %>
-    <%= link_to t('replies.form.cancel_link'), post_path(@post), class: "button btn-cancel" %>
-  </div>
 <% end %>
-</div>
