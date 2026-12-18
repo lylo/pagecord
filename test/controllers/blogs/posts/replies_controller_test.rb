@@ -28,6 +28,13 @@ class Blogs::Posts::RepliesControllerTest < ActionDispatch::IntegrationTest
     assert_select "textarea#reply_message.autogrow"
   end
 
+  test "a malformed render time gets a fresh form" do
+    get new_post_reply_path(@post, rendered_at: [ "x" ]), headers: { "Turbo-Frame" => comments_frame_id(@post) }
+
+    assert_response :success
+    assert_select "input[name=rendered_at]"
+  end
+
   test "the reply form outside the frame goes to the post" do
     get new_post_reply_path(@post)
 
