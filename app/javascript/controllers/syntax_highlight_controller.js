@@ -1,8 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
-import { highlightCode } from "lexxy"
 
 export default class extends Controller {
-  connect() {
-    highlightCode()
+  async connect() {
+    if (this.element.querySelector("pre[data-language]")) {
+      const { highlightCode } = await import("lexxy")
+      highlightCode(this.element)
+    }
   }
 }
