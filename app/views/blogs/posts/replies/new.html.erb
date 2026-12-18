@@ -6,9 +6,9 @@
       <p class="form comment-notice"><%= @notice %></p>
     <% end %>
 
-    <% if @reply&.persisted? %>
+    <% if @reply.persisted? %>
       <p class="form comment-notice"><%= t("email_form.success_message") %></p>
-    <% elsif @reply %>
+    <% else %>
       <div class="form comment-form">
       <%= form_with model: [@post, @reply],
                 url: post_replies_path(@post),
