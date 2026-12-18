@@ -46,6 +46,7 @@ fi:
       previous: "Edellinen"
       next: "Seuraava"
   replies:
+    heading: "Vastaa sähköpostitse"
     form:
       subject_label: "Aihe"
       cancel_link: "Peruuta"
