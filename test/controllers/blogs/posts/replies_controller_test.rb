@@ -28,12 +28,10 @@ class Blogs::Posts::RepliesControllerTest < ActionDispatch::IntegrationTest
     assert_select "textarea#reply_message.autogrow"
   end
 
-  test "the reply form outside the frame is a page of its own" do
+  test "the reply form outside the frame goes to the post" do
     get new_post_reply_path(@post)
 
-    assert_response :success
-    assert_select "meta[name=robots][content=?]", "noindex, nofollow"
-    assert_select "body turbo-frame##{comments_frame_id(@post)} form[action=?]", post_replies_path(@post)
+    assert_redirected_to blog_post_path(@post.slug)
   end
 
   test "a deleted post has no reply form" do
@@ -47,7 +45,7 @@ class Blogs::Posts::RepliesControllerTest < ActionDispatch::IntegrationTest
   test "should get new reply form for custom domain" do
     post = posts(:four)
 
-    get new_post_reply_url(post, host: post.blog.custom_domain)
+    get new_post_reply_url(post, host: post.blog.custom_domain), headers: { "Turbo-Frame" => comments_frame_id(post) }
 
     assert_response :success
     assert_select "form[action=?]", post_replies_path(post)

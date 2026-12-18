@@ -1,7 +1,7 @@
 class Blogs::Posts::RepliesController < Blogs::BaseController
   include SpamPrevention
 
-  layout -> { turbo_frame_request? ? false : "blog" }
+  layout false
 
   rate_limit to: 10, within: 1.hour, only: [ :create ], name: "reply-create"
   rate_limit to: 20, within: 1.minute, only: [ :new ], name: "reply-new"
@@ -12,6 +12,8 @@ class Blogs::Posts::RepliesController < Blogs::BaseController
   before_action :form_nonce_check, :form_token_check, only: [ :create ]
 
   def new
+    return redirect_to helpers.post_path(@post) unless turbo_frame_request?
+
     @reply = @post.replies.new(subject: "Re: #{@post.display_title}")
   end
 
