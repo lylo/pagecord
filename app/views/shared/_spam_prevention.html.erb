@@ -1,4 +1,4 @@
 <% verifier = Rails.application.message_verifier(:spam_prevention) %>
-<%= hidden_field_tag :rendered_at, verifier.generate(verifier.verified(params[:rendered_at]) || Time.current.to_i) %>
+<%= hidden_field_tag :rendered_at, verifier.generate(verifier.verified(params[:rendered_at].to_s) || Time.current.to_i) %>
 <!-- Please confirm your email address in the field below -->
 <%= text_field_tag :email_confirmation, nil, class: "hidden" %>
