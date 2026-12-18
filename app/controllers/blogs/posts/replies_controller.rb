@@ -29,7 +29,7 @@ class Blogs::Posts::RepliesController < Blogs::BaseController
     end
 
     def reply_params
-      params.require(:reply).permit(:name, :email, :subject, :message)
+      params.expect(reply: [ :name, :email, :subject, :message ])
     end
 
     def load_post
@@ -52,32 +52,23 @@ class Blogs::Posts::RepliesController < Blogs::BaseController
       render_notice t("comments.rejected"), status: :unprocessable_entity
     end
 
-    # These two are usually a real person, so the form comes back with what
-    # they wrote.
-    def reject_turnstile
-      render_notice t("comments.rejected"), status: :unprocessable_entity, keep_reply: true
-    end
-
-    def reject_stale_form
-      render_notice t("email_form.stale_form_message"), status: :unprocessable_entity, keep_reply: true
-    end
-
     def render_too_many_requests
-      if request.get?
-        head :too_many_requests
-      else
+      if request.post?
         render_notice t("email_form.rate_limit_message"), status: :too_many_requests
+      else
+        head :too_many_requests
       end
     end
 
-    # The spam checks and rate limits run before load_post.
-    def render_notice(notice, status:, keep_reply: false)
+    # The form comes back with what the reader wrote. The spam checks and rate
+    # limits run before load_post.
+    def render_notice(notice, status:)
       load_post
       ensure_replies_accepted
       return if performed?
 
       @notice = notice
-      @reply = @post.replies.new(reply_params) if keep_reply
+      @reply = @post.replies.new(reply_params)
       render :new, status: status
     end
 end

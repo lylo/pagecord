@@ -94,7 +94,24 @@ class Blogs::Posts::RepliesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_select "turbo-frame##{comments_frame_id(@post)} .comment-notice", text: I18n.t("comments.rejected")
-    assert_select "form", count: 0
+  end
+
+  test "a rejected reply with a malformed body is a bad request" do
+    post post_replies_path(@post), params: { reply: "malformed", email_confirmation: "test@test.com" }
+
+    assert_response :bad_request
+  end
+
+  test "a reply sent without the form nonce comes back with its message" do
+    cookies.delete(SpamPrevention::FORM_NONCE_COOKIE)
+
+    assert_no_difference("Post::Reply.count") do
+      post post_replies_path(@post), params: reply_params.merge(spam_prevention_params(@post))
+    end
+
+    assert_response :unprocessable_entity
+    assert_select ".comment-notice", text: I18n.t("comments.rejected")
+    assert_select "turbo-frame##{comments_frame_id(@post)} textarea#reply_message", text: "This is a test message."
   end
 
   test "a rejected reply to a blog without reply by email is not found" do
