@@ -161,6 +161,19 @@ class Blogs::PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".post-card-summary img", count: 0
   end
 
+  test "cards layout should lazy-load every card image but the first" do
+    @blog.cards_layout!
+    blob = ActiveStorage::Blob.create_and_upload!(io: file_fixture("tiny.jpg").open, filename: "tiny.jpg", content_type: "image/jpeg")
+    posts(:one).open_graph_image.attach(blob)
+    posts(:two).open_graph_image.attach(blob)
+
+    get blog_posts_path
+
+    assert_select ".post-card-image img", count: 2
+    assert_select ".post-card:first-child .post-card-image img:not([loading])"
+    assert_select ".post-card-image img[loading=lazy]", count: 1
+  end
+
   test "cards layout should render a video preview for video-only posts" do
     @blog.cards_layout!
     blob = ActiveStorage::Blob.create_and_upload!(
