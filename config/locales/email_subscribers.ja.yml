@@ -49,6 +49,5 @@ ja:
     heading: "メールで返信"
     form:
       subject_label: "件名"
-      cancel_link: "キャンセル"
     mailer:
       intro: "投稿に返信がありました"
