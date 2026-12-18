@@ -60,8 +60,7 @@ class Blogs::Posts::CommentsController < Blogs::BaseController
       :comment_form
     end
 
-    # 422 is the one non-2xx status Turbo renders back into a frame. load_post
-    # is called here because the spam checks run before it.
+    # The spam checks run before load_post.
     def reject_submission
       load_post
       ensure_comments_visible
