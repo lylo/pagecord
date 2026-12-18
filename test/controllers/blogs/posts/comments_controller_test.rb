@@ -23,6 +23,7 @@ class Blogs::Posts::CommentsControllerTest < ActionDispatch::IntegrationTest
   test "the post page shows nothing when the thread was never open" do
     @post.comments.destroy_all
     @post.close_comments!
+    @post.blog.update!(reply_by_email: false)
 
     get blog_post_path(@post.slug)
 

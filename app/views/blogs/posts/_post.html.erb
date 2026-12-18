@@ -1,4 +1,4 @@
-<% cache_if(post.post?, [post, @blog.updated_at, local_assigns[:excerpt], @blog.accepts_comments?]) do %>
+<% cache_if(post.post?, [post, @blog.updated_at, local_assigns[:excerpt], @blog.accepts_comments?, @blog.accepts_replies?]) do %>
   <article class="<%= token_list(post.page? ? "page" : "post", "h-entry", "link-post": post.link_url?) %>">
     <%= render "blogs/posts/post_title", post: post %>
 
@@ -7,7 +7,7 @@
     <%= render "blogs/posts/post_footer", post: post if post.post? %>
   </article>
 
-  <% if post.post? && @blog.accepts_comments? && post.comments_visible? %>
+  <% if post.post? && (@blog.accepts_replies? || (@blog.accepts_comments? && post.comments_visible?)) %>
     <%= turbo_frame_tag comments_frame_id(post), autoscroll: true, data: { autoscroll_block: "nearest", autoscroll_behavior: "smooth" } %>
   <% end %>
 <% end %>

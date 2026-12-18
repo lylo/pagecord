@@ -28,10 +28,12 @@
       <% end %>
 
       <% if reply_enabled %>
-        <%= link_to new_post_reply_path(post),
+        <%= button_to new_post_reply_path(post),
+                  method: :get,
                   title: "Reply to this post via email",
                   aria: { label: "Reply to this post via email" },
-                  rel: "nofollow",
+                  form: { data: { turbo_frame: comments_frame_id(post) } },
+                  form_class: "reply-by-email-form",
                   class: "reply-by-email" do %>
           <%= inline_svg_tag "icons/reply.svg", class: "icon" %>
         <% end %>
