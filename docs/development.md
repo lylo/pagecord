@@ -222,7 +222,7 @@ Copy the production logs into the repo's `log/` directory, then run any of the t
 scp 'pagecord:pagecord/current/log/production.log*' log/
 ```
 
-The parser reads every `production.log*` file, including rotated `.gz`, so this gives you the full retained window (about three days). Rotation maps as `production.log` (today), `production.log.1.gz` (yesterday), and so on, so grab a single file if you only need one day.
+The parser reads every `production.log*` file, including rotated `.gz`, so this gives you the full retained window (30 days, around 750 MB compressed). The log rotates daily and at 200 MB, so a day usually spans two files: `production.log` is the newest, then `production.log.1.gz` and so on, so grab the first few if you only need recent days.
 
 ## More info
 
