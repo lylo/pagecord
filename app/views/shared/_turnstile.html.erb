@@ -1,4 +1,3 @@
-<%# locals: (theme: "light", appearance: "always") %>
 <% if turnstile_enabled? %>
 <div class="turnstile-widget">
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
@@ -8,8 +7,8 @@
     <% if Rails.env.test? %>
     data-action="test"
     <% end %>
-    data-theme="<%= theme %>"
-    data-appearance="<%= appearance %>">
+    data-theme="auto"
+    data-appearance="interaction-only">
   </div>
 </div>
 <% end %>
