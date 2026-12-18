@@ -406,7 +406,7 @@ Or remove the icon entirely and just have text:
   content: "Reply";
 }
 
-a.reply-by-email .icon {
+.reply-by-email .icon {
   display: none;
 }
 ```
