@@ -49,6 +49,5 @@ id:
     heading: "Balas lewat email"
     form:
       subject_label: "Subjek"
-      cancel_link: "Batal"
     mailer:
       intro: "Asyik! Seseorang menanggapi posmu"

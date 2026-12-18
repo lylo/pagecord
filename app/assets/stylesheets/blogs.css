@@ -710,13 +710,6 @@ footer.blog-footer #brand svg {
       font-size: 0.875em;
     }
 
-    a.btn-cancel {
-      display: inline-flex;
-      align-items: center;
-      font-weight: 500;
-      color: inherit;
-    }
-
     input[type="text"],
     input[type="email"],
     input[type="password"],

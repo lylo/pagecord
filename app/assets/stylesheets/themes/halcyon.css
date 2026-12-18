@@ -476,14 +476,6 @@ article .contact-form,
   font-weight: 600;
 }
 
-.blog .form a.btn-cancel {
-  color: var(--color-text-muted);
-}
-
-.blog .form a.btn-cancel:hover {
-  color: var(--color-text-heading);
-}
-
 .comment-by-author {
   border-radius: 0 0.75rem 0.75rem 0;
 }

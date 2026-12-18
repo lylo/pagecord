@@ -49,6 +49,5 @@ fi:
     heading: "Vastaa sähköpostitse"
     form:
       subject_label: "Aihe"
-      cancel_link: "Peruuta"
     mailer:
       intro: "Hienoa! Joku vastasi julkaisuusi"

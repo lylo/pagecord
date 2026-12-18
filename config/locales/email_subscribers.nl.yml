@@ -49,6 +49,5 @@ nl:
     heading: "Reageren per e-mail"
     form:
       subject_label: "Onderwerp"
-      cancel_link: "Annuleren"
     mailer:
       intro: "Joepie! Iemand heeft op je bericht gereageerd"

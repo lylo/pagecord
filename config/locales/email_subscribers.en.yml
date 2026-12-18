@@ -50,6 +50,5 @@ en:
     heading: "Reply by email"
     form:
       subject_label: "Subject"
-      cancel_link: "Cancel"
     mailer:
       intro: "Yay! Somebody replied to your post"
