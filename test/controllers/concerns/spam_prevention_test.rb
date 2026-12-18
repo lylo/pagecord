@@ -47,13 +47,6 @@ class SpamPreventionTest < ActionDispatch::IntegrationTest
 
   private
 
-    def with_turnstile_enabled
-      ENV["TURNSTILE_ENABLED"] = "true"
-      yield
-    ensure
-      ENV.delete("TURNSTILE_ENABLED")
-    end
-
     def signup_params(email: "test@example.com")
       {
         user: { email: email, blogs_attributes: [ { subdomain: "testuser" } ] },

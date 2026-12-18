@@ -251,11 +251,4 @@ class Blogs::Posts::CommentsControllerTest < ActionDispatch::IntegrationTest
         rendered_at: signed_rendered_at(10.seconds.ago)
       }
     end
-
-    def with_turnstile_enabled
-      ENV["TURNSTILE_ENABLED"] = "true"
-      yield
-    ensure
-      ENV.delete("TURNSTILE_ENABLED")
-    end
 end
