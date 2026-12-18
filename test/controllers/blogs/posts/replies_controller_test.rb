@@ -10,6 +10,8 @@ class Blogs::Posts::RepliesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the post page opens the reply form in the comments frame" do
+    @post.blog.update!(comments_enabled: false)
+
     get blog_post_path(@post.slug)
 
     assert_response :success
@@ -91,7 +93,48 @@ class Blogs::Posts::RepliesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_entity
-    assert_select "turbo-frame##{comments_frame_id(@post)} .comment-notice", text: I18n.t("email_form.error_message")
+    assert_select "turbo-frame##{comments_frame_id(@post)} .comment-notice", text: I18n.t("comments.rejected")
+    assert_select "form", count: 0
+  end
+
+  test "a rejected reply to a blog without reply by email is not found" do
+    @post.blog.update!(reply_by_email: false)
+
+    post post_replies_path(@post), params: reply_params.merge(email_confirmation: "test@test.com")
+
+    assert_response :not_found
+  end
+
+  test "a reply that fails Turnstile comes back with its message" do
+    with_turnstile_enabled do
+      Turnstile.stubs(:verify?).returns(false)
+
+      assert_no_difference("Post::Reply.count") do
+        post post_replies_path(@post), params: reply_params.merge(spam_prevention_params(@post))
+      end
+    end
+
+    assert_response :unprocessable_entity
+    assert_select ".comment-notice", text: I18n.t("comments.rejected")
+    assert_select "turbo-frame##{comments_frame_id(@post)} textarea#reply_message", text: "This is a test message."
+  end
+
+  test "a rate limited reply still returns a usable frame" do
+    Blogs::Posts::RepliesController.any_instance.stubs(:create).raises(ActionController::TooManyRequests)
+
+    post post_replies_path(@post), params: reply_params.merge(spam_prevention_params(@post))
+
+    assert_response :too_many_requests
+    assert_select "turbo-frame##{comments_frame_id(@post)} .comment-notice", text: I18n.t("email_form.rate_limit_message")
+  end
+
+  test "a rate limited request for the form gets no body" do
+    Blogs::Posts::RepliesController.any_instance.stubs(:new).raises(ActionController::TooManyRequests)
+
+    get new_post_reply_path(@post)
+
+    assert_response :too_many_requests
+    assert_empty response.body
   end
 
   test "should not serve the reply form for a lapsed subscriber" do

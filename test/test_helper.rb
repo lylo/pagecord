@@ -31,5 +31,12 @@ module ActiveSupport
     def signed_rendered_at(time = 6.seconds.ago)
       Rails.application.message_verifier(:spam_prevention).generate(time.to_i)
     end
+
+    def with_turnstile_enabled
+      ENV["TURNSTILE_ENABLED"] = "true"
+      yield
+    ensure
+      ENV.delete("TURNSTILE_ENABLED")
+    end
   end
 end

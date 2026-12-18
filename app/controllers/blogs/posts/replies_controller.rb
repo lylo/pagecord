@@ -33,7 +33,7 @@ class Blogs::Posts::RepliesController < Blogs::BaseController
     end
 
     def load_post
-      @post = @blog.posts.kept.published.released.with_rich_text_content.find_by!(token: params[:post_token])
+      @post ||= @blog.posts.kept.published.released.with_rich_text_content.find_by!(token: params[:post_token])
     end
 
     def ensure_replies_accepted
@@ -48,15 +48,36 @@ class Blogs::Posts::RepliesController < Blogs::BaseController
       :reply_form
     end
 
-    # 422 is the one non-2xx status Turbo renders back into a frame. load_post
-    # is called here because the spam checks run before it.
     def reject_submission
-      load_post
-      @rejected = true
-      render :new, status: :unprocessable_entity
+      render_notice t("comments.rejected"), status: :unprocessable_entity
+    end
+
+    # These two are usually a real person, so the form comes back with what
+    # they wrote.
+    def reject_turnstile
+      render_notice t("comments.rejected"), status: :unprocessable_entity, keep_reply: true
+    end
+
+    def reject_stale_form
+      render_notice t("email_form.stale_form_message"), status: :unprocessable_entity, keep_reply: true
     end
 
     def render_too_many_requests
-      reject_submission
+      if request.get?
+        head :too_many_requests
+      else
+        render_notice t("email_form.rate_limit_message"), status: :too_many_requests
+      end
+    end
+
+    # The spam checks and rate limits run before load_post.
+    def render_notice(notice, status:, keep_reply: false)
+      load_post
+      ensure_replies_accepted
+      return if performed?
+
+      @notice = notice
+      @reply = @post.replies.new(reply_params) if keep_reply
+      render :new, status: status
     end
 end
