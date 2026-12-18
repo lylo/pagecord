@@ -21,10 +21,16 @@ class Blogs::Posts::RepliesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should get new reply form" do
-    get new_post_reply_path(@post)
+    get new_post_reply_path(@post), headers: frame_headers(@post)
     assert_response :success
     assert_select "turbo-frame##{comments_frame_id(@post)} form[action=?]", post_replies_path(@post)
     assert_select "textarea#reply_message.autogrow"
+  end
+
+  test "the reply form outside the frame goes to the post" do
+    get new_post_reply_path(@post)
+
+    assert_redirected_to blog_post_path(@post.slug)
   end
 
   test "a deleted post has no reply form" do
@@ -38,7 +44,7 @@ class Blogs::Posts::RepliesControllerTest < ActionDispatch::IntegrationTest
   test "should get new reply form for custom domain" do
     post = posts(:four)
 
-    get new_post_reply_url(post, host: post.blog.custom_domain)
+    get new_post_reply_url(post, host: post.blog.custom_domain), headers: frame_headers(post)
 
     assert_response :success
     assert_select "form[action=?]", post_replies_path(post)
@@ -102,7 +108,14 @@ class Blogs::Posts::RepliesControllerTest < ActionDispatch::IntegrationTest
     assert_response :bad_request
   end
 
+  test "a reply with a malformed body is a bad request" do
+    post post_replies_path(@post), params: spam_prevention_params(@post).merge(reply: "malformed")
+
+    assert_response :bad_request
+  end
+
   test "a reply sent without the form nonce comes back with its message" do
+    freeze_time
     cookies.delete(SpamPrevention::FORM_NONCE_COOKIE)
 
     assert_no_difference("Post::Reply.count") do
@@ -112,6 +125,7 @@ class Blogs::Posts::RepliesControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_select ".comment-notice", text: I18n.t("comments.rejected")
     assert_select "turbo-frame##{comments_frame_id(@post)} textarea#reply_message", text: "This is a test message."
+    assert_equal 10.seconds.ago.to_i, rendered_at(css_select("input[name=rendered_at]").first["value"])
   end
 
   test "a rejected reply to a blog without reply by email is not found" do
@@ -175,6 +189,14 @@ class Blogs::Posts::RepliesControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+    def frame_headers(post)
+      { "Turbo-Frame" => comments_frame_id(post) }
+    end
+
+    def rendered_at(signed)
+      Rails.application.message_verifier(:spam_prevention).verified(signed)
+    end
 
     def reply_params
       {

@@ -12,6 +12,8 @@ class Blogs::Posts::RepliesController < Blogs::BaseController
   before_action :form_nonce_check, :form_token_check, only: [ :create ]
 
   def new
+    return redirect_to helpers.post_path(@post) unless turbo_frame_request?
+
     @reply = @post.replies.new(subject: "Re: #{@post.display_title}")
   end
 
@@ -25,7 +27,7 @@ class Blogs::Posts::RepliesController < Blogs::BaseController
   private
 
     def submitted_email
-      params.dig(:reply, :email)
+      reply_params[:email]
     end
 
     def reply_params
@@ -60,8 +62,7 @@ class Blogs::Posts::RepliesController < Blogs::BaseController
       end
     end
 
-    # The form comes back with what the reader wrote. The spam checks and rate
-    # limits run before load_post.
+    # The spam checks and rate limits run before load_post.
     def render_notice(notice, status:)
       load_post
       ensure_replies_accepted
