@@ -41,7 +41,7 @@
     </div>
 
     <div class="letter-send">
-      <%= render "/shared/turnstile", theme: "auto", appearance: "interaction-only" %>
+      <%= render "/shared/turnstile" %>
       <%= render "letters/send", form: form, label: "Send my letter" %>
       <span>We'll email you a link to sign in.</span>
       <span>By signing up you agree to our <%= link_to "Terms", terms_path %> and <%= link_to "Privacy Policy", privacy_path %>.</span>
