@@ -314,9 +314,7 @@ Rails.application.routes.draw do
 
     resources :posts, only: [], param: :token do
       resources :upvotes, only: [ :create ], module: "blogs/posts"
-      resources :replies, only: [ :new, :create ], module: "blogs/posts" do
-        get :sent, on: :collection
-      end
+      resources :replies, only: [ :new, :create ], module: "blogs/posts"
       resources :comments, only: [ :index, :create ], module: "blogs/posts"
     end
 

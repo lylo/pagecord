@@ -38,6 +38,7 @@ hr { border: revert; margin-block: 1em; }
 article footer { justify-content: flex-start; gap: 0.5em; font-size: revert; }
 article footer .post-actions::before { content: "\00b7"; }
 article footer .comment-link,
+article footer .reply-by-email,
 article footer .upvote { color: LinkText; }
 .icon { width: 1em; height: 1em; }
 .post-navigation { font-size: revert; }

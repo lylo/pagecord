@@ -1630,7 +1630,7 @@ class Blogs::PostsControllerTest < ActionDispatch::IntegrationTest
 
     get blog_post_path(blog.posts.visible.first.slug)
 
-    assert_select "a.reply-by-email", count: 0
+    assert_select ".reply-by-email", count: 0
   end
 
   test "should render the custom footer for a lapsed subscriber" do
