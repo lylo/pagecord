@@ -1,11 +1,3 @@
-<% unless turbo_frame_request? %>
-  <% content_for :robots_meta do %>
-    <meta name="robots" content="noindex, nofollow">
-  <% end %>
-
-  <%= render "blogs/header", hide_email_form: true, hide_bio: true %>
-<% end %>
-
 <%= turbo_frame_tag comments_frame_id(@post) do %>
   <div class="comments">
     <h2 class="comments-heading"><%= t("replies.heading") %></h2>
