@@ -46,6 +46,7 @@ nl:
       previous: "Vorige"
       next: "Volgende"
   replies:
+    heading: "Reageren per e-mail"
     form:
       subject_label: "Onderwerp"
       cancel_link: "Annuleren"

@@ -46,6 +46,7 @@ es:
       previous: "Anterior"
       next: "Siguiente"
   replies:
+    heading: "Responder por correo electrónico"
     form:
       subject_label: "Asunto"
       cancel_link: "Cancelar"

@@ -46,6 +46,7 @@ id:
       previous: "Sebelumnya"
       next: "Berikutnya"
   replies:
+    heading: "Balas lewat email"
     form:
       subject_label: "Subjek"
       cancel_link: "Batal"

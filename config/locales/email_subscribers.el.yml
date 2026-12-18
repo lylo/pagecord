@@ -46,6 +46,7 @@ el:
       previous: "Προηγούμενο"
       next: "Επόμενο"
   replies:
+    heading: "Απάντηση μέσω email"
     form:
       subject_label: "Θέμα"
       cancel_link: "Ακύρωση"
