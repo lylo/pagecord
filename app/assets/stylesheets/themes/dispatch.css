@@ -266,7 +266,7 @@ article.h-entry > footer > .post-date { flex-basis: 100%; }
   background-color: transparent;
 }
 
-.contact-form, .reply-form {
+.contact-form {
   max-width: none;
 }
 
