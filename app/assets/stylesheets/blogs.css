@@ -739,6 +739,7 @@ footer.blog-footer #brand svg {
     textarea {
       resize: vertical;
       max-width: 100%;
+      line-height: 1.5;
       text-wrap-style: auto;
 
       &.autogrow {
