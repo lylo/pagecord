@@ -22,7 +22,7 @@ class DynamicVariable::SnippetTag
   end
 
   def name
-    parse_params(@params_string)[:name].to_s.delete("“”‘’").downcase
+    parse_params(@params_string.gsub("&nbsp;", " "))[:name].to_s.delete("“”‘’").downcase
   end
 
   def render

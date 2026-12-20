@@ -25,7 +25,7 @@
         <%= link_to edit_app_settings_custom_code_snippet_path(snippet), class: "btn-icon", title: "Edit", aria: { label: "Edit #{snippet.name}" } do %>
           <%= inline_svg_tag "icons/edit.svg", class: "w-5 h-5", aria_hidden: true %>
         <% end %>
-        <%= button_to app_settings_custom_code_snippet_path(snippet), method: :delete, class: "btn-icon hover:text-danger", form_class: "contents", disabled: pages.any?,
+        <%= button_to app_settings_custom_code_snippet_path(snippet), method: :delete, class: "btn-icon enabled:hover:text-danger", form_class: "contents", disabled: pages.any?,
               title: pages.any? ? "Remove it from its pages before deleting it" : "Delete",
               aria: { label: "Delete #{snippet.name}" }, data: { turbo_confirm: "Delete this snippet?" } do %>
           <%= inline_svg_tag "icons/trash.svg", class: "w-5 h-5", aria_hidden: true %>

@@ -106,6 +106,6 @@
   <% end %>
 
   <% if current_features.enabled?(:snippets) %>
-    <%= render "snippets", snippets: @blog.snippets.order(:name), disabled: code_disabled %>
+    <%= render "snippets", snippets: @blog.snippets.select(:id, :name).order(:name).load, disabled: code_disabled %>
   <% end %>
 </div>

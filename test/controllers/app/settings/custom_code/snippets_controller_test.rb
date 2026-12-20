@@ -19,6 +19,11 @@ class App::Settings::CustomCode::SnippetsControllerTest < ActionDispatch::Integr
 
     get edit_app_settings_custom_code_snippet_url(@snippet)
     assert_redirected_to app_settings_custom_code_url
+
+    assert_no_difference -> { Blog::Snippet.count } do
+      post app_settings_custom_code_snippets_url, params: { blog_snippet: { name: "films", html: "<p>Films</p>" } }
+      delete app_settings_custom_code_snippet_url(@snippet)
+    end
   end
 
   test "creates a snippet" do

@@ -1,6 +1,6 @@
 <%# locals: (blog:) %>
 <%
-  snippets = blog.snippets_enabled? && blog.custom_code_active? ? blog.snippets.order(:name).map { [ it.name, "code", it.tag, "Snippet" ] } : []
+  snippets = blog.snippets_enabled? && blog.custom_code_active? ? blog.snippets.select(:id, :name).order(:name).map { [ it.name, "code", it.tag, "Snippet" ] } : []
   variables = [
     [ "Posts", "document", "{{ posts }}" ],
     [ "Posts by year", "calendar", "{{ posts_by_year }}" ],

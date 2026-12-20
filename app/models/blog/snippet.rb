@@ -30,7 +30,7 @@ class Blog::Snippet < ApplicationRecord
   private
 
     def blog_has_room
-      errors.add(:base, "You can have up to #{MAX_PER_BLOG} snippets") if blog && blog.snippets.count >= MAX_PER_BLOG
+      errors.add(:base, "You can have up to #{MAX_PER_BLOG} snippets") if blog.snippets.count >= MAX_PER_BLOG
     end
 
     def name_not_in_use

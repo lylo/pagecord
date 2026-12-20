@@ -18,7 +18,7 @@ module DynamicVariable::Params
           value = value.split(",").map(&:strip)
         end
 
-        params[key.to_sym] = if value.is_a?(Array)
+        params[key.to_sym] = if value.is_a?(Array) || key == "name"
           value
         elsif value =~ /^\d+$/
           value.to_i

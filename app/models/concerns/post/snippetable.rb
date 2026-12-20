@@ -23,7 +23,8 @@ module Post::Snippetable
   end
 
   def missing_snippet_names
-    snippet_names - blog.snippets.pluck(:name)
+    names = snippet_names
+    names.any? ? names - blog.snippets.pluck(:name) : []
   end
 
   private

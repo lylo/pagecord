@@ -20,6 +20,17 @@ class SnippetsRenderingTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "<p>Before</p>#{HTML}<p>After</p>"
   end
 
+  test "finds a snippet whose name is a number or follows a non-breaking space" do
+    @blog.snippets.create!(name: "007", html: "<b>Bond</b>")
+    @blog.snippets.create!(name: "7", html: "<b>Seven</b>")
+
+    get_page "<p>{{ snippet | name: 007 }}</p>"
+    assert_includes response.body, "<b>Bond</b>"
+
+    get_page "<p>{{ snippet | name:&nbsp;books }}</p>"
+    assert_includes response.body, HTML
+  end
+
   test "renders a snippet in the middle of a paragraph" do
     get_page "<p>Reading {{ snippet | name: books }} now</p>"
 
@@ -62,6 +73,19 @@ class SnippetsRenderingTest < ActionDispatch::IntegrationTest
 
     get blog_post_url(subdomain: @blog.subdomain, slug: post.slug)
 
+    assert_not_includes response.body, HTML
+  end
+
+  test "turning the feature off changes the page's etag" do
+    page = @blog.pages.create!(title: "Bookshelf", content: "<p>{{ snippet | name: books }}</p>", status: :published)
+    url = blog_post_url(subdomain: @blog.subdomain, slug: page.slug)
+    get url
+    etag = response.headers["ETag"]
+
+    travel(1.minute) { @blog.user.update!(features: []) }
+
+    get url, headers: { "If-None-Match" => etag }
+    assert_response :success
     assert_not_includes response.body, HTML
   end
 
