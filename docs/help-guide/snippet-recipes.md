@@ -192,8 +192,10 @@ Both photos are cropped to 3:2. If yours are upright, change `aspect-ratio: 3 / 
 
 Shows the covers of the books you list. Put one book on each line: the title, the author, the ISBN, and a link if you've written about it. You'll find the ISBN above the barcode on the back of the book.
 
+If you've set yourself a reading goal, put it in `data-goal` and a ring above the covers shows how far you've got. It counts the books on the shelf, so it moves on when you add one. If you don't want it, delete `data-goal="24"`.
+
 ```html
-<div class="bookshelf">
+<div class="bookshelf" data-goal="24">
   <script type="text/plain">
     To the Lighthouse | Virginia Woolf | 9780141183411
     Pride and Prejudice | Jane Austen | 9780141439518 | https://example.com/pride-and-prejudice
@@ -209,6 +211,8 @@ Shows the covers of the books you list. Put one book on each line: the title, th
   .bookshelf a.book:hover .title { text-decoration: underline; }
   .bookshelf span { display: block; }
   .bookshelf .author { color: var(--color-text-muted); }
+  .bookshelf .goal { grid-column: 1 / -1; display: flex; align-items: center; gap: 1rem; margin: 0; }
+  .bookshelf .ring { display: grid; place-items: center; width: 5rem; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--color-bg) 79%, transparent 81%), conic-gradient(var(--color-accent) var(--done), var(--color-border) 0); font-weight: 600; }
 </style>
 
 <script>
@@ -218,7 +222,7 @@ Shows the covers of the books you list. Put one book on each line: the title, th
 
     const make = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text })
 
-    shelf.replaceChildren(...list.textContent.trim().split("\n").map(line => {
+    const books = list.textContent.trim().split("\n").map(line => {
       const [title, author = "", isbn = "", link] = line.split("|").map(part => part.trim())
       const book = make(link ? "a" : "div", "book", "")
       const cover = make("div", "cover", title)
@@ -233,14 +237,25 @@ Shows the covers of the books you list. Put one book on each line: the title, th
 
       book.append(cover, make("span", "title", title), make("span", "author", author))
       return book
-    }))
+    })
+    shelf.replaceChildren(...books)
+
+    const { goal } = shelf.dataset
+    if (goal) {
+      const done = `${Math.min(100, Math.round(books.length / goal * 100))}%`
+      const ring = make("span", "ring", done)
+      const progress = make("p", "goal", "")
+      ring.style.setProperty("--done", done)
+      progress.append(ring, `${books.length} of ${goal} books this year`)
+      shelf.prepend(progress)
+    }
   })
 </script>
 ```
 
 Covers come from [Open Library](https://openlibrary.org). A book it has no cover for shows its title instead, and the ISBN of another edition will often find one.
 
-For separate shelves, such as what you're reading and what you've finished, make a snippet for each.
+For separate shelves, such as what you're reading and what you've finished, make a snippet for each. Do the same each January if you're counting towards a goal, such as `books-2026` and `books-2027`.
 
 Goodreads and StoryGraph don't let other websites read your shelves, so this is a list you keep yourself.
 
