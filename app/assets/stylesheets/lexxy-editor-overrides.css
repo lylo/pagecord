@@ -525,7 +525,7 @@ lexxy-link-dropdown {
   display: none;
 }
 
-.lexxy-prompt-menu .lexxy-prompt-menu__item {
+.lexxy-prompt-menu__item {
   gap: 0.625rem;
   margin: 0;
   padding: 0.375rem 0.5rem;

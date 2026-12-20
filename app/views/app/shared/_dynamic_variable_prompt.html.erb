@@ -11,7 +11,7 @@
     [ "Last updated", "clock", "{{ updated_at }}" ]
   ]
 %>
-<lexxy-prompt name="dynamic-variable" trigger="/" only-at="^|\n" supports-space-in-searches insert-editable-text>
+<lexxy-prompt trigger="/" only-at="^|\n" supports-space-in-searches insert-editable-text>
   <% variables.each do |name, icon, variable| %>
     <lexxy-prompt-item search="<%= name %>">
       <template type="menu">
