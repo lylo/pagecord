@@ -148,6 +148,12 @@ Pagecord gives every heading in a post an `id` when you save it, so the links ha
 
 It only runs on single posts, which is why there's no `turbo:frame-load` here. Posts with fewer than three headings are left alone, so short posts stay clean. It picks up `h2` and `h3` – add `h4` to the selector if your posts go deeper – and it starts open, so remove `toc.open = true` if you'd rather readers had to click.
 
+To show it on one post only, replace the line that checks `pageType` with this one, using the last part of your post's URL:
+
+```javascript
+if (document.body.dataset.slug !== "my-post") return;
+```
+
 ## A copy link button for headings
 
 This recipe shows a button in the margin when you hover over a heading. Clicking it copies the address of that section to the clipboard, and a small notice in the corner of the page confirms it. This goes in **Body code**:

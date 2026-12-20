@@ -131,6 +131,14 @@ The same names appear as a class on the `.blog` container, so `.blog.post` works
 
 The `<body>` tag also carries `data-theme`, so you can target a particular theme with something like `[data-theme="mint"]`.
 
+On a single post or page, `<body>` has a `data-slug` attribute too: the last part of the post or page's URL. Use it to run a script in just one place:
+
+```javascript
+if (document.body.dataset.slug !== "my-post") return;
+```
+
+Put that line inside your function, before anything else. If you rename the post or page, its slug changes, so update your script to match.
+
 For everything inside the page, the Blog Structure map in the [Custom CSS guide](custom-css.md) is the fullest picture of how a blog page is put together. The ones you'll reach for most often in a script are `article.post`, `.post-title`, `.post-body`, `.post-date`, `.tags-container` and `.tag`, and `.blog-footer` and `.custom-footer`. Post lists use `.post-stream-item`, `.post-row` or `.post-card`, depending on the layout you've chosen.
 
 ### Colours
