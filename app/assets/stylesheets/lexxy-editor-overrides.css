@@ -519,6 +519,10 @@ lexxy-link-dropdown {
   padding: 0.25rem;
   border: 1px solid var(--color-line);
   border-radius: calc(var(--lexxy-radius) + 2px);
+
+  @media (pointer: coarse) {
+    max-block-size: 11.5rem;
+  }
 }
 
 .lexxy-prompt-menu--empty {
