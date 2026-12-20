@@ -20,6 +20,14 @@ Pages in Pagecord support dynamic variables that let you automatically display l
 {{ table_of_contents | heading: "Table of Contents" }}
 </div>
 
+## Adding a variable
+
+The quickest way to add a variable is from the menu in the page editor. Type `/` at the start of a line and a list of every variable appears. Keep typing to narrow it down, then pick one with the arrow keys and **Enter**, or click it. **Esc** closes the menu.
+
+The variable is added as text, so you can give it parameters by hand, as described below. You can also type or paste any variable yourself.
+
+The menu is in the editor for pages and your custom home page. It works on a phone too.
+
 ## Basic Syntax
 
 Dynamic variables use double curly braces:

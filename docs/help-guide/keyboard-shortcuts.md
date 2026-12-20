@@ -54,6 +54,8 @@ Esc                   Step back out
 
 Publishing has no shortcut, so a post never goes live by accident.
 
+When you're writing a page, type **/** at the start of a line to pick a [dynamic variable](dynamic-variables-for-pages.md) from a menu.
+
 For formatting shortcuts such as bold and italic, see [Writing posts](writing-posts.md).
 
 ## Comments
