@@ -25,7 +25,7 @@ class Blog::SnippetTest < ActiveSupport::TestCase
     snippet = @blog.snippets.build(name: "books", html: "a" * (Blog::Snippet::MAX_HTML_SIZE + 1))
 
     assert_not snippet.valid?
-    assert_includes snippet.errors[:html], "is too large (maximum is 32KB)"
+    assert_includes snippet.errors[:html], "is too large (maximum is 64KB)"
   end
 
   test "a blog can't go over its limit of snippets" do

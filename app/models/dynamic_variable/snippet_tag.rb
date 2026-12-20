@@ -6,7 +6,8 @@ class DynamicVariable::SnippetTag
   PLACEHOLDER = %r{(<p>\s*)?<span data-snippet="([a-z0-9-]*)"></span>(?(1)\s*</p>)}
 
   def self.insert(content, blog)
-    snippets = blog.custom_code_active? ? blog.snippets.pluck(:name, :html).to_h : {}
+    names = content.scan(PLACEHOLDER).map(&:last)
+    snippets = blog.custom_code_active? ? blog.snippets.where(name: names).pluck(:name, :html).to_h : {}
     content.gsub(PLACEHOLDER) { snippets[$2] }
   end
 

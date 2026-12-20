@@ -2,7 +2,7 @@ class Blog::Snippet < ApplicationRecord
   self.table_name = "blog_snippets"
 
   NAME_FORMAT = /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/
-  MAX_HTML_SIZE = 32.kilobytes
+  MAX_HTML_SIZE = 64.kilobytes
   MAX_PER_BLOG = 25
 
   belongs_to :blog, touch: true
