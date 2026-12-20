@@ -56,6 +56,7 @@ Make your blog your own. Choose a theme, tweak colours, change layouts, add cust
 - [Adding a custom footer](custom-footer.md)
 - [Adding custom code](custom-code.md)
 - [Custom code recipes](custom-code-recipes.md)
+- [Snippet recipes](snippet-recipes.md)
 - [SEO & Discovery](seo-and-discovery.md)
 
 ## Email

@@ -9,7 +9,7 @@ class Mcp::Tools::UpdateCustomCode < Mcp::Tool
         "#{Blog::CustomFooter::ALLOWED_TAGS.join(", ")} tags, with only the attributes #{Blog::CustomFooter::ALLOWED_ATTRIBUTES.join(", ")}." },
       custom_head_html: { type: "string", description: "Subscribers only. Up to #{LIMITS[:custom_head_html] / 1.kilobyte}KB of head elements such as script, style, link and meta." },
       custom_body_html: { type: "string", description: "Subscribers only. Up to #{LIMITS[:custom_body_html] / 1.kilobyte}KB, inserted at the end of the body." },
-      custom_code_enabled: { type: "boolean", description: "Subscribers only. Whether the head and body HTML are used." },
+      custom_code_enabled: { type: "boolean", description: "Subscribers only. Whether the head and body HTML and the snippets on pages are used." },
       dry_run: { type: "boolean", description: "Validate without saving." }
     },
     idempotent: true, destructive: true
