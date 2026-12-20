@@ -508,3 +508,53 @@ lexxy-link-dropdown {
 .lexxy-editor__content .media-embed > * {
   pointer-events: none;
 }
+
+/* ================================== */
+/* Slash Menu                         */
+/* ================================== */
+
+.lexxy-prompt-menu {
+  min-inline-size: 16rem;
+  max-block-size: 22rem;
+  padding: 0.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: calc(var(--lexxy-radius) + 2px);
+}
+
+.lexxy-prompt-menu--empty {
+  display: none;
+}
+
+.lexxy-prompt-menu .lexxy-prompt-menu__item {
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0.375rem 0.5rem;
+  line-height: 1.5;
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--color-slate-100) 50%, transparent);
+
+    @media (prefers-color-scheme: dark) {
+      background-color: color-mix(in srgb, var(--color-slate-800) 50%, transparent);
+    }
+  }
+
+  &[aria-selected] {
+    background-color: var(--color-slate-100);
+
+    @media (prefers-color-scheme: dark) {
+      background-color: var(--color-slate-800);
+    }
+  }
+
+  svg {
+    flex: none;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    color: var(--color-muted);
+  }
+
+  svg path {
+    stroke-width: 1.5;
+  }
+}

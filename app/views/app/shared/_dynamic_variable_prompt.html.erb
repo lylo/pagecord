@@ -1,0 +1,24 @@
+<%# locals: () %>
+<%
+  variables = [
+    [ "Posts", "document", "{{ posts }}" ],
+    [ "Posts by year", "calendar", "{{ posts_by_year }}" ],
+    [ "Tags", "tag", "{{ tags }}" ],
+    [ "Table of contents", "list", "{{ table_of_contents }}" ],
+    [ "Search", "search", "{{ search }}" ],
+    [ "Contact form", "comment", "{{ contact_form }}" ],
+    [ "Email subscription", "paper-airplane", "{{ email_subscription }}" ],
+    [ "Last updated", "clock", "{{ updated_at }}" ]
+  ]
+%>
+<lexxy-prompt name="dynamic-variable" trigger="/" only-at="^|\n" supports-space-in-searches insert-editable-text>
+  <% variables.each do |name, icon, variable| %>
+    <lexxy-prompt-item search="<%= name %>">
+      <template type="menu">
+        <%= inline_svg_tag "icons/#{icon}.svg", aria_hidden: true %>
+        <span><%= name %></span>
+      </template>
+      <template type="editor"><%= variable %></template>
+    </lexxy-prompt-item>
+  <% end %>
+</lexxy-prompt>

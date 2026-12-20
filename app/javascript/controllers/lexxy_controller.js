@@ -26,6 +26,13 @@ export default class extends Controller {
     this.element.removeEventListener("click", this.#closeToolbarDropdowns)
   }
 
+  // An open prompt takes the Enter key even when nothing matches.
+  closeEmptyPrompt() {
+    if (this.element.querySelector(".lexxy-prompt-menu--visible.lexxy-prompt-menu--empty")) {
+      this.element.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))
+    }
+  }
+
   #closeToolbarDropdowns = (e) => {
     if (e.target.closest(".lexxy-editor__content")) this.element.toolbarElement?.closeDropdowns()
   }
