@@ -12,7 +12,7 @@
       </p>
 
       <p>
-        Everything you've made stays exactly as it is – your posts, pages, custom CSS, footer and uploads all keep working. You'll lose custom domains, email subscribers, analytics, the API, the contact form and reply by email. Pagecord branding reappears, and uploads are limited to <%= UploadQuota::FREE_LIMIT %> in total with no video.
+        Your posts, pages, custom CSS, footer and uploads all stay exactly as they are. Your head and body code<%= " and snippets" if current_features.enabled?(:snippets) %> will stop running, but we'll keep it in case you come back. You'll lose custom domains, email subscribers, analytics, the API, the contact form and reply by email. Pagecord branding reappears, and uploads are limited to <%= UploadQuota::FREE_LIMIT %> in total with no video.
       </p>
 
       <%= form_with model: @cancellation, url: app_settings_subscriptions_cancellation_path, class: "space-y-6 pt-2" do |form| %>
