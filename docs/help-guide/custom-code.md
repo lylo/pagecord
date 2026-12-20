@@ -88,7 +88,7 @@ The snippet appears wherever the tag is. A few things to know:
 
 - Snippets work in pages, not posts. For something on every post, use body code
 - Names are lowercase letters, numbers and hyphens
-- Each snippet holds up to 32KB, and you can have 25 of them
+- Each snippet holds up to 64KB, and you can have 25 of them
 - The same snippet can go on several pages
 - A snippet can't be renamed or deleted while a page uses it, and a page can't be saved with a tag for a snippet that doesn't exist
 - A page with a snippet on it always loads in full, so its scripts start from a clean slate on every visit
