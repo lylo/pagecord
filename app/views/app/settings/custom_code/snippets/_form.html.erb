@@ -22,7 +22,7 @@
     <div class="space-y-4">
       <div>
         <%= form.label :name, class: "block font-medium mb-2" %>
-        <%= form.text_field :name, required: true, maxlength: 50, placeholder: "bookshelf", disabled: disabled || pages.any?,
+        <%= form.text_field :name, required: true, maxlength: 50, placeholder: "e.g. photo-carousel", disabled: disabled || pages.any?,
               spellcheck: false, autocapitalize: "off", autocomplete: "off",
               class: "w-full rounded-lg border-slate-300 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-muted dark:disabled:bg-slate-800" %>
         <p class="mt-2 text-sm text-muted">
