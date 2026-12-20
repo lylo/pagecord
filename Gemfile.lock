@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/rails/rails.git
-  revision: 640e7706a2423c908ad9de063efae70ca3186eb0
+  revision: 36dd20a8e99aadae1ed7392a278f72d57f5c7b40
   branch: main
   specs:
     actioncable (8.2.0.alpha)
@@ -174,7 +174,7 @@ GEM
     csv (3.3.7)
     dalli (5.5.0)
       logger
-    date (3.7.0)
+    date (3.7.1)
     debug (1.11.2)
       irb (~> 1.10)
       reline (>= 0.3.8)
@@ -195,6 +195,7 @@ GEM
     faraday-net_http (3.5.0)
       net-http (~> 0.5)
     feature_toggles (1.2.1)
+    ffi (1.17.4)
     ffi (1.17.4-aarch64-linux-gnu)
     ffi (1.17.4-aarch64-linux-musl)
     ffi (1.17.4-arm-linux-gnu)
@@ -221,6 +222,7 @@ GEM
       rake (~> 13.3)
     groupdate (6.8.0)
       activesupport (>= 7.2)
+    herb (0.11.3)
     herb (0.11.3-aarch64-linux-gnu)
     herb (0.11.3-aarch64-linux-musl)
     herb (0.11.3-arm-linux-gnu)
@@ -251,7 +253,7 @@ GEM
       rdoc (>= 4.0.0)
       reline (>= 0.4.2)
     jmespath (1.7.0)
-    json (3.3.0)
+    json (3.3.1)
     language_server-protocol (3.17.0.6)
     launchy (3.1.1)
       addressable (~> 2.8)
@@ -282,6 +284,7 @@ GEM
     matrix (0.4.3)
     maxminddb (0.1.22)
     mini_mime (1.1.5)
+    mini_portile2 (2.8.9)
     minitest (6.1.0)
       drb (~> 2.0)
       prism (>= 1.5, < 3)
@@ -294,7 +297,7 @@ GEM
     net-http (0.10.0)
       net-protocol (>= 0.3.0)
       uri (>= 0.11.1)
-    net-imap (0.6.9)
+    net-imap (0.7.0)
       date
       net-protocol
     net-pop (0.1.2)
@@ -304,6 +307,9 @@ GEM
     net-smtp (0.5.2)
       net-protocol
     nio4r (2.7.5)
+    nokogiri (1.19.7)
+      mini_portile2 (~> 2.8.2)
+      racc (~> 1.4)
     nokogiri (1.19.7-aarch64-linux-gnu)
       racc (~> 1.4)
     nokogiri (1.19.7-aarch64-linux-musl)
@@ -366,7 +372,7 @@ GEM
       actionpack (>= 7.0.0)
       activesupport (>= 7.0.0)
       rack
-    psych (5.5.4)
+    psych (5.5.5)
       date
       stringio
     public_suffix (7.1.0)
@@ -487,7 +493,7 @@ GEM
     ssrf_filter (1.6.0)
     stimulus-rails (1.3.4)
       railties (>= 6.0.0)
-    stringio (3.2.0)
+    stringio (3.2.3)
     tailwindcss-rails (4.7.0)
       railties (>= 7.0.0)
       tailwindcss-ruby (~> 4.0)
@@ -511,7 +517,7 @@ GEM
     unicode-display_width (3.3.0)
       unicode-emoji (~> 4.3)
     unicode-emoji (4.3.0)
-    uri (1.1.3)
+    uri (1.1.4)
     useragent (0.16.11)
     web-console (4.3.0)
       actionview (>= 8.0.0)
