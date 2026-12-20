@@ -15,8 +15,7 @@ export default class extends Controller {
     this.previousRange = this.caretRange()
     this.panelTarget.setAttribute("data-open", "")
 
-    // Focus the first field once the drawer is on screen - it's still
-    // visibility:hidden on the first frame, so focus wouldn't take
+    // A hidden field can't take focus, so the drawer doesn't animate its visibility as it opens
     requestAnimationFrame(() => requestAnimationFrame(() => this.firstField?.focus()))
 
     this.updateStats()
