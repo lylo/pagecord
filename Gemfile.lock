@@ -345,7 +345,7 @@ GEM
       activerecord (>= 7.2)
     pp (0.6.4)
       prettyprint
-    premailer (1.33.0)
+    premailer (1.35.0)
       addressable
       css_parser (>= 3.1.0)
     premailer-rails (1.12.0)
