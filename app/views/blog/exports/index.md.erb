@@ -4,7 +4,7 @@
 <%= blog.bio %>
 
 <% end -%>
-<% navigation_items = blog.navigation_items.ordered.reject { |i| i.is_a?(SocialNavigationItem) } %>
+<% navigation_items = blog.navigation_items.ordered.reject { |i| i.is_a?(SocialNavigationItem) || i.post&.discarded? } %>
 <% if navigation_items.any? %>
 ## Navigation
 

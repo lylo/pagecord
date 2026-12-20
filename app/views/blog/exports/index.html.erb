@@ -5,7 +5,7 @@
   <title><%= blog.display_name %></title>
 </head>
 <body>
-  <% navigation_items = blog.navigation_items.ordered.reject { |i| i.is_a?(SocialNavigationItem) } %>
+  <% navigation_items = blog.navigation_items.ordered.reject { |i| i.is_a?(SocialNavigationItem) || i.post&.discarded? } %>
   <% if navigation_items.any? %>
     <ul>
     <% navigation_items.each do |item| %>

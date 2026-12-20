@@ -40,7 +40,7 @@ class Blog::Export < ApplicationRecord
     def export_posts(dir)
       create_index(dir)
 
-      posts_to_export = blog.all_posts
+      posts_to_export = blog.all_posts.kept
       posts_to_export = posts_to_export.where.not(id: blog.home_page_id) if blog.has_custom_home_page?
       posts_to_export.find_each do |post|
         export_post(post, dir)
