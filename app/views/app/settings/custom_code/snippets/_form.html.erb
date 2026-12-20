@@ -1,0 +1,54 @@
+<%# locals: (snippet:, title:) %>
+<% pages = snippet.persisted? ? snippet.pages : [] %>
+<% disabled = !snippet.blog.user.subscribed? %>
+<% editor_data = disabled ? {} : { controller: "code-editor", code_editor_mode_value: "htmlmixed", action: "code-editor:wrap@window->code-editor#applyWrap" } %>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "codemirror", "codemirror-show-hint", "code-editor" %>
+<% end %>
+
+<%= render "app/settings/header", title: title, heading: title,
+      description: "HTML, CSS and JavaScript you can place on any page.",
+      parent: "Custom Code", parent_path: app_settings_custom_code_path %>
+
+<%= settings_section do %>
+  <%= form_with model: snippet, url: snippet.persisted? ? app_settings_custom_code_snippet_path(snippet) : app_settings_custom_code_snippets_path,
+        data: editor_data, class: "space-y-6 py-6" do |form| %>
+    <% if disabled %>
+      <%= callout(:info) do %>
+        <%= link_to "Subscribe", app_settings_subscriptions_path, class: "underline font-medium" %> to edit your snippets and show them on your pages.
+      <% end %>
+    <% end %>
+
+    <div class="space-y-4">
+      <div>
+        <%= form.label :name, class: "block font-medium mb-2" %>
+        <%= form.text_field :name, required: true, maxlength: 50, placeholder: "bookshelf", disabled: disabled || pages.any?,
+              spellcheck: false, autocapitalize: "off", autocomplete: "off",
+              class: "w-full rounded-lg border-slate-300 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-muted dark:disabled:bg-slate-800" %>
+        <p class="mt-2 text-sm text-muted">
+          <% if pages.any? %>
+            <%= render "app/settings/custom_code/snippets/usage", pages: pages %>, so the name can't be changed.
+          <% else %>
+            Letters, numbers and hyphens.
+          <% end %>
+        </p>
+        <div class="field-error"><%= safe_join(snippet.errors[:name] + snippet.errors[:base], tag.br) %></div>
+      </div>
+
+      <div>
+        <%= form.label :html, "Code", class: "block font-medium mb-2" %>
+        <%= form.text_area :html, rows: 12, disabled: disabled,
+              spellcheck: false, autocapitalize: "off", autocorrect: "off", autocomplete: "off",
+              class: "w-full min-h-36 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200 font-mono text-sm [field-sizing:content] disabled:opacity-50",
+              data: { code_editor_target: "textarea" } %>
+        <div class="field-error"><%= safe_join(snippet.errors[:html], tag.br) %></div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <%= form.submit "Save snippet", disabled: disabled, class: "btn-primary" %>
+      <%= link_to "Cancel", app_settings_custom_code_path, class: "btn-secondary" %>
+      <%= render "app/settings/custom_code/wrap_toggle" unless disabled %>
+    </div>
+  <% end %>
+<% end %>

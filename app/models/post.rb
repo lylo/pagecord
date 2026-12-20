@@ -1,6 +1,6 @@
 class Post < ApplicationRecord
   include Discard::Model
-  include Draftable, Sluggable, Tokenable, Trimmable, HeadingIdentifiable, Upvotable, Taggable, Post::Searchable, Post::Moderatable, Post::Commentable, Localisable, Post::Emailable, Post::Filterable, Post::Schedulable
+  include Draftable, Sluggable, Tokenable, Trimmable, HeadingIdentifiable, Upvotable, Taggable, Post::Searchable, Post::Moderatable, Post::Commentable, Localisable, Post::Emailable, Post::Filterable, Post::Schedulable, Post::Snippetable
 
   enum :source, [ :editor, :email, :api ]
 

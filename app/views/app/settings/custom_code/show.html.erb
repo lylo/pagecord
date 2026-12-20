@@ -20,7 +20,7 @@
 <% help_link = ->(slug) { link_to "the help guide", "https://help.pagecord.com/#{slug}", class: "underline decoration-slate-300 underline-offset-2 hover:text-slate-700 dark:hover:text-slate-300", target: "_blank" } %>
 
 <div>
-  <%= settings_section "Style", description: "Restyle your blog with your own CSS, and add a snippet to the bottom of every page." do %>
+  <%= settings_section "Style", description: "Restyle your blog with your own CSS, and add a footer to the bottom of every page." do %>
     <%= render layout: "code_field", locals: {
           title: "Custom CSS", attribute: :custom_css, mode: "css",
           preview_path: app_settings_custom_code_preview_path,
@@ -50,7 +50,7 @@
           title: "Custom Footer", attribute: :custom_footer_html, mode: "htmlmixed",
           disabled: premium_disabled, subscribe_prompt: "to add a custom footer to your blog." } do %>
       <p>
-        Add a small HTML snippet to the bottom of your blog for badges, webrings, links, or copyright text.
+        Add a little HTML to the bottom of your blog for badges, webrings, links, or copyright text.
       </p>
 
       <p class="text-sm text-muted italic">
@@ -94,7 +94,7 @@
             <%= styled_check_box form, :custom_code_enabled, disabled: code_disabled %>
           </div>
           <div>
-            <%= form.label :custom_code_enabled, "Head and body code enabled", class: "text-slate-800 dark:text-slate-100" %>
+            <%= form.label :custom_code_enabled, current_features.enabled?(:snippets) ? "Head code, body code and snippets enabled" : "Head and body code enabled", class: "text-slate-800 dark:text-slate-100" %>
             <p class="text-muted text-sm">
               Switch your code off without deleting it, so you can rule it out when something looks wrong on
               your blog.
@@ -103,5 +103,9 @@
         </div>
       <% end %>
     </div>
+  <% end %>
+
+  <% if current_features.enabled?(:snippets) %>
+    <%= render "snippets", snippets: @blog.snippets.order(:name), disabled: code_disabled %>
   <% end %>
 </div>

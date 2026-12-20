@@ -55,7 +55,9 @@ module PostsHelper
     content = process_dynamic_variables(post)
     content = Html::StripActionTextAttachments.new.transform(content)
     content = process_blog_links(content, post.blog)
-    ExcerptBreak.strip(content).html_safe
+    content = ExcerptBreak.strip(content)
+    content = insert_snippets(content, post.blog) if post.is_page?
+    content.html_safe
   end
 
   def render_post_excerpt(post)
@@ -81,6 +83,13 @@ module PostsHelper
   end
 
   private
+
+    def insert_snippets(content, blog)
+      return content unless content.match?(DynamicVariable::SnippetTag::PLACEHOLDER)
+
+      content_for :head, tag.meta(name: "turbo-visit-control", content: "reload")
+      DynamicVariable::SnippetTag.insert(content, blog)
+    end
 
     AUTO_LINKABLE = %r{://|www\.|@}
 

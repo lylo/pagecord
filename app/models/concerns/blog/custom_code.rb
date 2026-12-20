@@ -29,6 +29,10 @@ module Blog::CustomCode
     custom_code_enabled? && user.subscribed?
   end
 
+  def snippets_enabled?
+    Rails.features.enabled?(:snippets, blog: self)
+  end
+
   def custom_head_html_for_render
     custom_head_html.html_safe if custom_head_html.present? && custom_code_active?
   end

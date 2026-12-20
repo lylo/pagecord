@@ -52,6 +52,19 @@ class Blog::ExportTest < ActiveSupport::TestCase
     assert_match(/joel_export_\d+\.zip/, export.file.filename.to_s)
   end
 
+  test "exports custom code and snippets as files" do
+    @blog.update!(custom_css: "body { color: red; }")
+    @blog.snippets.create!(name: "books", html: "<p>Books</p>")
+
+    Dir.mktmpdir do |dir|
+      Blog::Export.create!(blog: @blog).send(:export_custom_code, dir)
+
+      assert_equal "body { color: red; }", File.read(File.join(dir, "custom-code/custom.css"))
+      assert_equal "<p>Books</p>", File.read(File.join(dir, "custom-code/snippets/books.html"))
+      assert_not File.exist?(File.join(dir, "custom-code/head.html"))
+    end
+  end
+
   test "html export creates html files and index" do
     setup_post_with_image
     export = Blog::Export.create!(blog: @blog, format: :html)

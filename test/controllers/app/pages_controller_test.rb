@@ -245,4 +245,49 @@ class App::PagesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to app_pages_path(tab: "published")
     assert @page.reload.open_graph_image_suppressed?
   end
+
+  test "rejects a page that uses a snippet that doesn't exist" do
+    users(:joel).update!(features: [ "snippets" ])
+    page = blogs(:joel).pages.create!(title: "Bookshelf", content: "<p>Books</p>")
+
+    patch app_page_path(page), params: { post: { title: "Bookshelf", content: "<p>{{ snippet | name: films }}</p>" } }
+
+    assert_response :unprocessable_entity
+    assert_select ".field-error", text: "Content uses a snippet that doesn't exist: films"
+    assert_equal "Books", page.reload.content.to_plain_text
+  end
+
+  test "rejects a snippet tag that only forms once the page is rendered" do
+    users(:joel).update!(features: [ "snippets" ])
+    page = blogs(:joel).pages.create!(title: "Bookshelf", content: "<p>Books</p>")
+
+    patch app_page_path(page), params: { post: { title: "Bookshelf", content: "<p>{<font>{</font> snippet | name: films }}</p>" } }
+
+    assert_response :unprocessable_entity
+    assert_select ".field-error", text: "Content uses a snippet that doesn't exist: films"
+  end
+
+  test "rejects a snippet tag with no name" do
+    users(:joel).update!(features: [ "snippets" ])
+    page = blogs(:joel).pages.create!(title: "Bookshelf", content: "<p>Books</p>")
+
+    patch app_page_path(page), params: { post: { title: "Bookshelf", content: "<p>{{ snippet }}</p>" } }
+
+    assert_response :unprocessable_entity
+    assert_select ".field-error", text: "Content has a snippet tag with no name. Write it as {{ snippet | name: your-snippet }}"
+  end
+
+  test "the slash menu offers snippets only while custom code is on" do
+    users(:joel).update!(features: [ "snippets" ])
+    blog = blogs(:joel)
+    blog.snippets.create!(name: "books", html: "<p>Books</p>")
+
+    get new_app_page_path
+    assert_select "lexxy-prompt-item[search='books']"
+
+    blog.update!(custom_code_enabled: false)
+
+    get new_app_page_path
+    assert_select "lexxy-prompt-item[search='books']", count: 0
+  end
 end

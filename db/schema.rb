@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_16_090000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_20_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -105,6 +105,15 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_16_090000) do
     t.integer "format", default: 0, null: false
     t.integer "status", default: 0
     t.datetime "updated_at", null: false
+  end
+
+  create_table "blog_snippets", force: :cascade do |t|
+    t.bigint "blog_id", null: false
+    t.string "name", null: false
+    t.text "html", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["blog_id", "name"], name: "index_blog_snippets_on_blog_id_and_name", unique: true
   end
 
   create_table "blog_spotlight_exclusions", id: :bigserial, force: :cascade do |t|
@@ -521,6 +530,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_16_090000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "blog_annuals", "blogs", on_delete: :cascade
   add_foreign_key "blog_exports", "blogs"
+  add_foreign_key "blog_snippets", "blogs"
   add_foreign_key "blog_spotlight_exclusions", "blogs"
   add_foreign_key "blogs", "posts", column: "home_page_id", on_delete: :nullify
   add_foreign_key "blogs", "theme_templates"

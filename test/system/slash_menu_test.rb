@@ -3,6 +3,8 @@ require "application_system_test_case"
 class SlashMenuTest < ApplicationSystemTestCase
   setup do
     @blog = blogs(:joel)
+    @blog.user.update!(features: [ "snippets" ])
+    @blog.snippets.create!(name: "books", html: "<b>My books</b>")
 
     access_request = @blog.user.access_requests.create!
     visit access_request_verification_path(token: access_request.token)
@@ -18,6 +20,15 @@ class SlashMenuTest < ApplicationSystemTestCase
 
     assert_selector ".lexxy-editor__content p", text: "{{ contact_form }}"
     assert_match %r{<p>Before</p><p>\{\{ contact_form \}\}\s*</p>}, editor_value
+  end
+
+  test "a slash on an empty line inserts a snippet by name" do
+    edit_page "<p>Before</p>"
+
+    type :end, :enter, "/"
+    find(".lexxy-prompt-menu__item", text: "books").click
+
+    assert_match %r{<p>Before</p><p>\{\{ snippet \| name: books \}\}\s*</p>}, editor_value
   end
 
   test "a line can start with a slash" do
