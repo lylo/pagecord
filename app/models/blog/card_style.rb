@@ -20,14 +20,14 @@ class Blog::CardStyle
     return settings if css.blank?
 
     Rails.cache.fetch([ "card_style", Digest::SHA256.hexdigest([ css, settings, blog.theme ].to_json) ], expires_in: 1.day) do
-      { **colors, font: generic_font, font_family: imported_font }
+      { **colors, font: font }
     end
   end
 
   private
 
     def settings
-      @settings ||= { **blog.og_theme_colors, font: blog.font.presence || "sans", font_family: nil }
+      @settings ||= { **blog.og_theme_colors, font: blog.font.presence || "sans" }
     end
 
     def css
@@ -50,7 +50,7 @@ class Blog::CardStyle
       color if color.match?(/\A#\h{6}\z/)
     end
 
-    def generic_font
+    def font
       case font_stack.scan(/monospace|sans-serif|system-ui|serif/).last
       when "monospace" then "mono"
       when "sans-serif", "system-ui" then "sans"
@@ -59,17 +59,8 @@ class Blog::CardStyle
       end
     end
 
-    def imported_font
-      imported_families.select { font_stack.include?(it) }.max_by(&:length)
-    end
-
-    def imported_families
-      css.scan(/@import[^;]+/).flat_map { it.scan(/family=([^&"')]+)/).flatten }
-        .flat_map { CGI.unescape(it).split("|") }.map { it.split(":").first.to_s.strip }.compact_blank
-    end
-
     def font_stack
-      @font_stack ||= resolve(font_on(TITLE) || font_on(".blog") || font_on(BODY) || "var(--font-body)")
+      resolve(font_on(TITLE) || font_on(".blog") || font_on(BODY) || "var(--font-body)")
     end
 
     def font_on(selector)

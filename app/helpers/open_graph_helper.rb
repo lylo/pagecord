@@ -68,7 +68,6 @@ module OpenGraphHelper
       params[:textColor] = style[:text]
       params[:accentColor] = style[:accent]
       params[:font] = style[:font]
-      params[:fontFamily] = style[:font_family] if style[:font_family]
 
       if (signing_secret = ENV["OG_SIGNING_SECRET"]).present?
         params[:signature] = generate_og_signature(params, signing_secret)
