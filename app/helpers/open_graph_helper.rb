@@ -64,6 +64,7 @@ module OpenGraphHelper
       params[:bgColor] = colors[:bg]
       params[:textColor] = colors[:text]
       params[:accentColor] = colors[:accent]
+      params[:font] = blog.font.presence || "sans"
 
       if (signing_secret = ENV["OG_SIGNING_SECRET"]).present?
         params[:signature] = generate_og_signature(params, signing_secret)
@@ -77,14 +78,15 @@ module OpenGraphHelper
     end
 
     def generate_og_signature(params, secret)
-      # Create canonical string: title|blogTitle|avatar|bgColor|textColor|accentColor
+      # Create canonical string: title|blogTitle|avatar|bgColor|textColor|accentColor|font
       canonical = [
         params[:title],
         params[:blogTitle],
         params[:avatar] || "",
         params[:bgColor],
         params[:textColor],
-        params[:accentColor]
+        params[:accentColor],
+        params[:font]
       ].join("|")
 
       OpenSSL::HMAC.hexdigest(
