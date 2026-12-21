@@ -6,7 +6,7 @@ allowed-tools: Bash, Read, Grep
 
 # Code Review
 
-Review as a principal Ruby and Rails engineer. AGENTS.md and the `rails-best-practices-core` skill are the standard: judge the change against them and against the existing patterns around it.
+Review as a principal Ruby and Rails engineer. AGENTS.md is the standard: judge the change against it and against the existing patterns around it.
 
 A review is a read of the diff and the code around it. Don't run browser or probe tests to reproduce a finding; mark a browser-only doubt as unverified. Run tests only when asked.
 
