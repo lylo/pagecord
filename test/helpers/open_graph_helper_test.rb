@@ -78,19 +78,6 @@ class OpenGraphHelperTest < ActionView::TestCase
     end
   end
 
-  test "dynamic open graph image uses the fonts and colours in the blog's CSS" do
-    with_og_env_vars do
-      @post = posts(:one)
-      @post.blog.custom_css = <<~CSS
-        body { font-family: Georgia, serif; }
-        [data-theme] { --theme-bg: #fafafa; }
-      CSS
-
-      assert_includes open_graph_image, "&bgColor=%23fafafa&"
-      assert_includes open_graph_image, "&font=serif&"
-    end
-  end
-
   test "dynamic open graph image has the post's language" do
     with_og_env_vars do
       @post = posts(:one)
