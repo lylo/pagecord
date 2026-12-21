@@ -65,7 +65,7 @@ class OpenGraphHelperTest < ActionView::TestCase
     with_og_env_vars do
       @post = posts(:one)
 
-      assert_equal "https://og.example.com/og?accentColor=%234fbd9c&avatar=http%3A%2F%2Ftest.host%2Fpagecord-mark-96.png&bgColor=%23ffffff&blogTitle=%40joel&font=sans&textColor=%23334155&title=The+Art+of+Street+Photography", open_graph_image
+      assert_equal "https://og.example.com/og?accentColor=%234fbd9c&avatar=http%3A%2F%2Ftest.host%2Fpagecord-mark-96.png&bgColor=%23ffffff&blogTitle=%40joel&font=sans&lang=en&textColor=%23334155&title=The+Art+of+Street+Photography", open_graph_image
     end
   end
 
@@ -88,6 +88,15 @@ class OpenGraphHelperTest < ActionView::TestCase
 
       assert_includes open_graph_image, "&bgColor=%23fafafa&"
       assert_includes open_graph_image, "&fontFamily=Space+Grotesk&"
+    end
+  end
+
+  test "dynamic open graph image has the post's language" do
+    with_og_env_vars do
+      @post = posts(:one)
+      @post.locale = "ja"
+
+      assert_includes open_graph_image, "&lang=ja&"
     end
   end
 

@@ -28,7 +28,8 @@ module OpenGraphHelper
       build_dynamic_og_url(
         title: post.display_title,
         subtitle: post.blog.display_name,
-        blog: post.blog
+        blog: post.blog,
+        locale: post.effective_locale
       )
     end
 
@@ -36,17 +37,19 @@ module OpenGraphHelper
       build_dynamic_og_url(
         title: blog.display_name,
         subtitle: blog_domain(blog),
-        blog: blog
+        blog: blog,
+        locale: blog.locale
       )
     end
 
-    def build_dynamic_og_url(title:, subtitle:, blog:)
+    def build_dynamic_og_url(title:, subtitle:, blog:, locale:)
       worker_url = ENV["OG_WORKER_URL"]
       return nil unless worker_url.present?
 
       params = {
         title: title,
-        blogTitle: subtitle
+        blogTitle: subtitle,
+        lang: locale
       }
 
       params[:avatar] = if blog.avatar.attached?
