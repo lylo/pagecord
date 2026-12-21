@@ -83,7 +83,8 @@ class OpenGraphHelperTest < ActionView::TestCase
       @post = posts(:one)
       @post.blog.custom_css = <<~CSS
         @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk");
-        body { font-family: "Space Grotesk", sans-serif; background: #fafafa; }
+        body { font-family: "Space Grotesk", sans-serif; }
+        [data-theme] { --theme-bg: #fafafa; }
       CSS
 
       assert_includes open_graph_image, "&bgColor=%23fafafa&"

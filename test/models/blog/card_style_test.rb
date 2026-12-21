@@ -21,30 +21,16 @@ class Blog::CardStyleTest < ActiveSupport::TestCase
     assert_equal({ bg: "#ffbbff", text: "#111111", accent: "#990000" }, style.slice(:bg, :text, :accent))
   end
 
-  test "reads colours set on the body" do
-    @blog.custom_css = "body { background: #101010 !important; color: #eeeeee; } .blog { background: transparent; }"
+  test "keeps the appearance colours unless all three can be read" do
+    @blog.custom_css = "[data-theme] { --theme-bg: #000000; --theme-text: oklch(90% 0 0); }"
 
-    assert_equal({ bg: "#101010", text: "#eeeeee", accent: "#4fbd9c" }, style.slice(:bg, :text, :accent))
-  end
-
-  test "reads the background colour beneath images and gradients" do
-    @blog.custom_css = "body { background: radial-gradient(ellipse, rgba(0, 0, 0, 0.1), transparent 60%), url(paper.png) #eef2ec; }"
-
-    assert_equal "#eef2ec", style[:bg]
+    assert_equal({ bg: "#ffffff", text: "#334155", accent: "#4fbd9c" }, style.slice(:bg, :text, :accent))
   end
 
   test "ignores theme variables that never show on the blog" do
     @blog.custom_css = ':root { --theme-bg: #ff0000; } [data-theme="mint"] { --theme-bg: #00ff00; }'
 
     assert_equal "#ffffff", style[:bg]
-  end
-
-  test "keeps the appearance colours when the CSS ones can't be read together" do
-    @blog.custom_css = "body { background: linear-gradient(#000, #333); color: #fff; }"
-    assert_equal({ bg: "#ffffff", text: "#334155", accent: "#4fbd9c" }, style.slice(:bg, :text, :accent))
-
-    @blog.custom_css = "body { color: #fefefe; }"
-    assert_equal "#334155", style[:text]
   end
 
   test "names an imported font" do
@@ -57,10 +43,10 @@ class Blog::CardStyleTest < ActiveSupport::TestCase
     assert_equal({ font: "serif", font_family: "Source Serif 4" }, style.slice(:font, :font_family))
   end
 
-  test "names a font imported from Bunny Fonts by its slug" do
-    @blog.custom_css = "@import url(https://fonts.bunny.net/css?family=lato:400|space-grotesk:400,700); body { font-family: 'Space Grotesk', sans-serif; }"
+  test "names the longest imported font in the stack" do
+    @blog.custom_css = "@import url(https://fonts.googleapis.com/css?family=Roboto:400|Roboto+Mono:400,700); body { font-family: 'Roboto Mono', monospace; }"
 
-    assert_equal "Space Grotesk", style[:font_family]
+    assert_equal({ font: "mono", font_family: "Roboto Mono" }, style.slice(:font, :font_family))
   end
 
   test "ignores a malformed font import" do
@@ -78,6 +64,12 @@ class Blog::CardStyleTest < ActiveSupport::TestCase
     CSS
 
     assert_equal({ font: "serif", font_family: "Fraunces" }, style.slice(:font, :font_family))
+  end
+
+  test "prefers the font on .blog to the one on the body" do
+    @blog.custom_css = ".blog { font-family: Georgia, serif; } body { font-family: monospace; }"
+
+    assert_equal "serif", style[:font]
   end
 
   test "uses the kind of font when it isn't imported" do
