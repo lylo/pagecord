@@ -78,6 +78,19 @@ class OpenGraphHelperTest < ActionView::TestCase
     end
   end
 
+  test "dynamic open graph image uses the fonts and colours in the blog's CSS" do
+    with_og_env_vars do
+      @post = posts(:one)
+      @post.blog.custom_css = <<~CSS
+        @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk");
+        body { font-family: "Space Grotesk", sans-serif; background: #fafafa; }
+      CSS
+
+      assert_includes open_graph_image, "&bgColor=%23fafafa&"
+      assert_includes open_graph_image, "&fontFamily=Space+Grotesk&"
+    end
+  end
+
   test "dynamic open graph image signs every parameter" do
     with_og_env_vars do
       ENV["OG_SIGNING_SECRET"] = "secret"

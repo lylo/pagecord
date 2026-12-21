@@ -60,11 +60,12 @@ module OpenGraphHelper
         end
       end
 
-      colors = blog.og_theme_colors
-      params[:bgColor] = colors[:bg]
-      params[:textColor] = colors[:text]
-      params[:accentColor] = colors[:accent]
-      params[:font] = blog.font.presence || "sans"
+      style = Blog::CardStyle.new(blog).to_h
+      params[:bgColor] = style[:bg]
+      params[:textColor] = style[:text]
+      params[:accentColor] = style[:accent]
+      params[:font] = style[:font]
+      params[:fontFamily] = style[:font_family] if style[:font_family]
 
       if (signing_secret = ENV["OG_SIGNING_SECRET"]).present?
         params[:signature] = generate_og_signature(params, signing_secret)
