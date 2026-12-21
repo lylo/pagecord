@@ -6,8 +6,19 @@
       "Bash(docker compose exec:*)",
       "Bash(but commit:*)",
       "Bash(but land:*)",
-      "Bash(but push:*)",
-      "Bash(gh pr merge:*)"
+      "Bash(but push:*)"
+    ],
+    "deny": [
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git checkout:*)",
+      "Bash(git switch:*)",
+      "Bash(git restore:*)",
+      "Bash(git reset:*)",
+      "Bash(git rebase:*)",
+      "Bash(git merge:*)",
+      "Bash(git cherry-pick:*)",
+      "Bash(git stash:*)"
     ]
   },
   "hooks": {
