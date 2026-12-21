@@ -66,11 +66,11 @@
       <% end %>
 
       <p class="text-sm text-muted">
-        <% if review.published_count.zero? %>
-          No published posts<%= ", #{pluralize(review.draft_count, "draft")}" if review.draft_count.positive? %>
-        <% else %>
-          <%= pluralize(number_with_delimiter(review.published_count), "published post") %><%= ", #{pluralize(review.draft_count, "draft")}" if review.draft_count.positive? %>
-        <% end %>
+        <%= [
+          review.published_count.zero? ? "No published posts" : pluralize(number_with_delimiter(review.published_count), "published post"),
+          (pluralize(review.page_count, "page") if review.page_count.positive?),
+          (pluralize(review.draft_count, "draft") if review.draft_count.positive?)
+        ].compact.join(", ") %>
       </p>
 
       <% if review.link_hosts.any? %>
