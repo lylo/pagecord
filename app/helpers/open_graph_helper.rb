@@ -78,21 +78,6 @@ module OpenGraphHelper
     end
 
     def generate_og_signature(params, secret)
-      # Create canonical string: title|blogTitle|avatar|bgColor|textColor|accentColor|font
-      canonical = [
-        params[:title],
-        params[:blogTitle],
-        params[:avatar] || "",
-        params[:bgColor],
-        params[:textColor],
-        params[:accentColor],
-        params[:font]
-      ].join("|")
-
-      OpenSSL::HMAC.hexdigest(
-        "SHA256",
-        secret,
-        canonical
-      )
+      OpenSSL::HMAC.hexdigest("SHA256", secret, JSON.generate(params.sort))
     end
 end

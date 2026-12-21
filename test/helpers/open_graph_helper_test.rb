@@ -78,6 +78,20 @@ class OpenGraphHelperTest < ActionView::TestCase
     end
   end
 
+  test "dynamic open graph image signs every parameter" do
+    with_og_env_vars do
+      ENV["OG_SIGNING_SECRET"] = "secret"
+      @post = posts(:one)
+
+      params = Rack::Utils.parse_query(URI(open_graph_image).query)
+      signature = params.delete("signature")
+
+      assert_equal OpenSSL::HMAC.hexdigest("SHA256", "secret", JSON.generate(params.sort)), signature
+    ensure
+      ENV["OG_SIGNING_SECRET"] = nil
+    end
+  end
+
   test "text-only post for free account has a dynamic open graph image" do
     with_og_env_vars do
       @post = posts(:three)
