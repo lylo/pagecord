@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+[ "$CLAUDE_CODE_REMOTE" = "true" ] && exit 0
+
+command=$(jq -r '.tool_input.command') || exit 2
+
+start='(^|[;&|({`]|(^|[[:space:]])(then|do|else|xargs))[[:space:]]*([A-Za-z_]+=[^[:space:]]*[[:space:]]+)*'
+options='([[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+|-[^[:space:]]+))*'
+writes='(add|commit|checkout|switch|restore|reset|rebase|merge|cherry-pick|stash)'
+
+if grep -qE "${start}git${options}[[:space:]]+${writes}([[:space:];&|)\`]|\$)" <<< "$command"; then
+  echo "GitButler manages this repo: use but instead of git to write. See Git Commits in AGENTS.md." >&2
+  exit 2
+fi
