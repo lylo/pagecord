@@ -28,7 +28,8 @@ module OpenGraphHelper
       build_dynamic_og_url(
         title: post.display_title,
         subtitle: post.blog.display_name,
-        blog: post.blog
+        blog: post.blog,
+        locale: post.effective_locale
       )
     end
 
@@ -36,17 +37,19 @@ module OpenGraphHelper
       build_dynamic_og_url(
         title: blog.display_name,
         subtitle: blog_domain(blog),
-        blog: blog
+        blog: blog,
+        locale: blog.locale
       )
     end
 
-    def build_dynamic_og_url(title:, subtitle:, blog:)
+    def build_dynamic_og_url(title:, subtitle:, blog:, locale:)
       worker_url = ENV["OG_WORKER_URL"]
       return nil unless worker_url.present?
 
       params = {
         title: title,
-        blogTitle: subtitle
+        blogTitle: subtitle,
+        lang: locale
       }
 
       params[:avatar] = if blog.avatar.attached?
@@ -64,6 +67,7 @@ module OpenGraphHelper
       params[:bgColor] = colors[:bg]
       params[:textColor] = colors[:text]
       params[:accentColor] = colors[:accent]
+      params[:font] = blog.font
 
       if (signing_secret = ENV["OG_SIGNING_SECRET"]).present?
         params[:signature] = generate_og_signature(params, signing_secret)
@@ -77,20 +81,6 @@ module OpenGraphHelper
     end
 
     def generate_og_signature(params, secret)
-      # Create canonical string: title|blogTitle|avatar|bgColor|textColor|accentColor
-      canonical = [
-        params[:title],
-        params[:blogTitle],
-        params[:avatar] || "",
-        params[:bgColor],
-        params[:textColor],
-        params[:accentColor]
-      ].join("|")
-
-      OpenSSL::HMAC.hexdigest(
-        "SHA256",
-        secret,
-        canonical
-      )
+      OpenSSL::HMAC.hexdigest("SHA256", secret, JSON.generate(params.sort))
     end
 end

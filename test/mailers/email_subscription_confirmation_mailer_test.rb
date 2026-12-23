@@ -15,6 +15,15 @@ class EmailSubscriptionConfirmationMailerTest < ActionMailer::TestCase
     assert_match subscriber.token, email.body.encoded
   end
 
+  test "confirmation email comes from the blog's name" do
+    subscriber = email_subscribers(:two)
+
+    email = EmailSubscriptionConfirmationMailer.with(subscriber: subscriber).confirm
+
+    assert_equal [ "hello@notifications.pagecord.com" ], email.from
+    assert_equal subscriber.blog.display_name, email[:from].display_names.first
+  end
+
   test "confirmation email carries a List-Unsubscribe header" do
     subscriber = email_subscribers(:two)
 

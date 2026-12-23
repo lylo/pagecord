@@ -12,7 +12,16 @@ class Blog::ReviewTest < ActiveSupport::TestCase
     review = Blog::Review.for([ blog ]).first
 
     assert_equal expected, review.latest_posts
-    assert_equal Post.kept.published.where(blog: blog).count, review.published_count
+  end
+
+  test "counts published pages apart from published posts" do
+    blog = blogs(:joel)
+
+    review = Blog::Review.for([ blog ]).first
+
+    assert_equal blog.posts.kept.published.count, review.published_count
+    assert_equal blog.pages.kept.published.count, review.page_count
+    assert review.page_count.positive?
   end
 
   test "counts the outbound hosts a blog links to, leaving out the app's own domain" do

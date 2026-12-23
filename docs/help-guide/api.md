@@ -123,7 +123,7 @@ Parameters:
 - `tags` – comma-separated tags
 - `hidden` – `true` to hide from the feed
 - `locale` – post language code
-- `open_graph_image` – `text` to always use the text-based social sharing card, even when the post has images
+- `open_graph_image` – the image to use when the post is shared: the `attachable_sgid` of a JPEG, PNG or WebP uploaded to [`POST /attachments`](#attachments). Send `text` to always use the text-based card instead, even when the post has images
 
 Returns `201 Created` with the created post object. Returns `422 Unprocessable Entity` when validation fails.
 
