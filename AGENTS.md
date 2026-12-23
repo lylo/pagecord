@@ -45,6 +45,8 @@ Pagecord is a Ruby on Rails blogging app. The repository is public.
 
 - **In a cloud session, use plain git** (`CLAUDE_CODE_REMOTE` is `true`). GitButler
   isn't installed there, so use the git equivalent of each `but` command below.
+  Commit under Olly's name: set `user.name` and `user.email` in the repo to those from
+  `git log --author=Olly -1`.
 - **Everywhere else, GitButler manages this repo**, whichever branch `git rev-parse`
   reports, and `.claude/hooks/block-raw-git` blocks raw git writes. Use
   `but` for every status, diff and write, with the `gitbutler` skill for syntax:
