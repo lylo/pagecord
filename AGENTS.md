@@ -140,9 +140,6 @@ bundle exec brakeman             # Security scanner
 ### Media embeds
 - Posts store the bare link, never the iframe. The first match in `embeds/media_sites.js` wins, so broad patterns go last. A new site needs a `preload: false` pin in both `config/importmap.rb` and `config/importmap.blog.rb`, and no CSP change
 
-### The Annual
-- An annual is private until its owner shares it, so never store or show reads, comments or subscriber counts in one
-
 ### Feature toggles
 - Defined in `config/features.rb`, stored on `users.features`. Use `current_features.enabled?(:name)` in app code and `user.features.include?("name")` in models. Guard direct routes too, not just the UI
 

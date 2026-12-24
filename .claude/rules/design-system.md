@@ -35,4 +35,3 @@ Follow the treatment already used on Posts, Comments and Settings before inventi
 ## Exceptions
 
 - **Admin** is the same system at `max-w-6xl`: each page wraps itself in a `sheet`, tables sit in `.sheet-table`, and status labels use `badge(text, tone)`.
-- **The Annual** has its own stylesheets, palette and display face, not Tailwind or the accent.
