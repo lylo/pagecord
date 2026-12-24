@@ -2,7 +2,7 @@
 class Blog::Review
   LATEST_POSTS = 3
 
-  attr_reader :blog, :latest_posts, :published_count, :draft_count, :link_hosts
+  attr_reader :blog, :latest_posts, :published_count, :page_count, :draft_count, :link_hosts
 
   delegate :user, to: :blog
 
@@ -10,14 +10,15 @@ class Blog::Review
     def for(blogs)
       blog_ids = blogs.map(&:id)
       latest_posts = latest_posts_for(blog_ids).group_by(&:blog_id)
-      counts = Post.kept.where(blog_id: blog_ids).group(:blog_id, :status).count
+      counts = Post.kept.where(blog_id: blog_ids).group(:blog_id, :is_page, :status).count
       post_hosts = post_hosts_for(blog_ids)
 
       blogs.map do |blog|
         new blog,
           latest_posts: latest_posts.fetch(blog.id, []),
-          published_count: counts.fetch([ blog.id, "published" ], 0),
-          draft_count: counts.fetch([ blog.id, "draft" ], 0),
+          published_count: counts.fetch([ blog.id, false, "published" ], 0),
+          page_count: counts.fetch([ blog.id, true, "published" ], 0),
+          draft_count: counts.fetch([ blog.id, false, "draft" ], 0) + counts.fetch([ blog.id, true, "draft" ], 0),
           post_hosts: post_hosts.fetch(blog.id, {})
       end
     end
@@ -56,10 +57,11 @@ class Blog::Review
       end
   end
 
-  def initialize(blog, latest_posts:, published_count:, draft_count:, post_hosts:)
+  def initialize(blog, latest_posts:, published_count:, page_count:, draft_count:, post_hosts:)
     @blog = blog
     @latest_posts = latest_posts
     @published_count = published_count
+    @page_count = page_count
     @draft_count = draft_count
     @link_hosts = tally_link_hosts(post_hosts)
   end

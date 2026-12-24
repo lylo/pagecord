@@ -4,3 +4,12 @@
 Rails.application.config.filter_parameters += [
   :passw, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :code_verifier, /\Acode\z/
 ]
+
+# Rails filters tokens from the query string and params, but not from the path.
+module FilterTokensInPath
+  def filtered_path
+    super.sub(%r{(?<=/verify/|/password_resets/)[\w-]{20,}}, "[FILTERED]")
+  end
+end
+
+ActionDispatch::Request.prepend FilterTokensInPath

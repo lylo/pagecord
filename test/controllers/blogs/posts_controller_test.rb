@@ -460,6 +460,14 @@ class Blogs::PostsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to "http://#{@blog.subdomain}.example.com/#{posts(:one).slug}"
   end
 
+  test "should not treat assets as a blog name" do
+    host! Rails.application.config.x.domain
+
+    get "/assets"
+
+    assert_response :not_found
+  end
+
   test "should redirect to root if blog not found" do
     host_subdomain! "nope"
 

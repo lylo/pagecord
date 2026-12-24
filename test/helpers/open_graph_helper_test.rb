@@ -65,7 +65,39 @@ class OpenGraphHelperTest < ActionView::TestCase
     with_og_env_vars do
       @post = posts(:one)
 
-      assert_equal "https://og.example.com/og?accentColor=%234fbd9c&avatar=http%3A%2F%2Ftest.host%2Fpagecord-mark-96.png&bgColor=%23ffffff&blogTitle=%40joel&textColor=%23334155&title=The+Art+of+Street+Photography", open_graph_image
+      assert_equal "https://og.example.com/og?accentColor=%234fbd9c&avatar=http%3A%2F%2Ftest.host%2Fpagecord-mark-96.png&bgColor=%23ffffff&blogTitle=%40joel&font=sans&lang=en&textColor=%23334155&title=The+Art+of+Street+Photography", open_graph_image
+    end
+  end
+
+  test "dynamic open graph image uses the blog's font" do
+    with_og_env_vars do
+      @post = posts(:one)
+      @post.blog.font = "serif"
+
+      assert_includes open_graph_image, "&font=serif&"
+    end
+  end
+
+  test "dynamic open graph image has the post's language" do
+    with_og_env_vars do
+      @post = posts(:one)
+      @post.locale = "ja"
+
+      assert_includes open_graph_image, "&lang=ja&"
+    end
+  end
+
+  test "dynamic open graph image signs every parameter" do
+    with_og_env_vars do
+      ENV["OG_SIGNING_SECRET"] = "secret"
+      @post = posts(:one)
+
+      params = Rack::Utils.parse_query(URI(open_graph_image).query)
+      signature = params.delete("signature")
+
+      assert_equal OpenSSL::HMAC.hexdigest("SHA256", "secret", JSON.generate(params.sort)), signature
+    ensure
+      ENV["OG_SIGNING_SECRET"] = nil
     end
   end
 
