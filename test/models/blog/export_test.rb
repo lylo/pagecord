@@ -52,6 +52,36 @@ class Blog::ExportTest < ActiveSupport::TestCase
     assert_match(/joel_export_\d+\.zip/, export.file.filename.to_s)
   end
 
+  test "exports custom code and snippets as files" do
+    @blog.update!(custom_css: "body { color: red; }")
+    @blog.snippets.create!(name: "books", html: "<p>Books</p>")
+
+    export = Blog::Export.create!(blog: @blog)
+    export.perform
+
+    Zip::File.open_buffer(export.file.download) do |zip|
+      assert_equal "body { color: red; }", zip.read("custom-code/custom.css")
+      assert_equal "<p>Books</p>", zip.read("custom-code/snippets/books.html")
+      assert_nil zip.find_entry("custom-code/head.html")
+    end
+  end
+
+  test "exports drafts but nothing from the trash" do
+    posts(:joel_draft).update!(content: "<p>Draft</p>")
+    trashed = @blog.pages.create!(title: "Binned", content: "<p>Binned</p>")
+    PageNavigationItem.create!(blog: @blog, post: trashed, label: "Binned")
+    trashed.discard!
+
+    export = Blog::Export.create!(blog: @blog)
+    export.perform
+
+    Zip::File.open_buffer(export.file.download) do |zip|
+      assert zip.find_entry("draft-post.html")
+      assert_nil zip.find_entry("#{trashed.slug}.html")
+      assert_not_includes zip.read("index.html"), "#{trashed.slug}.html"
+    end
+  end
+
   test "html export creates html files and index" do
     setup_post_with_image
     export = Blog::Export.create!(blog: @blog, format: :html)

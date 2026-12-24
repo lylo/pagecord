@@ -3,7 +3,7 @@
 
 module Css
   module Sanitizer
-    MAX_CSS_SIZE = 32.kilobytes
+    MAX_CSS_SIZE = 64.kilobytes
 
     ALLOWED_FONT_HOSTS = %w[
       fonts.googleapis.com

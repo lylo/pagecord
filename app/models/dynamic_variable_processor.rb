@@ -9,8 +9,12 @@ class DynamicVariableProcessor
     "email_subscription" => DynamicVariable::EmailSubscriptionTag,
     "contact_form"       => DynamicVariable::ContactFormTag,
     "search"             => DynamicVariable::SearchTag,
+    "snippet"            => DynamicVariable::SnippetTag,
     "updated_at"         => :render_updated_at_tag
   }.freeze
+
+  TAG = /\{\{\s*(\w+)([^}]*)\}\}/
+  CODE_BLOCK = %r{<(pre|code)[^>]*>.*?</\1>}m
 
   UPDATED_AT_FORMATS = {
     "long"          => "%d %B %Y",
@@ -33,12 +37,12 @@ class DynamicVariableProcessor
     nonce = SecureRandom.hex(8)
 
     code_blocks = []
-    protected_content = content.gsub(%r{<(pre|code)[^>]*>.*?</\1>}m) do |match|
+    protected_content = content.gsub(CODE_BLOCK) do |match|
       code_blocks << match
       "___CODE_BLOCK_#{nonce}_#{code_blocks.length - 1}___"
     end
 
-    processed = protected_content.gsub(tag_pattern) do
+    processed = protected_content.gsub(TAG) do
       render_tag($1, $2.strip)
     end
 
@@ -51,10 +55,6 @@ class DynamicVariableProcessor
   end
 
   private
-
-    def tag_pattern
-      /\{\{\s*(\w+)([^}]*)\}\}/
-    end
 
     def render_tag(tag_name, params_string)
       if (tag_handler = TAGS[tag_name])

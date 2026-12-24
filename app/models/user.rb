@@ -36,7 +36,7 @@ class User < ApplicationRecord
       .where.not(id: Blog.reviewable.select(:user_id))
   }
 
-  after_update_commit -> { blogs.each(&:touch) }, if: :saved_change_to_timezone?
+  after_update_commit -> { blogs.each(&:touch) }, if: -> { saved_change_to_timezone? || saved_change_to_features? }
 
   after_undiscard do
     AccountTombstone.where(user_id: id).delete_all

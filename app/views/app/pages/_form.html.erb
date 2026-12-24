@@ -41,7 +41,7 @@
         autocorrect: "on",
         autocapitalize: "sentences",
         data: { controller: "lexxy", action: "keydown->lexxy#closeEmptyPrompt:capture", autosave_target: "content", attachments: !quota.exceeded?, videos: quota.unlimited? } do %>
-        <%= render "app/shared/dynamic_variable_prompt" %>
+        <%= render "app/shared/dynamic_variable_prompt", blog: @blog %>
       <% end %>
 
     </fieldset>

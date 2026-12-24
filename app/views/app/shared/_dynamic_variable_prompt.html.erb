@@ -1,5 +1,6 @@
-<%# locals: () %>
+<%# locals: (blog:) %>
 <%
+  snippets = blog.snippets_enabled? && blog.custom_code_active? ? blog.snippets.select(:id, :name).order(:name).map { [ it.name, "code", it.tag, "Snippet" ] } : []
   variables = [
     [ "Posts", "document", "{{ posts }}" ],
     [ "Posts by year", "calendar", "{{ posts_by_year }}" ],
@@ -12,11 +13,12 @@
   ]
 %>
 <lexxy-prompt trigger="/" only-at="^|\n" supports-space-in-searches insert-editable-text>
-  <% variables.each do |name, icon, variable| %>
+  <% (snippets + variables).each do |name, icon, variable, kind| %>
     <lexxy-prompt-item search="<%= name %>">
       <template type="menu">
         <%= inline_svg_tag "icons/#{icon}.svg", aria_hidden: true %>
         <span><%= name %></span>
+        <% if kind %><span class="lexxy-prompt-menu__kind"><%= kind %></span><% end %>
       </template>
       <template type="editor"><%= variable %></template>
     </lexxy-prompt-item>

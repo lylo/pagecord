@@ -562,3 +562,9 @@ lexxy-link-dropdown {
     stroke-width: 1.5;
   }
 }
+
+.lexxy-prompt-menu__kind {
+  margin-inline-start: auto;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}

@@ -3,7 +3,7 @@ module Blog::CustomCode
 
   ATTRIBUTES = %i[ custom_css custom_footer_html ].freeze
   SUBSCRIBER_ATTRIBUTES = %i[ custom_head_html custom_body_html custom_code_enabled ].freeze
-  MAX_SIZES = { custom_head_html: 4.kilobytes, custom_body_html: 32.kilobytes }.freeze
+  MAX_SIZES = { custom_head_html: 4.kilobytes, custom_body_html: 64.kilobytes }.freeze
   HEAD_ELEMENTS = %w[ script style link meta noscript template ].freeze
 
   # Belong in a head, but Pagecord owns the title and a <base> would rewrite
@@ -27,6 +27,10 @@ module Blog::CustomCode
   # brings it straight back.
   def custom_code_active?
     custom_code_enabled? && user.subscribed?
+  end
+
+  def snippets_enabled?
+    Rails.features.enabled?(:snippets, blog: self)
   end
 
   def custom_head_html_for_render

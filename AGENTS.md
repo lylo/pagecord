@@ -117,10 +117,10 @@ bundle exec brakeman             # Security scanner
 ### Billing and access
 - `has_premium_access?` = subscribed or on the 14-day trial. `subscribed?` = an active subscription, complimentary included. `paying?` = a paid plan only
 - **`has_premium_access?`**: analytics, comments, reply by email, contact form, custom Open Graph images, writing custom CSS and footers, API and Micropub
-- **`subscribed?`**: setting a custom domain, email subscriptions, branding removal, custom head/body HTML, uncapped uploads, video uploads, custom robots.txt, up to 3 blogs, no content moderation
+- **`subscribed?`**: setting a custom domain, email subscriptions, branding removal, custom head/body HTML and snippets, uncapped uploads, video uploads, custom robots.txt, up to 3 blogs, no content moderation
 - **Free**: avatar, post likes, search, colour schemes and Theme Garden designs, tags, RSS, export, 20 uploads
 - **Uploads**: `UploadQuota` is the single source of truth. A save that crosses the limit is allowed and the next upload refused. Only blobs a save introduces are checked, so a lapsed subscriber can still edit old posts
-- **Lapsing**: content and appearance you made keeps rendering (custom CSS, footer, robots.txt, uploads); custom head/body HTML stops. Ongoing services stop (newsletter, analytics dashboard, API, replies, new subscribers), though page views are still recorded. Custom domains get a 30-day grace
+- **Lapsing**: content and appearance you made keeps rendering (custom CSS, footer, robots.txt, uploads); custom head/body HTML and snippets stop. Ongoing services stop (newsletter, analytics dashboard, API, replies, new subscribers), though page views are still recorded. Custom domains get a 30-day grace
 - Paddle Retain handles failed payments – don't email customers about them. Invoices are Paddle's portal – don't build a list
 
 ### Email
@@ -152,6 +152,7 @@ bundle exec brakeman             # Security scanner
 - **RichText validators**: never add an `EachValidator` to an attribute that returns a `RichText` – `value.blank?` renders the whole body. `config/initializers/active_storage.rb` swaps out Active Storage's own for this reason
 - **Attachment lookups**: Action Text ignores preloaded embeds and loads attachables itself, so `for_blog_render` preloads none
 - **API Markdown attachments**: Redcarpet wraps a standalone `<action-text-attachment>` in `<p>`. `Api::PostParams` must unwrap it, or rendered HTML loses the wrapper
+- **Snippets**: `DynamicVariable::SnippetTag` leaves a placeholder that `PostsHelper#render_post_content` swaps for the snippet last, so no later transformation rewrites its script. Keep new transformations before that swap
 - **Post text**: use `display_title` and `summary(limit:)`, which read a cached column – don't parse ActionText in loops
 - **Analytics** mixes raw PageViews (recent) with Rollups (historical). `cutoff_time` returns 1900-01-01 when no rollups exist
 - **Client IP**: use `request.ip`. Never parse `X-Forwarded-For` yourself: the leftmost value is attacker-controlled

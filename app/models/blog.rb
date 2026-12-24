@@ -36,6 +36,7 @@ class Blog < ApplicationRecord
   has_many :social_navigation_items, -> { where(type: "SocialNavigationItem") }, class_name: "SocialNavigationItem", foreign_key: :blog_id
 
   has_many :exports, class_name: "Blog::Export", dependent: :destroy
+  has_many :snippets, class_name: "Blog::Snippet", dependent: :delete_all
   has_many :page_views, dependent: :destroy
 
   has_one_attached :avatar do |attachable|

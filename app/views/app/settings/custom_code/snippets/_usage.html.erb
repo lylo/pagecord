@@ -1,0 +1,2 @@
+<%# locals: (pages:) %>
+Used on <%= to_sentence(pages.map { |page| link_to page.display_title, (page.home_page? ? edit_app_home_page_path : edit_app_page_path(page)), class: "underline" }) %>

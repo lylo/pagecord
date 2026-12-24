@@ -1,0 +1,40 @@
+<%# locals: (snippets:, disabled:) %>
+<% full = snippets.size >= Blog::Snippet::MAX_PER_BLOG %>
+<% new_snippet = link_to("New snippet", new_app_settings_custom_code_snippet_path, class: "btn-primary shrink-0") unless disabled || full %>
+<% description = "Code you can place on a single page, wherever you want it. Type / at the start of a line in the page editor to add one." %>
+<% description += " You have all #{Blog::Snippet::MAX_PER_BLOG} of your snippets." if full %>
+
+<%= settings_section "Snippets", description: description, control: new_snippet do %>
+  <% if disabled %>
+    <div class="py-5">
+      <%= callout(:info) do %>
+        <%= link_to "Subscribe", app_settings_subscriptions_path, class: "underline font-medium" %> to add snippets to your pages.
+      <% end %>
+    </div>
+  <% end %>
+
+  <% pages_by_name = snippets.any? ? @blog.pages.kept.by_snippet_name : {} %>
+  <% snippets.each do |snippet| %>
+    <% pages = pages_by_name[snippet.name] %>
+    <div class="sheet-bleed flex items-center justify-between gap-3 py-2">
+      <%= link_to snippet.name, edit_app_settings_custom_code_snippet_path(snippet), class: "max-w-3/5 shrink-0 truncate font-medium text-strong hover:underline" %>
+      <% if pages.any? %>
+        <span class="ms-auto min-w-0 truncate text-sm text-muted"><%= render "app/settings/custom_code/snippets/usage", pages: pages %></span>
+      <% end %>
+      <div class="flex shrink-0 items-center gap-1">
+        <%= link_to edit_app_settings_custom_code_snippet_path(snippet), class: "btn-icon", title: "Edit", aria: { label: "Edit #{snippet.name}" } do %>
+          <%= inline_svg_tag "icons/edit.svg", class: "w-5 h-5", aria_hidden: true %>
+        <% end %>
+        <%= button_to app_settings_custom_code_snippet_path(snippet), method: :delete, class: "btn-icon enabled:hover:text-danger", form_class: "contents", disabled: pages.any?,
+              title: pages.any? ? "Remove it from its pages before deleting it" : "Delete",
+              aria: { label: "Delete #{snippet.name}" }, data: { turbo_confirm: "Delete this snippet?" } do %>
+          <%= inline_svg_tag "icons/trash.svg", class: "w-5 h-5", aria_hidden: true %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <% if snippets.empty? && !disabled %>
+    <p class="py-8 text-center text-body">You have no snippets yet.</p>
+  <% end %>
+<% end %>

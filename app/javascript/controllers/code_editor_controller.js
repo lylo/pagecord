@@ -12,9 +12,11 @@ import "codemirror/addon/edit/matchtags"
 import "codemirror/addon/hint/show-hint"
 import "codemirror/addon/hint/css-hint"
 
+const WRAP_KEY = "code-editor-wrap"
+
 // Connects to data-controller="code-editor"
 export default class extends Controller {
-  static targets = ["textarea"]
+  static targets = ["textarea", "wrap"]
   static values = { mode: { type: String, default: "css" } }
 
   connect() {
@@ -28,6 +30,20 @@ export default class extends Controller {
     }
   }
 
+  toggleWrap() {
+    localStorage.setItem(WRAP_KEY, this.wrap ? "off" : "on")
+    this.dispatch("wrap")
+  }
+
+  applyWrap() {
+    this.wrapTarget.ariaPressed = this.wrap
+    this.editor.setOption("lineWrapping", this.wrap)
+  }
+
+  get wrap() {
+    return localStorage.getItem(WRAP_KEY) !== "off"
+  }
+
   get html() {
     return this.modeValue === "htmlmixed"
   }
@@ -38,13 +54,14 @@ export default class extends Controller {
       lineNumbers: true,
       matchBrackets: true,
       autoCloseBrackets: true,
-      lineWrapping: true,
       tabSize: 2,
       viewportMargin: Infinity,
       autoCloseTags: this.html,
       matchTags: this.html ? { bothTags: true } : false,
       extraKeys: this.html ? {} : { "Ctrl-Space": "autocomplete" }
     })
+
+    this.applyWrap()
 
     if (!this.html) this.setupCssAutocomplete()
   }

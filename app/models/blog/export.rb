@@ -22,6 +22,7 @@ class Blog::Export < ApplicationRecord
       # plus the zip) exhaust it, so stage them on the main disk instead.
       Dir.mktmpdir("pagecord-export", ("/var/tmp" if Rails.env.production?)) do |dir|
         export_posts(dir)
+        export_custom_code(dir)
         attach_zip_file(dir)
       end
     rescue => e
@@ -39,7 +40,7 @@ class Blog::Export < ApplicationRecord
     def export_posts(dir)
       create_index(dir)
 
-      posts_to_export = blog.all_posts
+      posts_to_export = blog.all_posts.kept
       posts_to_export = posts_to_export.where.not(id: blog.home_page_id) if blog.has_custom_home_page?
       posts_to_export.find_each do |post|
         export_post(post, dir)
@@ -86,6 +87,22 @@ class Blog::Export < ApplicationRecord
       filename ||= post.slug
       File.open(File.join(dir, "#{filename}.#{extension}"), "w") do |file|
         file.write(template.result(binding))
+      end
+    end
+
+    def export_custom_code(dir)
+      files = {
+        "custom.css" => blog.custom_css,
+        "footer.html" => blog.custom_footer_html,
+        "head.html" => blog.custom_head_html,
+        "body.html" => blog.custom_body_html,
+        **blog.snippets.pluck(:name, :html).to_h { |name, html| [ "snippets/#{name}.html", html ] }
+      }
+
+      files.compact_blank.each do |path, code|
+        file = File.join(dir, "custom-code", path)
+        FileUtils.mkdir_p(File.dirname(file))
+        File.write(file, code)
       end
     end
 

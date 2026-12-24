@@ -112,6 +112,14 @@ class Api::PagesControllerTest < ActionDispatch::IntegrationTest
     assert Post.find_by(token: json["token"]).is_page?
   end
 
+  test "create refuses a page that uses a snippet that doesn't exist" do
+    @blog.user.update!(features: [ "snippets" ])
+
+    post "/pages", params: { title: "Bookshelf", content: "<p>{{ snippet | name: films }}</p>" }, headers: auth_header
+
+    assert_response :unprocessable_entity
+  end
+
   test "create converts markdown to html when content_format is markdown" do
     post "/pages", params: {
       title: "MD Page", content: "Hello **world**", content_format: "markdown", status: "published"
