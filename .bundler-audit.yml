@@ -1,0 +1,4 @@
+---
+ignore:
+  # css_parser: no patched release yet, remove once one is out
+  - CVE-2026-152881
