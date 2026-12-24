@@ -78,6 +78,9 @@ Pagecord is a Ruby on Rails blogging app. The repository is public.
 
 - **Rubocop** auto-runs on every file edit/write via a PostToolUse hook (see `.claude/settings.json`). It runs on the host on both machines, so after a Rails bump run `bundle install` there too, or every lint fails silently
 - **CI** (`bin/ci`, or the `/ci` skill): the full local pipeline, declared in `config/ci.rb`
+- **Gem updates** wait three days after release, as in `.github/dependabot.yml`, unless
+  they fix a security problem. `bundle update` skips that wait, so check release dates on
+  RubyGems first, including for gems a Dependabot PR brings in as dependencies
 - **What is deployed**: `/up` sends the running commit in a `Revision` header (`curl -sI https://pagecord.com/up | grep -i revision`). Compare it with `main` to see whether a deploy has gone out
 - **Sentry, Support Inbox and Fizzy skills** (`/sentry`, `/support-inbox`, `/fizzy`) live in the user's `~/.claude/skills`, not the repo. Use `/fizzy` for any tracker work rather than hand-rolling the API
 - **Pagecord CLI** (the `lylo/pagecord-cli` repo): its agent skill ships with the gem (`pagecord skill install`). Against the dev server, log in with `pagecord login SUBDOMAIN --base-url http://api.localhost:3000` – the `api.` host is required
