@@ -26,7 +26,8 @@ Once the export is ready, it appears in your exports list. Click to download the
 
 - All your posts and pages, drafts included. Anything in the trash is left out
 - Images referenced in your content, as Pagecord stores them – without their location data (see [Location data in photos](writing-posts.md#location-data-in-photos))
-- An index file linking to all content
+- An index file linking to your navigation and published posts
+- Your custom CSS, footer, head and body code, and each of your snippets, in a `custom-code` folder
 
 ## Export limits
 

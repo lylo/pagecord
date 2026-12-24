@@ -70,9 +70,32 @@ Two tags belong in a head but still aren't accepted:
 
 Body code accepts any HTML. Head code holds up to 4KB, and body code up to 64KB, which is where you'll be stacking recipes.
 
+## Snippets
+
+Head and body code run on every page. A snippet is code for one spot on one page: a countdown, a reading list, a widget someone gave you the embed code for.
+
+1. Go to **Settings** → **Custom Code** and click **New snippet**
+2. Give it a name, such as `countdown`, and paste in your HTML, CSS and JavaScript
+3. Edit the page you want it on, type `/` at the start of a line and pick the snippet
+
+That adds a tag to the page, which you can also type yourself:
+
+```javascript
+{{ snippet | name: countdown }}
+```
+
+The snippet appears wherever the tag is. A few things to know:
+
+- Snippets work in pages, not posts. For something on every post, use body code
+- Names are lowercase letters, numbers and hyphens
+- Each snippet holds up to 64KB, and you can have 25 of them
+- The same snippet can go on several pages
+- A snippet can't be renamed or deleted while a page uses it, and a page can't be saved with a tag for a snippet that doesn't exist
+- A page with a snippet on it always loads in full, so its scripts start from a clean slate on every visit
+
 ## Switching it off
 
-If your blog starts misbehaving after you add something, untick **Head and body code enabled**. Your code is kept, it just stops being added to your pages, which makes it easy to rule out as the cause. Custom CSS and your custom footer are not affected.
+If your blog starts misbehaving after you add something, untick **Head code, body code and snippets enabled**. Your code is kept, it just stops being added to your pages, which makes it easy to rule out as the cause. Custom CSS and your custom footer are not affected.
 
 ## What happens if I cancel?
 
@@ -148,3 +171,5 @@ Use your theme's colour variables rather than fixed colours, and your code will 
 ## Ready-made recipes
 
 The [Custom code recipes](custom-code-recipes.md) page has snippets you can paste straight in: a copy button for code blocks, a table of contents for posts, webmentions, and your Bluesky, Mastodon or omg.lol posts.
+
+The [Snippet recipes](snippet-recipes.md) page has ones to place on a single page: a map or form, a button, a photo carousel, a bookshelf and more.

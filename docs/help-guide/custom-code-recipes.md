@@ -6,11 +6,13 @@ published_at: 2026-08-10T08:10:57+00:00
 
 These are custom code snippets you can paste straight into **Settings** → **Custom Code**. Each one is self-contained, so take only the ones you want.
 
+Want something on just one page? See [Snippet recipes](snippet-recipes.md).
+
 Read [Adding custom code](custom-code.md) first if you haven't already, particularly the section on writing your own scripts. Pagecord uses Turbo, so a script written the ordinary way will run once and then quietly stop working.
 
 If you build a fun recipe, [please let me know](https://help.pagecord.com/support) and I'll consider adding it to this page.
 
-> Note: These recipes run on every page of your blog. If one of them misbehaves, untick **Head and body code enabled** to switch your code off without deleting it. Customer support for writing or debugging custom code is not possible.
+> Note: These recipes run on every page of your blog. If one of them misbehaves, untick **Head code, body code and snippets enabled** to switch your code off without deleting it. Customer support for writing or debugging custom code is not possible.
 
 <div>
 {{ table_of_contents | heading: "Table of Contents" }}

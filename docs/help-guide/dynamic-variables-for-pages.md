@@ -409,6 +409,14 @@ Embed a search box so readers can search your posts and pages from anywhere on y
 
 _Note: this is the same search used by the search item in your navigation, so you don't need to add both._
 
+### Snippet
+
+Place one of your own code snippets on the page. Snippets are made in **Settings** → **Custom Code**, and need a subscription. See [Snippets](custom-code.md#snippets).
+
+```javascript
+{{ snippet | name: countdown }}
+```
+
 ## Examples
 
 ### Simple Archive Page
