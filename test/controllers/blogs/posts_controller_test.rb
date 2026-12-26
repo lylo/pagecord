@@ -1579,11 +1579,8 @@ class Blogs::PostsControllerTest < ActionDispatch::IntegrationTest
   test "should set cache headers on default domain in production" do
     Rack::Attack.cache.store.clear
     Rails.stubs(:env).returns(ActiveSupport::EnvironmentInquirer.new("production"))
-    ENV.stubs(:[]).with("CLOUDFLARE_ZONE_ID").returns("zone123")
-    ENV.stubs(:[]).with("CLOUDFLARE_API_TOKEN").returns("token123")
-    ENV.stubs(:[]).with(Not(equals("CLOUDFLARE_ZONE_ID") | equals("CLOUDFLARE_API_TOKEN"))).returns(nil)
 
-    get blog_posts_path
+    with_env("CLOUDFLARE_ZONE_ID" => "zone123", "CLOUDFLARE_API_TOKEN" => "token123") { get blog_posts_path }
 
     assert_response :success
     assert_equal @blog.subdomain, @response.headers["Cache-Tag"]
@@ -1604,11 +1601,8 @@ class Blogs::PostsControllerTest < ActionDispatch::IntegrationTest
     assert flash.any?
 
     Rails.stubs(:env).returns(ActiveSupport::EnvironmentInquirer.new("production"))
-    ENV.stubs(:[]).with("CLOUDFLARE_ZONE_ID").returns("zone123")
-    ENV.stubs(:[]).with("CLOUDFLARE_API_TOKEN").returns("token123")
-    ENV.stubs(:[]).with(Not(equals("CLOUDFLARE_ZONE_ID") | equals("CLOUDFLARE_API_TOKEN"))).returns(nil)
 
-    get blog_posts_path
+    with_env("CLOUDFLARE_ZONE_ID" => "zone123", "CLOUDFLARE_API_TOKEN" => "token123") { get blog_posts_path }
 
     assert_response :success
     assert_nil @response.headers["Cache-Tag"]
@@ -1620,11 +1614,8 @@ class Blogs::PostsControllerTest < ActionDispatch::IntegrationTest
     host! @blog.custom_domain
 
     Rails.stubs(:env).returns(ActiveSupport::EnvironmentInquirer.new("production"))
-    ENV.stubs(:[]).with("CLOUDFLARE_ZONE_ID").returns("zone123")
-    ENV.stubs(:[]).with("CLOUDFLARE_API_TOKEN").returns("token123")
-    ENV.stubs(:[]).with(Not(equals("CLOUDFLARE_ZONE_ID") | equals("CLOUDFLARE_API_TOKEN"))).returns(nil)
 
-    get "/"
+    with_env("CLOUDFLARE_ZONE_ID" => "zone123", "CLOUDFLARE_API_TOKEN" => "token123") { get "/" }
 
     assert_response :success
     assert_nil @response.headers["Cache-Tag"]
