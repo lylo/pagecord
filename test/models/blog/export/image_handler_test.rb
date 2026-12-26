@@ -207,8 +207,7 @@ class Blog::Export::ImageHandlerTest < ActiveSupport::TestCase
     end
 
     def with_asset_host(host = "https://storage.pagecord.com", &block)
-      ENV.stubs(:[]).with("ACTIVE_STORAGE_ASSET_HOST").returns(host)
-      yield
+      with_env("ACTIVE_STORAGE_ASSET_HOST" => host, &block)
     end
 
     def create_pdf_blob

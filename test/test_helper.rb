@@ -32,11 +32,16 @@ module ActiveSupport
       Rails.application.message_verifier(:spam_prevention).generate(time.to_i)
     end
 
-    def with_turnstile_enabled
-      ENV["TURNSTILE_ENABLED"] = "true"
+    def with_env(variables)
+      original = ENV.to_h.slice(*variables.keys)
+      ENV.update(variables)
       yield
     ensure
-      ENV.delete("TURNSTILE_ENABLED")
+      variables.each_key { |name| ENV[name] = original[name] }
+    end
+
+    def with_turnstile_enabled(&block)
+      with_env("TURNSTILE_ENABLED" => "true", &block)
     end
   end
 end
