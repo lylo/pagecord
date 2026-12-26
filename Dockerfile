@@ -1,7 +1,7 @@
 # syntax = docker/dockerfile:1
 
 # Make sure RUBY_VERSION matches the Ruby version in .ruby-version and Gemfile
-ARG RUBY_VERSION=4.0.10
+ARG RUBY_VERSION=4.1.0
 FROM registry.docker.com/library/ruby:$RUBY_VERSION-slim AS base
 
 # Rails app lives here
@@ -32,7 +32,7 @@ FROM base AS build
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
     apt-get update -qq && \
-    apt-get install --no-install-recommends -y build-essential git libyaml-dev libssl-dev pkg-config
+    apt-get install --no-install-recommends -y build-essential git libpq-dev libyaml-dev libssl-dev pkg-config
 
 COPY Gemfile Gemfile.lock .ruby-version ./
 RUN gem install bundler -v "$(awk '/BUNDLED WITH/{getline; print $1}' Gemfile.lock)"
