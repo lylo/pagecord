@@ -57,7 +57,7 @@ docker exec "$name-web" bash -ec '
   pdftoppm -v 2>/dev/null
   pg_dump "$DATABASE_URL" --schema-only >/dev/null
   grep -q jemalloc /proc/1/maps
-  bundle exec ruby -rvips -e "abort unless Vips.at_least_libvips?(8, 13)"
+  bundle exec ruby -e "require %q(vips); abort unless Vips.at_least_libvips?(8, 13)"
 '
 echo "exiftool, ffmpeg, ffprobe, pdftoppm, pg_dump, libvips and jemalloc work"
 
