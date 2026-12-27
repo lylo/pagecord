@@ -55,6 +55,7 @@ Once connected, your assistant can:
 - List your published posts and drafts
 - Read a post, with its content as Markdown
 - Write new posts. They're saved as drafts unless you ask for them to be published
+- Give you a link to preview a draft or scheduled post on your blog
 - Edit a post's title, content, tags, slug or publish date, including scheduling it
 - Move a post to the trash. You can restore it from the Trash in your dashboard
 - Read and change your theme, font, page width, layout and custom colours

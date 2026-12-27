@@ -57,6 +57,7 @@ List endpoints return arrays:
     "created_at": "2026-03-11T12:00:00.000Z",
     "updated_at": "2026-03-11T12:00:00.000Z",
     "url": "https://myblog.pagecord.com/my-post",
+    "preview_url": null,
     "content": "<p>Hello world</p>"
   }
 ]
@@ -70,6 +71,7 @@ Post responses include:
 - `title`, `slug`, `status`, `published_at`, `canonical_url`, `link_url`, `tag_list`, `hidden`, and `locale`
 - `created_at` and `updated_at`
 - `url` – the post's address on your blog, matching your post URL format and custom domain. `null` for drafts and scheduled posts
+- `preview_url` – a link for previewing a draft or scheduled post on your blog. `null` once the post is live. It works without logging in and doesn't expire, so only share it with people you'd like to read the post
 - `content` – stored HTML, including canonical Action Text attachment tags where relevant
 
 Page and home page responses include the same fields, plus:
