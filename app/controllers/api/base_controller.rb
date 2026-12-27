@@ -71,6 +71,15 @@ class Api::BaseController < ActionController::API
       params.permit(*fields, *subscriber_only)
     end
 
+    def post_json(post)
+      fields = %i[token title slug status published_at canonical_url link_url tag_list hidden locale created_at updated_at]
+      post.as_json(only: fields).merge(url: published_post_url(post), preview_url: preview_post_url(post), content: post.content.body.to_html)
+    end
+
+    def page_json(page)
+      post_json(page).except("link_url").merge(is_page: true, is_home_page: Current.blog.home_page_id == page.id)
+    end
+
     def unchanged_content_skipped(params, record)
       if params[:content] && record.content.body.present?
         if ActionText::Content.new(params[:content]).to_html == record.content.body.to_html

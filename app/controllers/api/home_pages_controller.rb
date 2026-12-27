@@ -47,15 +47,4 @@ class Api::HomePagesController < Api::BaseController
         except_token: false
       ).to_h.merge(is_page: true, is_home_page: true)
     end
-
-    def page_json(page)
-      fields = %i[token title slug status published_at canonical_url tag_list hidden locale created_at updated_at]
-      page.as_json(only: fields).merge(
-        url: published_post_url(page),
-        preview_url: preview_post_url(page),
-        content: page.content.body.to_html,
-        is_page: true,
-        is_home_page: true
-      )
-    end
 end
