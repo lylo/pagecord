@@ -82,7 +82,8 @@ class Mcp::Tool
           status: post.status,
           published_at: post.published_at,
           tags: post.tag_list,
-          url: published_post_url(post)
+          url: published_post_url(post),
+          preview_url: preview_post_url(post)
         }
       end
   end

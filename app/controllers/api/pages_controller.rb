@@ -74,6 +74,7 @@ class Api::PagesController < Api::BaseController
       fields = %i[token title slug status published_at canonical_url tag_list hidden locale created_at updated_at]
       page.as_json(only: fields).merge(
         url: published_post_url(page),
+        preview_url: preview_post_url(page),
         content: page.content.body.to_html,
         is_page: true,
         is_home_page: Current.blog.home_page_id == page.id

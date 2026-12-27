@@ -24,6 +24,16 @@ class Api::HomePagesControllerTest < ActionDispatch::IntegrationTest
     assert_equal true, json["is_home_page"]
   end
 
+  test "show gives a draft home page a preview url" do
+    @blog.update!(home_page_id: posts(:draft_page).id)
+
+    get "/home_page", headers: auth_header
+
+    json = JSON.parse(response.body)
+    assert_nil json["url"]
+    assert_match "http://joel.example.com/previews/", json["preview_url"]
+  end
+
   test "show returns 404 when no home page is set" do
     @blog.update!(home_page_id: nil)
 

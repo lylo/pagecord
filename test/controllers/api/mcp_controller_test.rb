@@ -193,12 +193,20 @@ class Api::McpControllerTest < ActionDispatch::IntegrationTest
     assert_equal "serif", @blog.reload.font
   end
 
+  test "gives a draft a preview url" do
+    call_tool "get_post", token: posts(:joel_draft).token
+
+    assert_nil tool_output["url"]
+    assert_match "http://joel.example.com/previews/", tool_output["preview_url"]
+  end
+
   test "publishes a draft" do
     draft = posts(:joel_draft)
     call_tool "update_post", token: draft.token, status: "published"
 
     assert draft.reload.published?
     assert tool_output["url"].present?
+    assert_nil tool_output["preview_url"]
   end
 
   test "moves a post to the trash" do

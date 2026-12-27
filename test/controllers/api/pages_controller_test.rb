@@ -76,6 +76,14 @@ class Api::PagesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "http://joel.example.com/#{@page.slug}", json["url"]
   end
 
+  test "show gives a draft page a preview url" do
+    get "/pages/#{posts(:draft_page).token}", headers: auth_header
+
+    json = JSON.parse(response.body)
+    assert_nil json["url"]
+    assert_match "http://joel.example.com/previews/", json["preview_url"]
+  end
+
   test "show includes is_home_page field" do
     @blog.update!(home_page_id: @page.id)
 

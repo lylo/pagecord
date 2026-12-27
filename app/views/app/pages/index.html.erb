@@ -48,15 +48,14 @@
   <%= turbo_frame_tag "pages", target: "_top", class: "block pt-4 pb-4" do %>
     <% if @tab == "drafts" %>
       <% @drafts.each do |page| %>
-        <%= render "page", page: page,
-              link: blog_post_preview_url(page.signed_id(purpose: :preview), host: page.blog.host), link_title: "Preview draft" %>
+        <%= render "page", page: page %>
       <% end %>
       <% if @drafts.empty? %>
         <p class="py-6 text-center text-body"><%= @search_term ? "No drafts found." : "No drafts." %></p>
       <% end %>
     <% else %>
       <% @pages.each do |page| %>
-        <%= render "page", page: page, link: post_url(page), link_title: "View this page" %>
+        <%= render "page", page: page %>
       <% end %>
       <% if @pages.empty? %>
         <p class="py-6 text-center text-body"><%= @search_term ? "No pages found." : "Nothing published yet." %></p>

@@ -55,7 +55,7 @@
       <% end %>
 
       <% if post.draft? || post.scheduled? %>
-        <%= link_to blog_post_preview_url(post.signed_id(purpose: :preview), host: post.blog.host), title: (post.draft? ? "Preview draft" : "Preview scheduled post"), aria: { label: (post.draft? ? "Preview draft" : "Preview scheduled post") }, target: "_blank", data: { turbo_frame: "_top" } do %>
+        <%= link_to preview_post_url(post), title: (post.draft? ? "Preview draft" : "Preview scheduled post"), aria: { label: (post.draft? ? "Preview draft" : "Preview scheduled post") }, target: "_blank", data: { turbo_frame: "_top" } do %>
           <%= inline_svg_tag "icons/arrow-top-right-on-square.svg", class: "w-4 h-4" %>
         <% end %>
       <% elsif post.published? %>

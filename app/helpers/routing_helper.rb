@@ -27,6 +27,10 @@ module RoutingHelper
     post_url(post) if post.published? && !post.scheduled?
   end
 
+  def preview_post_url(post)
+    blog_post_preview_url(post.signed_id(purpose: :preview), host: host(post.blog)) if post.draft? || post.scheduled?
+  end
+
   def blog_home_path(blog, options = {})
     route_for_blog(blog, "blog_posts", "path", options)
   end

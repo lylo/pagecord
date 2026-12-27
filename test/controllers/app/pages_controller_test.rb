@@ -71,6 +71,16 @@ class App::PagesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to app_pages_path(tab: "published")
   end
 
+  test "should link a draft or scheduled page to its preview" do
+    @page.update!(published_at: 1.day.from_now)
+
+    { @page => "published", @draft_page => "drafts" }.each do |page, tab|
+      get app_pages_path(tab: tab)
+
+      assert_select "a[title='Preview this page'][href=?]", blog_post_preview_url(page.signed_id(purpose: :preview), host: @blog.host)
+    end
+  end
+
   test "should create draft page" do
     assert_difference("@blog.pages.count") do
       post app_pages_path, params: {

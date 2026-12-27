@@ -162,6 +162,8 @@ class Api::PostsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "New Post", json["title"]
     assert_equal "published", json["status"]
     assert_equal "http://joel.example.com/new-post", json["url"]
+    assert json.key?("preview_url")
+    assert_nil json["preview_url"]
   end
 
   test "create makes a link post" do
@@ -195,6 +197,10 @@ class Api::PostsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "draft", json["status"]
     assert json.key?("url")
     assert_nil json["url"]
+
+    get json["preview_url"]
+    assert_response :success
+    assert_select "article", text: /WIP/
   end
 
   test "create gives a scheduled post no url until it is released" do
@@ -203,7 +209,9 @@ class Api::PostsControllerTest < ActionDispatch::IntegrationTest
     }, headers: auth_header
 
     assert_response :created
-    assert_nil JSON.parse(response.body)["url"]
+    json = JSON.parse(response.body)
+    assert_nil json["url"]
+    assert_match "http://joel.example.com/previews/", json["preview_url"]
   end
 
   test "create converts markdown to html when content_format is markdown" do

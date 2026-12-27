@@ -29,4 +29,24 @@ class RoutingHelperTest < ActionView::TestCase
     assert_equal "/feed.xml", path
     refute_includes path, "host="
   end
+
+  test "a draft or scheduled post has a preview url and no published url" do
+    scheduled = posts(:one).tap { it.published_at = 1.day.from_now }
+
+    [ posts(:joel_draft), scheduled ].each do |post|
+      assert_nil published_post_url(post)
+      assert_equal "http://joel.example.com/previews/#{post.signed_id(purpose: :preview)}", preview_post_url(post)
+    end
+  end
+
+  test "a live post has a published url and no preview url" do
+    assert published_post_url(posts(:one))
+    assert_nil preview_post_url(posts(:one))
+  end
+
+  test "previews are on the blog's custom domain" do
+    draft = posts(:four).tap { it.status = :draft }
+
+    assert_equal draft.blog.custom_domain, URI(preview_post_url(draft)).host
+  end
 end
