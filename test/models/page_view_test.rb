@@ -5,7 +5,16 @@ class PageViewTest < ActiveSupport::TestCase
     assert PageView.bot_user_agent?("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")
     assert PageView.bot_user_agent?("facebookexternalhit/1.1")
     assert PageView.bot_user_agent?("Mastodon/4.0.0")
+    assert PageView.bot_user_agent?("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36")
+    assert PageView.bot_user_agent?("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-Agent/1.0) Chrome/159.0.0.0 Safari/537.36")
     assert_not PageView.bot_user_agent?("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
+  end
+
+  test "should count people reading inside the LinkedIn and X apps but not their link crawlers" do
+    assert_not PageView.bot_user_agent?("Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [LinkedInApp]/9.32.6682")
+    assert_not PageView.bot_user_agent?("Mozilla/5.0 (iPhone; CPU iPhone OS 27_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/24C69 Twitter for iPhone/12.53")
+    assert PageView.bot_user_agent?("LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com)")
+    assert PageView.bot_user_agent?("Twitterbot/1.0")
   end
 
   test "should generate consistent visitor hash" do

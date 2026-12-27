@@ -16,7 +16,7 @@ class PageView < ApplicationRecord
     bot_patterns = [
       /bot/i, /spider/i, /crawler/i, /scraper/i,
       /mastodon/i, /fediverse/i, /pleroma/i,
-      /facebook/i, /twitter/i, /linkedin/i,
+      /headless/i, /compatible;/i, /facebook/i,
       /discord/i, /slack/i, /telegram/i,
       /preview/i, /fetch/i, /scanner/i
     ]

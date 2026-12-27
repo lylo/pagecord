@@ -32,6 +32,9 @@ Selenium::WebDriver::Chrome::Service.driver_path = "/usr/bin/chromedriver" if EN
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome do |options|
+    # PageView doesn't count visits from a HeadlessChrome user agent
+    options.add_argument("--user-agent=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36")
+
     if ENV["RUNNING_IN_DOCKER"]
       options.binary = "/usr/bin/chromium"
       # Chromium's sandbox needs privileges the container doesn't have
