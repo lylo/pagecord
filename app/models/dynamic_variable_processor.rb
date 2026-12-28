@@ -4,6 +4,7 @@ class DynamicVariableProcessor
   TAGS = {
     "posts"              => DynamicVariable::PostsTag,
     "posts_by_year"      => DynamicVariable::PostsByYearTag,
+    "photos"             => DynamicVariable::PhotosTag,
     "tags"               => DynamicVariable::TagsTag,
     "table_of_contents"  => :render_table_of_contents_tag,
     "email_subscription" => DynamicVariable::EmailSubscriptionTag,

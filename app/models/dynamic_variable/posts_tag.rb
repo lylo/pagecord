@@ -1,6 +1,6 @@
 class DynamicVariable::PostsTag
-  STYLES = %w[card stream title gallery by_year].freeze
-  PAGE_SIZES = { "card" => 20, "stream" => 10, "title" => 100, "gallery" => 40, "by_year" => 100 }.freeze
+  STYLES = %w[card stream title gallery photos by_year].freeze
+  PAGE_SIZES = { "card" => 20, "stream" => 10, "title" => 100, "gallery" => 40, "photos" => 20, "by_year" => 100 }.freeze
   DEFAULT_STYLE = "title"
   TITLE_ONLY_STYLES = %w[title by_year].freeze
 
@@ -14,11 +14,19 @@ class DynamicVariable::PostsTag
     end
 
     def for_style(relation, style)
-      relation = with_gallery_image(relation) if style == "gallery"
-      style.in?(TITLE_ONLY_STYLES) ? relation : relation.for_blog_render
+      case style
+      when "photos" then with_content_image(relation).with_rich_text_content
+      when "gallery" then with_gallery_image(relation).for_blog_render
+      when *TITLE_ONLY_STYLES then relation
+      else relation.for_blog_render
+      end
     end
 
     def with_gallery_image(relation)
+      with_open_graph_image(relation).or(with_content_image(relation))
+    end
+
+    def with_open_graph_image(relation)
       relation.where(<<~SQL.squish)
         EXISTS (
           SELECT 1
@@ -30,7 +38,12 @@ class DynamicVariable::PostsTag
             AND open_graph_attachments.name = 'open_graph_image'
             AND open_graph_blobs.content_type LIKE 'image/%'
         )
-        OR EXISTS (
+      SQL
+    end
+
+    def with_content_image(relation)
+      relation.where(<<~SQL.squish)
+        EXISTS (
           SELECT 1
           FROM action_text_rich_texts
           INNER JOIN active_storage_attachments content_attachments
@@ -66,7 +79,7 @@ class DynamicVariable::PostsTag
     end
 
     @view.render(partial: "blogs/custom_tags/posts_#{@style}",
-      locals: { posts: posts, has_next: has_next, frame_id: SecureRandom.hex(4),
+      locals: { posts: posts, has_next: has_next, frame_id: SecureRandom.hex(4), limit: @post_list_params.limit,
                 filter_params: @post_list_params.query_params })
   end
 

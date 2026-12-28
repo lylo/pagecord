@@ -1,0 +1,10 @@
+<%# locals: (posts:, limit: nil) %>
+<% photos = Post::Photo.in(posts) %>
+<% photos = photos.first(limit) if limit %>
+<% photos.each do |photo| %>
+  <%= link_to post_path(photo.post), class: "posts-gallery-item", data: post_tag_data(photo.post) do %>
+    <div class="posts-gallery-image">
+      <%= image_tag resized_image_url(photo.blob, width: 800, height: 800), alt: photo.alt, loading: "lazy" %>
+    </div>
+  <% end %>
+<% end %>
