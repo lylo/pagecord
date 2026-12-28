@@ -4,7 +4,7 @@ class App::Onboardings::CompletionsController < App::BaseController
   def create
     if @blog.update(blog_params)
       Current.user.onboarding_complete!
-      redirect_to app_posts_path
+      redirect_to session.delete(:return_to) || app_posts_path
     else
       @templates = ThemeTemplate.offered_to(@blog).ordered
       render "app/onboardings/show", layout: "letter", status: :unprocessable_entity

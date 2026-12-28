@@ -22,6 +22,11 @@ class Oauth::AuthorizationsController < App::BaseController
       super
     end
 
+    def onboarding_check
+      session[:return_to] = request.fullpath unless @user.onboarding_complete?
+      super
+    end
+
     def set_client
       @client = Oauth::Client.find(params[:client_id])
 

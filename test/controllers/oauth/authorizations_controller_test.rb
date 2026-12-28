@@ -17,6 +17,20 @@ class Oauth::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to oauth_authorization_path(authorize_params)
   end
 
+  test "returns a new account to the consent page after onboarding" do
+    get oauth_authorization_path(authorize_params)
+    login_as users(:saul)
+    follow_redirect!
+    assert_redirected_to app_onboarding_path
+
+    post app_onboarding_completion_path, params: { blog: { bio: "Hello" } }
+    assert_redirected_to oauth_authorization_path(authorize_params)
+
+    follow_redirect!
+    assert_response :success
+    assert_select "p", text: /Please let Claude manage/
+  end
+
   test "asks which blog to connect" do
     login_as @user
     get oauth_authorization_path(authorize_params)
