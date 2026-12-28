@@ -38,8 +38,8 @@ table {
 /* Set a max-width, and make it display as block so it will automatically stretch to that width, but will also shrink down on a phone or something */
 .container {
   display: block;
-  padding:  0 !important;
-  margin: 0 auto !important;
+  padding:  0;
+  margin: 0 auto;
   /* makes it centered */
   max-width: 580px;
   width: 100%;
@@ -158,14 +158,14 @@ a {
   text-align: left;
   font-size: 18px !important;
   line-height: 26px;
-  margin-bottom: 0 !important;
+  margin-bottom: 0;
 }
 
 .digest .post-title {
   font-weight: 700;
   font-size: 24px !important;
-  margin-top: 0 !important;
-  margin-bottom: 22px !important;
+  margin-top: 0;
+  margin-bottom: 22px;
 }
 
 .digest .post-title a {
@@ -361,7 +361,7 @@ a {
 }
 
 .post-timestamp {
-  margin-top: 4px !important;
+  margin-top: 4px;
   font-size: 14px !important;
 }
 
