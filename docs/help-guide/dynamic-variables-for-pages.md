@@ -296,6 +296,44 @@ Show years in chronological order (oldest first) instead of the default newest f
 {{ posts_by_year | sort: asc }}
 ```
 
+### Photos
+
+Show every photo from your posts as a grid of squares, newest first. Each photo links to its post, and more load as you scroll.
+
+```javascript
+{{ photos }}
+```
+
+Images no bigger than 200 pixels each way, such as badges and icons, are left out.
+
+Use `{{ photos }}` to show all your pictures. Use `{{ posts | style: gallery }}` to show your posts, with one picture for each.
+
+#### **Choose which photos to show**
+
+Use the same filters as `{{ posts }}`, including `tag`, `without_tag`, `year` and `sort`. They apply to the whole post, so `tag: photo` shows every photo from posts tagged "photo".
+
+```javascript
+{{ photos | tag: photo }}
+```
+
+```javascript
+{{ photos | without_tag: screenshots }}
+```
+
+#### **Limit the number of photos**
+
+```javascript
+{{ photos | limit: 12 }}
+```
+
+#### **Make an album**
+
+Tag the posts that belong together, then create a page for the album:
+
+```javascript
+{{ photos | tag: stockholm }}
+```
+
 ### Tags
 
 Display a list of all tags used in your posts.
@@ -454,7 +492,7 @@ Notes
 Show only posts that have an image:
 
 ```javascript
-Photos
+Gallery
 
 {{ posts | style: gallery }}
 ```

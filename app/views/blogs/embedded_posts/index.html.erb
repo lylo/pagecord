@@ -10,6 +10,8 @@
       </div>
     <% elsif @style == "gallery" %>
       <%= render partial: "blogs/posts/gallery_post", collection: @posts, as: :post %>
+    <% elsif @style == "photos" %>
+      <%= render "blogs/posts/photos", posts: @posts %>
     <% else %>
       <%= render partial: "blogs/posts/title_post", collection: @posts, as: :post %>
     <% end %>

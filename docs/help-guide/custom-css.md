@@ -810,6 +810,8 @@ The `{{ posts | style: gallery }}` dynamic variable renders posts as a grid of s
 - `.posts-gallery-image` – the wrapper around the thumbnail
 - `.posts-gallery-title` – the post title (hidden by default)
 
+The `{{ photos }}` variable uses the same classes, without the title. To style it on its own, use `.photos-gallery` for its grid container.
+
 **Change the number of columns:**
 
 ```css

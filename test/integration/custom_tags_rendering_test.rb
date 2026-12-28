@@ -461,6 +461,76 @@ class CustomTagsRenderingTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /No image post/, count: 0
   end
 
+  test "photos tag shows every photo once, in post order, linked to its post" do
+    boats = photo_html("boats")
+    older = create_photo_post(photo_html("cliffs"), published_at: 2.days.ago)
+    newer = create_photo_post(boats, photo_html("anchor"), boats, published_at: 1.day.ago)
+
+    get_page_with "{{ photos }}"
+
+    assert_equal %w[boats anchor cliffs], photo_alts
+    assert_equal [ newer, newer, older ].map { |post| "/#{post.slug}" }, css_select(".photos-gallery a").map { |a| URI(a["href"]).path }
+  end
+
+  test "photos tag leaves out icons, sharing images and posts that aren't visible" do
+    create_photo_post(photo_html("icon", file: "tiny.jpg"), photo_html("boats"))
+    create_photo_post(photo_html("hidden"), hidden: true)
+    create_photo_post(photo_html("draft"), status: :draft)
+    create_photo_post(photo_html("scheduled"), published_at: 1.day.from_now)
+    create_photo_post("Words").open_graph_image.attach(io: file_fixture("space.jpg").open, filename: "space.jpg", content_type: "image/jpeg")
+
+    get_page_with "{{ photos }}"
+
+    assert_equal %w[boats], photo_alts
+  end
+
+  test "photos tag filters by the post's tags" do
+    create_photo_post(photo_html("boats"), tag_list: [ "photo" ])
+    create_photo_post(photo_html("menu"), tag_list: [ "screenshots" ])
+
+    get_page_with "{{ photos | tag: photo }}"
+    assert_equal %w[boats], photo_alts
+
+    get_page_with "{{ photos | without_tag: photo }}"
+    assert_equal %w[menu], photo_alts
+  end
+
+  test "photos tag limit counts photos" do
+    create_photo_post(photo_html("boats"), photo_html("anchor"), photo_html("cliffs"))
+
+    get_page_with "{{ photos | limit: 2 }}"
+
+    assert_equal %w[boats anchor], photo_alts
+  end
+
+  test "photos tag describes a photo without alt text by its post title" do
+    create_photo_post(photo_html(nil), title: "Harbour")
+
+    get_page_with "{{ photos }}"
+
+    assert_equal %w[Harbour], photo_alts
+  end
+
+  test "photos tag loads later pages" do
+    DynamicVariable::PostsTag.stubs(:page_size_for).returns(1)
+    create_photo_post(photo_html("cliffs"), published_at: 2.days.ago, tag_list: [ "photo" ])
+    create_photo_post(photo_html("boats"), published_at: 1.day.ago, tag_list: [ "photo" ])
+
+    get_page_with "{{ photos | tag: photo }}"
+    assert_equal %w[boats], photo_alts
+
+    get css_select("turbo-frame[src*='style=photos']").first["src"]
+    assert_select "turbo-stream[action='append'] img[alt='cliffs']"
+    assert_select "img[alt='boats']", count: 0
+  end
+
+  test "photos are found in one query however many posts there are" do
+    2.times { create_photo_post(photo_html("boats"), photo_html("anchor")) }
+    posts = @blog.posts.visible.with_rich_text_content.to_a
+
+    assert_queries_match(/FROM "active_storage_blobs"/, count: 1) { assert_equal 4, Post::Photo.in(posts).size }
+  end
+
   test "renders posts_by_year tag" do
     @blog.posts.create!(title: "2023 Post", content: "Content", status: :published, published_at: Date.new(2023, 6, 15))
     @blog.posts.create!(title: "2024 Post A", content: "Content", status: :published, published_at: Date.new(2024, 3, 20))
@@ -835,4 +905,26 @@ class CustomTagsRenderingTest < ActionDispatch::IntegrationTest
     assert_select "input[name='q'][autofocus]", count: 0
     assert_select "input[name='q'][value]", count: 0
   end
+
+  private
+
+    def get_page_with(content)
+      page = @blog.pages.create!(title: "Page", content: content, status: :published)
+      get blog_post_url(subdomain: @blog.subdomain, slug: page.slug)
+      assert_response :success
+    end
+
+    def create_photo_post(*content, **attributes)
+      @blog.posts.create!(title: "Photos", content: content.join, status: :published, **attributes)
+    end
+
+    def photo_html(alt, file: "space.jpg")
+      blob = ActiveStorage::Blob.create_and_upload!(io: file_fixture(file).open, filename: file, content_type: "image/jpeg")
+      blob.analyze
+      %(<action-text-attachment sgid="#{blob.attachable_sgid}" alt="#{alt}"></action-text-attachment>)
+    end
+
+    def photo_alts
+      css_select(".photos-gallery img").map { |img| img["alt"] }
+    end
 end
