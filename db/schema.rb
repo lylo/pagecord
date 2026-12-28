@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_16_090000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_28_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -406,6 +406,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_16_090000) do
     t.string "name", null: false
     t.datetime "time", null: false
     t.float "value"
+    t.index "((dimensions ->> 'blog_id'::text)), name, \"interval\", \"time\"", name: "index_rollups_on_blog_id_and_name_and_interval_and_time"
     t.index ["name", "interval", "time", "dimensions"], name: "index_rollups_on_name_and_interval_and_time_and_dimensions", unique: true
   end
 
