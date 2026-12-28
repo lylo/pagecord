@@ -82,9 +82,6 @@ Rails.application.routes.draw do
     namespace :app do
       resource :upgrade_banner, only: [ :destroy ]
       resource :own_visits_notice, only: [ :destroy ]
-      resources :annuals, only: [ :show ], param: :year, path: "annual", constraints: { year: /\d{4}/ } do
-        resource :banner, only: [ :destroy ], controller: "annuals/banners"
-      end
       resources :previews, only: [ :show ]
       resources :analytics, only: [ :index ]
       namespace :posts do
