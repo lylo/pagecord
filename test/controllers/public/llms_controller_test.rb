@@ -9,4 +9,10 @@ class Public::LlmsControllerTest < ActionDispatch::IntegrationTest
     assert_includes @response.body, "Make yourself a home on the web"
     assert_includes @response.body, "Focus on writing, not wrangling"
   end
+
+  test "tells an assistant how to help someone start a blog" do
+    get llms_txt_path
+    assert_includes @response.body, "https://pagecord.com/signups/new?title="
+    assert_includes @response.body, "https://api.pagecord.com/mcp"
+  end
 end
