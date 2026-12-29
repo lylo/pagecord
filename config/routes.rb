@@ -290,7 +290,7 @@ Rails.application.routes.draw do
     constraints NotesConstraint.new do
       get "/notes.rss", to: "blogs/notes#index", defaults: { format: :rss }, as: :blog_notes_feed
       get "/notes/embedded/:page", to: "blogs/embedded_notes#index", as: :blog_embedded_notes, constraints: { page: /[1-9]\d*/ }
-      get "/notes/:token", to: "blogs/notes#show", as: :blog_note, constraints: { token: /\h{32}/ }
+      get "/notes/:token", to: "blogs/notes#show", as: :blog_note, constraints: { token: /\h{8}|\h{32}/ }
     end
 
     get "/:name.rss", to: redirect("/feed.xml")

@@ -41,6 +41,7 @@ class SluggableTest < ActiveSupport::TestCase
   test "should generate slug from token if title is blank" do
     post = @blog.posts.create!(content: "Content without title")
     assert_equal post.token, post.slug
+    assert_match(/\A\h{8}\z/, post.slug)
   end
 
   test "should preserve slug when title changes on persisted published post" do

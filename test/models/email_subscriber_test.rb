@@ -3,7 +3,7 @@ require "test_helper"
 class EmailSubscriberTest < ActiveSupport::TestCase
   test "should generate a token on create" do
     subscriber = blogs(:joel).email_subscribers.create(email: "new@example.com")
-    assert subscriber.token.present?
+    assert_match(/\A\h{32}\z/, subscriber.token)
   end
 
   test "a country that is not a two letter code is dropped" do

@@ -35,4 +35,11 @@ class EmailSubscriber < ApplicationRecord
   def confirm!
     update!(confirmed_at: Time.current) unless confirmed?
   end
+
+  private
+
+    # Holding the token is enough to confirm or unsubscribe.
+    def token_bytes
+      16
+    end
 end

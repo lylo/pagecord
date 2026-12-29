@@ -5,6 +5,10 @@ class NoteTest < ActiveSupport::TestCase
     @blog = blogs(:joel)
   end
 
+  test "gets a short address" do
+    assert_match(/\A\h{8}\z/, blogs(:joel).notes.create!(text: "Kettle on").token)
+  end
+
   test "text is one line of up to 140 characters" do
     note = @blog.notes.create!(text: "  Two\n\nlines  ")
 
