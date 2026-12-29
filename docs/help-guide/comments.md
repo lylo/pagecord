@@ -28,6 +28,12 @@ If a comment is left waiting, Pagecord emails you a summary the following mornin
 
 You can post one reply to each comment, and it appears indented beneath the original with an **Author** badge so readers can see it's from you.
 
+## Linking to a comment
+
+The date on each comment is a link to it. Copy that link to share the comment or to mention it in another post. Whoever follows it goes to your post, with the comments open at the right place.
+
+If the comment is later deleted, the link still opens the post and its comments.
+
 ## Closing comments on a single post
 
 To disable new comments on a specific post:
