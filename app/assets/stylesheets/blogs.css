@@ -1195,7 +1195,7 @@ turbo-frame[loading="lazy"] {
 }
 
 .note .note-text {
-  margin: 0;
+  margin: 0 0 0.25rem;
   overflow-wrap: anywhere;
 }
 
@@ -1204,12 +1204,16 @@ turbo-frame[loading="lazy"] {
   text-decoration: underline;
 }
 
+.note .note-embed {
+  margin-block-end: 0.25rem;
+}
+
 .note-text + .note-embed {
   margin-block-start: 0.5rem;
 }
 
 .note > footer {
-  margin-block: 0.125rem 0;
+  margin-block: 0;
 }
 
 .note .note-date {
