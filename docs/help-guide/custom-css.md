@@ -707,6 +707,33 @@ To hide the dates:
 }
 ```
 
+To show notes as cards:
+
+```css
+/* For a single column, remove the grid-template-columns line.
+   To let a lone note fill the full width, change auto-fill to auto-fit. */
+.notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: 1rem;
+  margin-block-end: 1rem;
+}
+
+.notes .note {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 1rem;
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+.notes .note footer {
+  margin-block-start: auto;
+}
+```
+
 ### Styling one page, or one kind of page
 
 Every blog page carries two attributes on `<body>` that let you scope CSS to part of your blog.
