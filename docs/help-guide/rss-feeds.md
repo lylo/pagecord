@@ -96,6 +96,14 @@ Filters can be combined:
 https://yourusername.pagecord.com/feed.xml?tag=ruby&lang=en
 ```
 
+## Notes
+
+If you've turned on [notes](notes.md), they have a separate feed. They don't appear in your main feed, and feed readers won't find the notes feed unless you link to it.
+
+```javascript
+https://yourusername.pagecord.com/notes.rss
+```
+
 ## Following Pagecord blogs
 
 To follow a Pagecord blog, add the feed URL to an RSS reader.

@@ -671,6 +671,42 @@ To hide the arrow:
 }
 ```
 
+### Styling notes
+
+Each [note](notes.md) is an `article` with these classes:
+
+- `.note` – the whole note
+- `.note-text` – the text
+- `.note-embed` – a player or image below the text
+- `.note-date` – the date, which links to the note
+
+`.notes` wraps the list.
+
+To make the text bigger:
+
+```css
+.note .note-text {
+  font-size: 1.25em;
+}
+```
+
+To add a line beside each note:
+
+```css
+.note {
+  border-left: 3px solid var(--color-accent);
+  padding-left: 1rem;
+}
+```
+
+To hide the dates:
+
+```css
+.note footer {
+  display: none;
+}
+```
+
 ### Styling one page, or one kind of page
 
 Every blog page carries two attributes on `<body>` that let you scope CSS to part of your blog.

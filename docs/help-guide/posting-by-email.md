@@ -28,6 +28,10 @@ If you'd rather save a post without publishing it, add `+draft` to your delivery
 
 The post is created as a draft, ready for you to review, edit and publish from the app whenever you're ready.
 
+## Posting a note
+
+To post a [note](notes.md) instead, add `+notes` to your delivery address in the same way.
+
 ## Formatting
 
 The email body is converted to rich text. You can use basic HTML formatting if your email client supports it (most do).
