@@ -3,6 +3,8 @@ class Blogs::Posts::CommentsController < Blogs::BaseController
 
   include SpamPrevention
 
+  PAGE_SIZE = 100
+
   layout false # Responses are Turbo Frames, so the surrounding page is dead weight
 
   rate_limit to: 3, within: 1.hour, only: [ :create ]
@@ -48,7 +50,8 @@ class Blogs::Posts::CommentsController < Blogs::BaseController
       @comment ||= @post.comments.new
       @form_token = @post.signed_id(purpose: :comment_form)
       @pagy, @comments = pagy(
-        @post.comments.approved.top_level.chronologically.includes(:replies)
+        @post.comments.approved.top_level.chronologically.includes(:replies),
+        limit: PAGE_SIZE
       )
     end
 

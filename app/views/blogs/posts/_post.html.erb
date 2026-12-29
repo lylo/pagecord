@@ -7,7 +7,12 @@
     <%= render "blogs/posts/post_footer", post: post if post.post? %>
   </article>
 
-  <% if post.post? && (@blog.accepts_replies? || (@blog.accepts_comments? && post.comments_visible?)) %>
-    <%= turbo_frame_tag comments_frame_id(post), autoscroll: true, data: { autoscroll_block: "nearest", autoscroll_behavior: "smooth" } %>
+  <% comments_visible = @blog.accepts_comments? && post.comments_visible? %>
+  <% if post.post? && (@blog.accepts_replies? || comments_visible) %>
+    <%= turbo_frame_tag comments_frame_id(post), autoscroll: true, data: {
+          autoscroll_block: "nearest", autoscroll_behavior: "smooth",
+          controller: ("comment-link" if comments_visible),
+          comment_link_url_value: post_comments_path(post),
+          action: "turbo:frame-load->comment-link#find" } %>
   <% end %>
 <% end %>

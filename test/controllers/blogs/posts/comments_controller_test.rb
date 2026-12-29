@@ -42,6 +42,15 @@ class Blogs::Posts::CommentsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".comment-message", text: /Great post/
   end
 
+  test "each comment's date links to it" do
+    comment = post_comments(:author_reply)
+    anchor = "comment-#{comment.created_at.to_i}"
+
+    get post_comments_path(@post)
+
+    assert_select "article##{anchor} > .comment-meta a.comment-permalink[href=?]", "#{blog_post_path(@post.slug)}##{anchor}"
+  end
+
   test "renders Turnstile in the comment form when enabled" do
     with_turnstile_enabled do
       get post_comments_path(@post)
@@ -52,7 +61,8 @@ class Blogs::Posts::CommentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a later page renders only its own frame" do
-    (Pagy::OPTIONS[:limit] + 1).times { |i| @post.comments.create!(name: "R#{i}", message: "C#{i}", approved_at: Time.current) }
+    now = Time.current
+    Post::Comment.insert_all!(Array.new(Blogs::Posts::CommentsController::PAGE_SIZE) { |i| { post_id: @post.id, name: "R#{i}", message: "C#{i}", approved_at: now, created_at: now, updated_at: now } })
 
     get post_comments_path(@post, page: 2)
 

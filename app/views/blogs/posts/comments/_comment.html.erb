@@ -1,4 +1,4 @@
-<article class="comment<%= " comment-by-author" if comment.author? %>">
+<article id="<%= comment_anchor(comment) %>" class="comment<%= " comment-by-author" if comment.author? %>">
   <div class="comment-meta">
     <span class="comment-name">
       <% if (link = comment.link_url) %>
@@ -10,7 +10,9 @@
     <% if comment.author? %>
       <span class="comment-badge"><%= t("comments.author_badge") %></span>
     <% end %>
-    <%= local_time comment.created_at, format: @blog.post_date_format, class: "comment-date" %>
+    <%= link_to "#{post_path(@post)}##{comment_anchor(comment)}", class: "comment-permalink", data: { turbo: false } do %>
+      <%= local_time comment.created_at, format: @blog.post_date_format, class: "comment-date" %>
+    <% end %>
   </div>
 
   <div class="comment-message"><%= comment.message %></div>
