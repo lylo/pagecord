@@ -198,6 +198,16 @@ class Blog::Export::ImageHandlerTest < ActiveSupport::TestCase
     assert_equal 1, downloaded.size
   end
 
+  test "downloads nothing in production without an asset host" do
+    Rails.env.stubs(:local?).returns(false)
+    html = %(<img src="http://127.0.0.1/secret?/rails/active_storage/x"><a href="http://127.0.0.1/secret?/rails/active_storage/x">x</a>)
+
+    handler = isolated_handler
+    handler.expects(:download_image).never
+
+    with_asset_host(nil) { assert_equal html, handler.process_images(html) }
+  end
+
   private
 
     # The shared tmp/images_dir persists between runs, which the download-once

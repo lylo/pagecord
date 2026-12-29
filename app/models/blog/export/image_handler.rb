@@ -29,7 +29,7 @@ class Blog::Export::ImageHandler
       if (host = ENV["ACTIVE_STORAGE_ASSET_HOST"]).present?
         url.start_with?(File.join(host, ""))
       else
-        url.include?("/rails/active_storage/")
+        Rails.env.local? && url.include?("/rails/active_storage/")
       end
     end
 
@@ -89,7 +89,7 @@ class Blog::Export::ImageHandler
 
       begin
         attempts += 1
-        URI.open(actual_src, read_timeout: 30, redirect: true) do |remote_file|
+        URI.open(actual_src, read_timeout: 30, redirect: Rails.env.local?) do |remote_file|
           File.open(local_path, "wb") { |file| file.write(remote_file.read) }
         end
       rescue StandardError => e
