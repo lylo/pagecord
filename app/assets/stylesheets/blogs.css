@@ -1208,6 +1208,10 @@ turbo-frame[loading="lazy"] {
   margin-block-end: 0.25rem;
 }
 
+.note-embed img {
+  max-width: 100%;
+}
+
 .note-text + .note-embed {
   margin-block-start: 0.5rem;
 }
