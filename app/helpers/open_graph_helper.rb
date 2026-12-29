@@ -11,6 +11,8 @@ module OpenGraphHelper
       resized_image_url @post.first_image, width: 1200, height: 630, crop: true
     elsif @post
       dynamic_og_image_for_post(@post)
+    elsif @note
+      dynamic_og_image_for_note(@note)
     elsif @blog
       dynamic_og_image_for_blog(@blog)
     end
@@ -30,6 +32,15 @@ module OpenGraphHelper
         subtitle: post.blog.display_name,
         blog: post.blog,
         locale: post.effective_locale
+      )
+    end
+
+    def dynamic_og_image_for_note(note)
+      build_dynamic_og_url(
+        title: note.text,
+        subtitle: note.blog.display_name,
+        blog: note.blog,
+        locale: note.blog.locale
       )
     end
 

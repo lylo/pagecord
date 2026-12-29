@@ -101,6 +101,17 @@ class OpenGraphHelperTest < ActionView::TestCase
     end
   end
 
+  test "a note's open graph image shows its text" do
+    with_og_env_vars do
+      @note = notes(:older)
+      @blog = @note.blog
+
+      params = Rack::Utils.parse_query(URI(open_graph_image).query)
+      assert_equal @note.text, params["title"]
+      assert_equal @blog.display_name, params["blogTitle"]
+    end
+  end
+
   test "text-only post for free account has a dynamic open graph image" do
     with_og_env_vars do
       @post = posts(:three)
