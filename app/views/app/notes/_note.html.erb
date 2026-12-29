@@ -1,0 +1,21 @@
+<% quiet_link = "link-quiet hover:text-slate-900 dark:hover:text-slate-50" %>
+
+<%= turbo_frame_tag note, class: "block" do %>
+  <div class="group rounded-lg bg-slate-100 px-4 py-3 transition-colors hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">
+    <p class="text-strong [overflow-wrap:anywhere]"><%= note_text(note, class: "underline", target: "_blank", rel: "noopener") %></p>
+
+    <div class="mt-1 flex items-center gap-3 text-sm text-body">
+      <%= link_to_if note.blog.accepts_notes?, "#{time_ago_in_words(note.created_at).delete_prefix("about ")} ago", note_url_for(note),
+            target: "_blank", rel: "noopener", title: "View this note", class: quiet_link %>
+      <% if note.editable? %>
+        <%= link_to "Edit", edit_app_note_path(note), class: quiet_link %>
+      <% end %>
+      <%= button_to app_note_path(note), method: :delete,
+            form: { data: { turbo_confirm: "Delete this note? This can't be undone.", turbo_frame: "_top" } },
+            title: "Delete this note", aria: { label: "Delete this note" },
+            class: "-m-1.5 block cursor-pointer p-1.5 text-slate-500 group-hover:text-slate-700 hover:text-red-600! dark:text-slate-400 dark:group-hover:text-slate-200" do %>
+        <%= inline_svg_tag "icons/trash.svg", class: "h-4 w-4" %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

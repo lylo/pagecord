@@ -1,0 +1,5 @@
+<%= turbo_frame_tag "notes-page-#{@pagy.page}", target: "_top" do %>
+  <div data-controller="media-embeds">
+    <%= render "blogs/custom_tags/notes", notes: @notes, next_page: @pagy.next %>
+  </div>
+<% end %>

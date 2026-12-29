@@ -4,6 +4,7 @@ class PostsMailbox < ApplicationMailbox
 
     recipient = development_override("PAGECORD_RECIPIENT") || mail.to.first.downcase
     status = recipient.sub!(/\+draft@/, "@") ? :draft : :published
+    note = recipient.sub!(/\+notes?@/, "@")
     from = development_override("PAGECORD_FROM") || mail.from.first.downcase
     reply_to = development_override("PAGECORD_REPLYTO") || mail.reply_to&.first&.downcase
 
@@ -13,6 +14,8 @@ class PostsMailbox < ApplicationMailbox
 
     if blog = blog_from_email(from, recipient)
       begin
+        return create_note(blog) if note
+
         parser = MailParser.new(mail, allowed_content_types: blog.user.upload_quota.allowed_content_types)
         unless parser.blank?
           content = parser.body
@@ -49,6 +52,15 @@ class PostsMailbox < ApplicationMailbox
   end
 
   private
+
+    def create_note(blog)
+      return unless blog.accepts_notes?
+
+      parser = MailParser.new(mail, allowed_content_types: [])
+      text = (parser.plain_text.presence || parser.subject).to_s.squish
+
+      blog.notes.create!(text: text.truncate(Note::MAX_LENGTH, separator: " ", omission: "…")) if text.present?
+    end
 
     def development_override(name)
       ENV[name] if Rails.env.development?

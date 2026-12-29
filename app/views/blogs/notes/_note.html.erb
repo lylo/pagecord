@@ -1,0 +1,8 @@
+<article class="note h-entry">
+  <p class="note-text e-content"><%= note_text(note) %></p>
+  <footer>
+    <%= link_to note_url_for(note), class: "note-date post-date u-url" do %>
+      <%= local_time note.created_at, format: "#{note.blog.post_date_format} %H:%M", class: "dt-published" %>
+    <% end %>
+  </footer>
+</article>

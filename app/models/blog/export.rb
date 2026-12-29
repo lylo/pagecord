@@ -22,6 +22,7 @@ class Blog::Export < ApplicationRecord
       # plus the zip) exhaust it, so stage them on the main disk instead.
       Dir.mktmpdir("pagecord-export", ("/var/tmp" if Rails.env.production?)) do |dir|
         export_posts(dir)
+        export_notes(dir) if blog.notes.any?
         attach_zip_file(dir)
       end
     rescue => e
@@ -87,6 +88,18 @@ class Blog::Export < ApplicationRecord
       File.open(File.join(dir, "#{filename}.#{extension}"), "w") do |file|
         file.write(template.result(binding))
       end
+    end
+
+    def export_notes(dir)
+      extension = markdown? ? "md" : "html"
+      template_path = Rails.root.join("app/views/blog/exports/notes.#{extension}.erb")
+      template = ERB.new(File.read(template_path), trim_mode: "-")
+
+      File.write(File.join(dir, notes_filename), template.result(binding))
+    end
+
+    def notes_filename
+      "_notes.#{markdown? ? "md" : "html"}"
     end
 
     def html_to_markdown(html)

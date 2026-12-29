@@ -33,6 +33,7 @@ class User < ApplicationRecord
     kept.where(verified: true, admin: false).where.missing(:subscription)
       .where(id: Blog.kept.select(:user_id))
       .where.not(id: Post.joins(:blog).select("blogs.user_id"))
+      .where.not(id: Note.joins(:blog).select("blogs.user_id"))
       .where.not(id: Blog.reviewable.select(:user_id))
   }
 

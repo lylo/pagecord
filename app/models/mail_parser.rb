@@ -44,6 +44,15 @@ class MailParser
     @body ||= parse_body
   end
 
+  def plain_text
+    part = @mail.text_part || @mail.html_part || @mail
+
+    case part.mime_type
+    when "text/plain" then part.decoded
+    when "text/html"  then ActionText::Content.new(Html::BodyExtraction.new.transform(part.decoded)).to_plain_text
+    end
+  end
+
   def attachments
     @attachments.map { |attachment| attachment[:blob] }
   end

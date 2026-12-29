@@ -1,0 +1,8 @@
+# Notes
+
+<% blog.notes.latest_first.each do |note| -%>
+**<%= note.created_at.in_time_zone(blog.user.timezone).strftime("%d %b %Y %H:%M") %>**
+
+<%= note.text %>
+
+<% end -%>

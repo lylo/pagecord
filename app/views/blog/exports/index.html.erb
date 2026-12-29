@@ -22,6 +22,9 @@
   <% if blog.bio -%>
   <div><%= blog.bio %></div>
   <% end -%>
+  <% if blog.notes.any? -%>
+  <p><a href="<%= notes_filename %>">Notes</a></p>
+  <% end -%>
   <% current_year = nil -%>
   <% blog.posts.visible.order(published_at: :desc).each do |post| -%>
     <% year = post.published_at_in_user_timezone.year -%>

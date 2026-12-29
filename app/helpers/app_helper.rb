@@ -1,5 +1,5 @@
 module AppHelper
-  NAV_SECTIONS = %w[ posts pages comments analytics settings ].freeze
+  NAV_SECTIONS = %w[ posts pages notes comments analytics settings ].freeze
 
   def show_upgrade_banner?
     !cookies[:upgrade_banner_dismissed].present?

@@ -1,0 +1,21 @@
+<%# locals: (note:) %>
+<% editing = note.persisted? %>
+<%= form_with model: [ :app, note ], data: { controller: "character-count", character_count_max_value: Note::MAX_LENGTH } do |form| %>
+  <div class="rounded-lg border border-slate-300 bg-surface p-4 focus-within:border-slate-500 dark:border-slate-700 dark:focus-within:border-slate-400">
+    <%= form.label :text, (editing ? "Edit note" : "What's on your mind?"), for: dom_id(note, :text), class: "sr-only" %>
+    <%= form.text_area :text, rows: 2, id: dom_id(note, :text), autofocus: editing,
+          placeholder: "What's on your mind?",
+          aria: { describedby: dom_id(note, :count) },
+          class: "autogrow block min-h-[2lh] w-full resize-none border-0 bg-transparent p-0 text-strong focus:ring-0",
+          data: { character_count_target: "input", action: "input->character-count#update" } %>
+
+    <div class="mt-2 flex items-center justify-end gap-2">
+      <span id="<%= dom_id(note, :count) %>" class="me-auto text-sm tabular-nums text-muted aria-invalid:font-semibold aria-invalid:text-danger"
+            data-character-count-target="count"></span>
+      <%= link_to "Cancel", app_notes_path, class: "btn-secondary" if editing %>
+      <%= form.button (editing ? "Save" : "Share"), class: "btn-primary",
+            data: { character_count_target: "submit", turbo_submits_with: (editing ? "Saving…" : "Sharing…") } %>
+    </div>
+  </div>
+  <%= field_error(note, :text) %>
+<% end %>

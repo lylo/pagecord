@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_28_090000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_29_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -168,6 +168,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_28_090000) do
     t.integer "theme_template_version"
     t.boolean "show_post_navigation", default: false, null: false
     t.string "subscription_description"
+    t.boolean "notes_enabled", default: false, null: false
     t.index ["api_key_digest"], name: "index_blogs_on_api_key_digest", unique: true
     t.index ["custom_domain"], name: "index_blogs_on_custom_domain", unique: true, where: "(custom_domain IS NOT NULL)"
     t.index ["home_page_id"], name: "index_blogs_on_home_page_id"
@@ -284,6 +285,16 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_28_090000) do
     t.boolean "show_label", default: true, null: false
     t.index ["blog_id", "position"], name: "index_navigation_items_on_blog_id_and_position"
     t.index ["post_id"], name: "index_navigation_items_on_post_id"
+  end
+
+  create_table "notes", force: :cascade do |t|
+    t.bigint "blog_id", null: false
+    t.string "token", null: false
+    t.string "text", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["blog_id", "created_at"], name: "index_notes_on_blog_id_and_created_at"
+    t.index ["token"], name: "index_notes_on_token", unique: true
   end
 
   create_table "paddle_events", id: :bigserial, force: :cascade do |t|
@@ -536,6 +547,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_28_090000) do
   add_foreign_key "mcp_connections", "blogs"
   add_foreign_key "navigation_items", "blogs"
   add_foreign_key "navigation_items", "posts"
+  add_foreign_key "notes", "blogs"
   add_foreign_key "paddle_events", "users"
   add_foreign_key "page_views", "blogs"
   add_foreign_key "page_views", "posts"

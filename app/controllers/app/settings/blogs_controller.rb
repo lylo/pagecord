@@ -32,6 +32,8 @@ class App::Settings::BlogsController < App::BaseController
         permitted_params += [ :custom_domain, :custom_robots_txt, :use_custom_robots_txt ]
       end
 
+      permitted_params << :notes_enabled if current_features.enabled?(:notes)
+
       params.require(:blog).permit(permitted_params)
     end
 end

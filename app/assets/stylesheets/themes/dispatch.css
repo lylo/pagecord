@@ -86,6 +86,9 @@ article.h-entry > footer {
 
 article.h-entry > footer > .post-date { flex-basis: 100%; }
 
+article.note { padding-block-end: 0; }
+article.note > footer { margin-block: 0 0.125rem; }
+
 .blog .post-date, .post-card-date {
   font-size: 0.6875rem;
   font-weight: 500;

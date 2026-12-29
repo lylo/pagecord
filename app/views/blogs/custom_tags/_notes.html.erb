@@ -1,0 +1,8 @@
+<% if notes.any? %>
+  <div class="notes h-feed">
+    <%= render partial: "blogs/notes/note", collection: notes %>
+  </div>
+<% end %>
+<% if next_page %>
+  <%= turbo_frame_tag "notes-page-#{next_page}", target: "_top", src: blog_embedded_notes_path(page: next_page), loading: :lazy %>
+<% end %>

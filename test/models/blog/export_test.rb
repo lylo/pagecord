@@ -31,6 +31,16 @@ class Blog::ExportTest < ActiveSupport::TestCase
     URI.expects(:open).with("http://localhost:3000/rails/active_storage/blobs/redirect/abc123/test%20image.jpg", read_timeout: 30, redirect: true).yields(fake_image)
   end
 
+  def exported_files(format)
+    URI.stubs(:open).yields(StringIO.new("fixture image data"))
+    export = Blog::Export.create!(blog: @blog.reload, format: format)
+    export.perform
+
+    Zip::File.open_buffer(StringIO.new(export.file.download)) do |zip|
+      return zip.select { |entry| entry.name.match?(/\.(html|md)\z/) }.to_h { |entry| [ entry.name, entry.get_input_stream.read.force_encoding("UTF-8") ] }
+    end
+  end
+
   test "defaults to html format" do
     export = Blog::Export.create!(blog: @blog)
     assert export.html?
@@ -50,6 +60,33 @@ class Blog::ExportTest < ActiveSupport::TestCase
     assert export.file.attached?
     assert_equal "application/zip", export.file.content_type
     assert_match(/joel_export_\d+\.zip/, export.file.filename.to_s)
+  end
+
+  test "exports notes to a file of their own, linked from the index" do
+    @blog.notes.create!(text: "Fish & <b>chips</b>")
+
+    html = exported_files(:html)
+    assert_includes html["index.html"], %(<a href="_notes.html">Notes</a>)
+    assert_includes html["_notes.html"], "Fish &amp; &lt;b&gt;chips&lt;/b&gt;"
+    assert_operator html["_notes.html"].index("Fish"), :<, html["_notes.html"].index("coast road")
+
+    markdown = exported_files(:markdown)
+    assert_includes markdown["index.md"], "[Notes](_notes.md)"
+    assert_includes markdown["_notes.md"], "Taking the coast road home"
+  end
+
+  test "exports notes after they have been turned off" do
+    @blog.update!(notes_enabled: false)
+
+    assert_includes exported_files(:html).keys, "_notes.html"
+  end
+
+  test "leaves notes out when there are none" do
+    @blog.notes.destroy_all
+
+    files = exported_files(:html)
+    assert_not_includes files.keys, "_notes.html"
+    assert_not_includes files["index.html"], "Notes"
   end
 
   test "html export creates html files and index" do

@@ -1,15 +1,40 @@
 import { Controller } from "@hotwired/stimulus"
-import { isEmbeddableLink, mediaSites } from "media_sites"
+import { isEmbeddableLink, matchingSite, mediaSites } from "media_sites"
 
 export default class extends Controller {
   connect() {
     this.mediaSites = mediaSites()
     this.replaceMediaLinks()
+    this.embedBelowNotes()
   }
 
   async replaceMediaLinks() {
-    const links = Array.from(this.element.querySelectorAll(".post-body a")).filter(l => isEmbeddableLink(l, this.mediaSites))
+    const links = Array.from(this.element.querySelectorAll(".post-body a:not(.note-text a)")).filter(l => isEmbeddableLink(l, this.mediaSites))
     await Promise.all(links.map(link => this.processLink(link)))
+  }
+
+  async embedBelowNotes() {
+    const notes = Array.from(this.element.querySelectorAll(".note-text"))
+    await Promise.all(notes.map(noteText => this.embedBelow(noteText)))
+  }
+
+  async embedBelow(noteText) {
+    const urls = noteText.textContent.match(/https?:\/\/\S+/g) || []
+    const url = urls.find(u => matchingSite(u, this.mediaSites))
+    if (!url) return
+
+    const media = await matchingSite(url, this.mediaSites).transform(url)
+    if (!media || noteText.parentElement.querySelector(".note-embed")) return
+
+    const embed = document.createElement("div")
+    embed.className = "note-embed"
+    embed.append(media)
+    noteText.after(embed)
+
+    const last = noteText.lastChild
+    if (last.textContent.endsWith(url)) last.textContent = last.textContent.slice(0, -url.length)
+    if (!last.textContent) last.remove()
+    if (!noteText.textContent.trim()) noteText.remove()
   }
 
   async processLink(link) {

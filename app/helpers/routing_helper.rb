@@ -47,6 +47,14 @@ module RoutingHelper
     route_for_blog(blog, "blog_feed_xml", "url", options.merge(blog.feed_params))
   end
 
+  def notes_feed_url_for(blog)
+    route_for_blog(blog, "blog_notes_feed", "url", blog.feed_params)
+  end
+
+  def note_url_for(note)
+    blog_note_url(note, host: host(note.blog))
+  end
+
   def sitemap_url_for(blog)
     route_for_blog(blog, "blog_sitemap", "url")
   end

@@ -9,6 +9,7 @@ class DynamicVariableProcessor
     "email_subscription" => DynamicVariable::EmailSubscriptionTag,
     "contact_form"       => DynamicVariable::ContactFormTag,
     "search"             => DynamicVariable::SearchTag,
+    "notes"              => DynamicVariable::NotesTag,
     "updated_at"         => :render_updated_at_tag
   }.freeze
 

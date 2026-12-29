@@ -87,7 +87,8 @@ module PostsHelper
     def auto_link_text(content)
       doc = Nokogiri::HTML::DocumentFragment.parse(content)
 
-      doc.xpath(".//text()[not(ancestor::a or ancestor::pre or ancestor::code)]").each do |node|
+      # Notes link their own text, in NotesHelper#note_text.
+      doc.xpath(".//text()[not(ancestor::a or ancestor::pre or ancestor::code or ancestor::*[contains(@class, 'note-text')])]").each do |node|
         node.replace(auto_link(node.to_html, sanitize: false)) if node.text.match?(AUTO_LINKABLE)
       end
 

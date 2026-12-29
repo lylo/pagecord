@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Notes</title>
+</head>
+<body>
+  <h1>Notes</h1>
+  <% blog.notes.latest_first.each do |note| -%>
+    <article class="note">
+      <p><%= CGI.escapeHTML(note.text) %></p>
+      <time datetime="<%= note.created_at.iso8601 %>"><%= note.created_at.in_time_zone(blog.user.timezone).strftime("%d %b %Y %H:%M") %></time>
+    </article>
+  <% end -%>
+</body>
+</html>

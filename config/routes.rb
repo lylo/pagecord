@@ -116,6 +116,7 @@ Rails.application.routes.draw do
         resource  :closure,  only: [ :create, :destroy ], controller: "comments/closures"
         resources :replies,  only: [ :create, :destroy ], controller: "comments/replies"
       end
+      resources :notes, only: [ :index, :create, :edit, :update, :destroy ], param: :token
       resources :settings, only: [ :index ]
 
       resource :onboarding, only: [ :show ] do
@@ -285,6 +286,13 @@ Rails.application.routes.draw do
     post "/access", to: "blogs/access#create", as: :blog_access
     get "/feed.xml", to: "blogs/posts#index", defaults: { format: :rss }, as: :blog_feed_xml
     get "/feed", to: "blogs/posts#index", defaults: { format: :rss }, as: :blog_feed
+
+    constraints NotesConstraint.new do
+      get "/notes.rss", to: "blogs/notes#index", defaults: { format: :rss }, as: :blog_notes_feed
+      get "/notes/embedded/:page", to: "blogs/embedded_notes#index", as: :blog_embedded_notes, constraints: { page: /[1-9]\d*/ }
+      get "/notes/:token", to: "blogs/notes#show", as: :blog_note, constraints: { token: /\h{32}/ }
+    end
+
     get "/:name.rss", to: redirect("/feed.xml")
     get "/rss", to: redirect("/feed.xml")
     get "/posts_feed", to: redirect("/feed.xml")

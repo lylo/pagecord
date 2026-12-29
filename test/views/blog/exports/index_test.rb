@@ -67,6 +67,6 @@ class IndexTest < ActionView::TestCase
   private
 
     def render_template
-      render template: "blog/exports/index", locals: { blog: @blog }
+      render template: "blog/exports/index", locals: { blog: @blog, notes_filename: "_notes.html" }
     end
 end

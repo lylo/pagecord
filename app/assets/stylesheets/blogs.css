@@ -1189,6 +1189,33 @@ turbo-frame[loading="lazy"] {
   margin-bottom: 4rem;
 }
 
+/* Notes - short text updates, added to pages with {{ notes }} */
+.post-body .note {
+  margin-block-end: var(--lexxy-content-margin);
+}
+
+.note .note-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+:where(.note-text a) {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.note-text + .note-embed {
+  margin-block-start: 0.5rem;
+}
+
+.note > footer {
+  margin-block: 0.125rem 0;
+}
+
+.note .note-date {
+  font-weight: inherit;
+}
+
 /* Titles layout - compact chronological list */
 .title_layout {
   margin-block-end: 2rem;

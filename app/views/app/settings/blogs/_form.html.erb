@@ -74,6 +74,19 @@
         </div>
       <% end %>
 
+      <% if current_features.enabled?(:notes) %>
+        <%= settings_row "Notes" do %>
+          <div class="flex gap-3">
+            <div class="flex h-6 shrink-0 items-center">
+              <%= styled_check_box form, :notes_enabled %>
+            </div>
+            <div>
+              <%= form.label :notes_enabled, "Enable Notes to share quick thoughts and show them on any page", class: "text-slate-800 dark:text-slate-100" %>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+
       <% saved_password = persisted_value(@blog, :password_digest).present? %>
       <%= settings_row "Privacy", stacked: true do %>
         <div class="group">

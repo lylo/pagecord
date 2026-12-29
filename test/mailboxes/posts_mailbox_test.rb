@@ -2,6 +2,11 @@ require "test_helper"
 require "mocha/minitest"
 
 class PostsMailboxTest < ActionMailbox::TestCase
+  setup do
+    users(:joel).update!(features: [ "notes" ])
+    blogs(:joel).update!(notes_enabled: true)
+  end
+
   test "should receive plain text mail to valid address from valid recipient" do
     user = users(:joel)
 
@@ -45,6 +50,58 @@ class PostsMailboxTest < ActionMailbox::TestCase
     end
 
     assert user.blog.posts.last.draft?
+  end
+
+  test "should post a note from an HTML body" do
+    note = emailed_note(subject: "Ignored", content_type: "text/html; charset=UTF-8", body: "<html><head><style>p { color: red }</style></head><body><p>Tea &amp; <b>toast</b></p></body></html>")
+
+    assert_equal "Tea & toast", note.text
+  end
+
+  test "should accept +note as well" do
+    assert_equal "Hello?", emailed_note(to: "+note@", subject: "", body: "Hello?").text
+  end
+
+  test "should post a note from the body when delivered to the +notes address" do
+    assert_equal "Taking the coast road home", emailed_note(subject: "Ignored", body: "Taking the coast\nroad home\n").text
+  end
+
+  test "should post a note from the subject when the body is blank" do
+    assert_equal "Taking the coast road home", emailed_note(subject: "Taking the coast road home", body: " \n").text
+  end
+
+  test "should crop a long note at a word" do
+    text = emailed_note(subject: "", body: "tide " * 40).text
+
+    assert_equal "#{("tide " * 28).strip}…", text
+    assert_equal 140, text.length
+  end
+
+  test "should keep links and leave out attachments in a note" do
+    note = nil
+
+    assert_no_difference -> { ActiveStorage::Blob.where(content_type: "image/jpeg").count } do
+      note = emailed_note(subject: "Ignored") do |mail|
+        mail.text_part = Mail::Part.new { body "Look https://example.com/cat.jpg" }
+        mail.html_part = Mail::Part.new do
+          content_type "text/html; charset=UTF-8"
+          body "<html><body><p>Look <b>https://example.com/cat.jpg</b></p></body></html>"
+        end
+        mail.add_file filename: "photo.jpg", content: file_fixture("space.jpg").binread
+      end
+    end
+
+    assert_equal "Look https://example.com/cat.jpg", note.text
+  end
+
+  test "should ignore a note when it is blank or notes are off" do
+    blog = blogs(:joel)
+
+    assert_no_difference [ -> { Note.count }, -> { Post.count } ] do
+      email_note(subject: "", body: "")
+      blog.update!(notes_enabled: false)
+      email_note(subject: "Hello", body: "Hello?")
+    end
   end
 
   test "should receive valid HTML mail from HEY" do
@@ -490,4 +547,19 @@ class PostsMailboxTest < ActionMailbox::TestCase
 
     assert_nil user.blog.posts.last.title
   end
+
+  private
+
+    def emailed_note(**options, &block)
+      assert_difference -> { blogs(:joel).notes.count }, 1 do
+        email_note(**options, &block)
+      end
+
+      blogs(:joel).notes.order(:id).last
+    end
+
+    def email_note(to: "+notes@", **options, &block)
+      user = users(:joel)
+      receive_inbound_email_from_mail(to: user.blog.delivery_email.sub("@", to), from: user.email, **options, &block)
+    end
 end

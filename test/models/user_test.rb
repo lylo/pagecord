@@ -228,4 +228,10 @@ class UserTest < ActiveSupport::TestCase
 
     assert user.individual_send_allowed?
   end
+
+  test "with_blank_blog excludes an account that only writes notes" do
+    blogs(:unengaged).notes.create!(text: "Hello")
+
+    assert_not_includes User.with_blank_blog, users(:unengaged)
+  end
 end

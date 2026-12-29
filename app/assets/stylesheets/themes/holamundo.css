@@ -88,6 +88,12 @@ nav { justify-content: flex-end; }
     line-height: 1.4;
   }
 
+  article.note .post-date {
+    order: 0;
+    align-self: flex-start;
+    margin-bottom: 0;
+  }
+
   article h1.post-title {
     order: -1;
     margin: 0 auto 2rem;

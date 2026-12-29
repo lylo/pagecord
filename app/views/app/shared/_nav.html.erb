@@ -9,6 +9,13 @@
       Pages<%= hotkey "g" %>
     <% end %>
   </li>
+  <% if @blog.accepts_notes? %>
+    <li>
+      <%= link_to app_notes_path, **nav_link_attributes("notes", hotkey: "t") do %>
+        Notes<%= hotkey "t" %>
+      <% end %>
+    </li>
+  <% end %>
   <% if @blog.accepts_comments? %>
     <li>
       <%= link_to app_comments_path, **nav_link_attributes("comments", hotkey: "c") do %>

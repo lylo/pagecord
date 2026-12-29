@@ -17,6 +17,10 @@
 <% end %>
 
 <% end %>
+<% if blog.notes.any? -%>
+[Notes](<%= notes_filename %>)
+
+<% end -%>
 ## Posts
 
 <% current_year = nil -%>
