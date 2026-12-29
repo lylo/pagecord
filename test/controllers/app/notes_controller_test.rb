@@ -36,7 +36,7 @@ class App::NotesControllerTest < ActionDispatch::IntegrationTest
     @blog.notes.create!(text: %(<b>Bold</b> https://example.com/"onmouseover="alert(1)))
 
     get app_notes_path
-    assert_select "p a[target=_blank][rel=noopener][href=?]", "https://example.com/tides?a=1&b=2", text: "https://example.com/tides?a=1&b=2"
+    assert_select "p a[target=_blank][rel=noopener][href=?]", "https://example.com/tides?a=1&b=2", text: "example.com/tides"
     assert_select "p b, p [onmouseover]", count: 0
 
     @user.subscription.destroy!

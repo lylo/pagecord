@@ -50,7 +50,7 @@ class MediaEmbedsTest < ApplicationSystemTestCase
     visit blog_post_path(posts(:about).slug)
     assert_selector ".note .note-embed iframe[src*='open.spotify.com/embed']", count: 2, visible: :all, wait: 5
     assert_selector ".note-text", text: /\AOn repeat today\z/
-    assert_selector ".note-text", text: "Playing #{link} all day"
+    assert_selector ".note-text", text: "Playing open.spotify.com/album/53Rf all day"
     assert_selector ".note-text", text: /\ALook\z/
     assert_selector ".note-embed img[src='#{image}']"
 

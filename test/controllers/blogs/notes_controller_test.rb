@@ -187,6 +187,19 @@ class Blogs::NotesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".note-text a[target=_blank][rel=noopener]"
   end
 
+  test "shortens a long link's text and keeps its address" do
+    url = "https://www.example.com/A-Very-Long-Book-Title/dp/B0ABC12345?crid=2K&keywords=sea"
+    note = @blog.notes.create!(text: "Loved #{url}")
+
+    get blog_note_path(note)
+
+    assert_select ".note-text a[href=?]", url, text: "example.com/A-Very-Long-Book-…"
+
+    get blog_notes_feed_path
+
+    assert_includes Nokogiri::XML(response.body).at_css("item description").text, ">#{ERB::Util.h(url)}</a>"
+  end
+
   test "leaves web addresses as text on a free blog" do
     @blog.user.subscription.destroy!
 
