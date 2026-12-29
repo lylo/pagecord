@@ -4,7 +4,7 @@
   <div class="group rounded-lg bg-slate-100 px-4 py-3 transition-colors hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">
     <p class="text-strong [overflow-wrap:anywhere]"><%= note_text(note, class: "underline", target: "_blank", rel: "noopener") %></p>
 
-    <div class="mt-1 flex items-center gap-3 text-sm text-body">
+    <div class="mt-2 flex items-center gap-3 text-sm text-body">
       <%= link_to_if note.blog.accepts_notes?, "#{time_ago_in_words(note.created_at).delete_prefix("about ")} ago", note_url_for(note),
             target: "_blank", rel: "noopener", title: "View this note", class: quiet_link %>
       <% if note.editable? %>
