@@ -84,6 +84,28 @@ class Blogs::Posts::CommentsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".comment-message", text: /<a href="https:\/\/spam\.example">/
   end
 
+  test "links web addresses in the author's replies only" do
+    post_comments(:approved).update!(message: "See https://example.com/reader")
+    post_comments(:author_reply).update!(message: "<b>See</b> https://example.com/?a=1&b=2")
+
+    get post_comments_path(@post)
+
+    assert_select ".comment-message a", count: 1
+    assert_select ".comment-by-author .comment-message a[href=?][rel=?][target=_blank]", "https://example.com/?a=1&b=2", "nofollow noopener"
+    assert_select ".comment-message b", count: 0
+  end
+
+  test "does not link web addresses in the author's replies on a trial" do
+    @post.blog.user.subscription.destroy!
+    @post.blog.user.update!(trial_ends_at: 1.week.from_now)
+    post_comments(:author_reply).update!(message: "See https://example.com")
+
+    get post_comments_path(@post)
+
+    assert_select ".comment-by-author .comment-message", text: "See https://example.com"
+    assert_select ".comment-message a", count: 0
+  end
+
   test "does not leak pending comments" do
     get post_comments_path(@post)
 

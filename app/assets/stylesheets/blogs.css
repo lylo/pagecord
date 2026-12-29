@@ -1204,7 +1204,7 @@ turbo-frame[loading="lazy"] {
   overflow-wrap: anywhere;
 }
 
-:where(.note-text a) {
+:where(.note-text a, .comment-message a) {
   color: var(--color-accent);
   text-decoration: underline;
 }

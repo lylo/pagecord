@@ -15,7 +15,7 @@
     <% end %>
   </div>
 
-  <div class="comment-message"><%= comment.message %></div>
+  <div class="comment-message"><%= comment_text(comment, @blog) %></div>
 
   <% replies = comment.approved_replies %>
   <% if replies.any? %>
