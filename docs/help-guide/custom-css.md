@@ -467,7 +467,8 @@ The structure looks like this:
       .comment-meta        The name, badge and date row
         .comment-name
         .comment-badge     The "Author" label on your own comments
-        .comment-date
+        .comment-permalink The link around the date
+          .comment-date
       .comment-message     The comment text
       .comment-replies     Nested replies, each also a .comment
     .comments-more         The "load more comments" link
