@@ -3,7 +3,7 @@
 <%= form_with model: [ :app, note ], data: { controller: "character-count", character_count_max_value: Note::MAX_LENGTH } do |form| %>
   <div class="rounded-lg border border-slate-300 bg-surface p-4 focus-within:border-slate-500 dark:border-slate-700 dark:focus-within:border-slate-400">
     <%= form.label :text, (editing ? "Edit note" : "What's on your mind?"), for: dom_id(note, :text), class: "sr-only" %>
-    <%= form.text_area :text, rows: 2, id: dom_id(note, :text), autofocus: editing,
+    <%= form.text_area :text, rows: 2, id: dom_id(note, :text), autofocus: true,
           placeholder: "What's on your mind?",
           aria: { describedby: dom_id(note, :count) },
           class: "autogrow block min-h-[2lh] w-full resize-none border-0 bg-transparent p-0 text-strong focus:ring-0",
