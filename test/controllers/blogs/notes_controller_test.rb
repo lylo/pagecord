@@ -33,6 +33,36 @@ class Blogs::NotesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".note-text", text: /eating chips/
   end
 
+  test "a page can show one year's notes, in the writer's timezone" do
+    @blog.user.update!(timezone: "Auckland")
+    notes(:older).update_columns(created_at: Time.utc(2023, 12, 31, 12))
+    notes(:latest).update_columns(created_at: Time.utc(2024, 12, 31, 12))
+    @page.update!(content: "<p>{{ notes | year: 2024 }}</p>")
+
+    get "/lately"
+
+    assert_select ".note", count: 1
+    assert_select ".note-text", text: "Taking the coast road home"
+  end
+
+  test "a page can show the oldest notes first" do
+    @page.update!(content: "<p>{{ notes | sort: asc }}</p>")
+
+    get "/lately"
+
+    assert_select ".note", count: 2
+    assert_select ".note:first-child .note-text", text: "Taking the coast road home"
+  end
+
+  test "a page shows no notes for a year that isn't one" do
+    @page.update!(content: "<p>{{ notes | year: soon }}</p>")
+
+    get "/lately"
+
+    assert_response :success
+    assert_select ".note", count: 0
+  end
+
   test "a page can live at /note beside the feed" do
     @page.update!(slug: "notes")
 
@@ -99,6 +129,32 @@ class Blogs::NotesControllerTest < ActionDispatch::IntegrationTest
 
     get "/notes/embedded/0"
     assert_response :not_found
+  end
+
+  test "keeps to the year and order as more notes load" do
+    now = Time.current
+    Note.insert_all!(Array.new(31) { |i| { blog_id: @blog.id, token: SecureRandom.hex(16), text: "Older #{i}", created_at: Time.utc(2024, 6, 30) - i.days, updated_at: now } })
+    notes(:older).update_columns(created_at: Time.utc(2023, 6, 1))
+    @page.update!(content: "<p>{{ notes | year: 2024 }}</p>")
+
+    get "/lately"
+    assert_select ".note", count: 30
+    assert_select "turbo-frame#notes-2024-page-2[src=?]", "/notes/embedded/2?year=2024"
+
+    get "/notes/embedded/2?year=2024"
+    assert_select "turbo-frame#notes-2024-page-2 .note", count: 1
+    assert_select ".note-text", text: "Older 30"
+    assert_select "turbo-frame[src]", count: 0
+
+    @page.update!(content: "<p>{{ notes | year: 2024 | sort: asc }}</p>")
+
+    get "/lately"
+    assert_select ".note:first-child .note-text", text: "Older 30"
+    assert_select "turbo-frame#notes-2024-asc-page-2[src=?]", "/notes/embedded/2?sort=asc&year=2024"
+
+    get "/notes/embedded/2?sort=asc&year=2024"
+    assert_select "turbo-frame#notes-2024-asc-page-2 .note", count: 1
+    assert_select ".note-text", text: "Older 0"
   end
 
   test "shows a single note and keeps it out of search engines" do

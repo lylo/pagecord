@@ -9,7 +9,8 @@ class Blogs::EmbeddedNotesController < Blogs::BaseController
   around_action :set_timezone
 
   def index
-    @pagy, @notes = pagy(@blog.notes.latest_first, page: params[:page], limit: DynamicVariable::NotesTag::PAGE_SIZE)
+    @filters = DynamicVariable::PostListParams.new(blog: @blog, params: params).filter_args.slice(*DynamicVariable::NotesTag::FILTERS)
+    @pagy, @notes = pagy(@blog.notes.filtered_for_dynamic_variable(**@filters), page: params[:page], limit: DynamicVariable::NotesTag::PAGE_SIZE)
 
     set_blog_cache_headers
     render layout: false

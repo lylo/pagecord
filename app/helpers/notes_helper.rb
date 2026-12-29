@@ -12,6 +12,10 @@ module NotesHelper
     Html::ImageUnfurl.new.transform(note_text(note))
   end
 
+  def notes_frame_id(page, filters)
+    [ "notes", *filters.values, "page", page ].join("-")
+  end
+
   def notes_feed_title(blog)
     "#{blog.display_name} - #{t("notes.title")}"
   end

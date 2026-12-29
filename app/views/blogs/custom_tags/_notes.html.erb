@@ -4,5 +4,5 @@
   </div>
 <% end %>
 <% if next_page %>
-  <%= turbo_frame_tag "notes-page-#{next_page}", target: "_top", src: blog_embedded_notes_path(page: next_page), loading: :lazy %>
+  <%= turbo_frame_tag notes_frame_id(next_page, filters), target: "_top", src: blog_embedded_notes_path(page: next_page, **filters), loading: :lazy %>
 <% end %>
