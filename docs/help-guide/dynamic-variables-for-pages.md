@@ -375,6 +375,18 @@ To show only the latest, add a limit:
 {{ notes | limit: 1 }}
 ```
 
+To show the notes from one year:
+
+```javascript
+{{ notes | year: 2026 }}
+```
+
+To show the oldest first:
+
+```javascript
+{{ notes | sort: asc }}
+```
+
 _Note: this only appears if you've turned notes on in Blog Settings and posted at least one._
 
 ### Table of Contents

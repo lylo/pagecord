@@ -65,6 +65,18 @@ To show only your latest note, on a custom home page for example, add a limit:
 {{ notes | limit: 1 }}
 ```
 
+To show the notes from one year, on an archive page for example, add the year:
+
+```javascript
+{{ notes | year: 2026 }}
+```
+
+Use `sort: asc` to show the oldest first, so a year reads like a diary:
+
+```javascript
+{{ notes | year: 2026 | sort: asc }}
+```
+
 Every note also has a page of its own, which you can share. Click the date beneath a note to open it. Search engines are asked not to list these pages.
 
 ## Following notes by RSS
