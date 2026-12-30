@@ -45,6 +45,33 @@ class App::Settings::EmailChangeRequests::VerificationsControllerTest < ActionDi
     assert_not AccessRequest.exists?(reset_link.id)
   end
 
+  test "logging in from the link finishes the email change" do
+    request = @user.email_change_requests.create!(new_email: "new_email@example.com")
+    logout
+
+    get app_settings_email_change_requests_verification_path(request.token_digest)
+    assert_redirected_to login_path
+    assert_equal "Log in to finish changing your email address", flash[:alert]
+    assert_nil request.reload.accepted_at
+
+    login_as @user
+    assert_redirected_to app_settings_email_change_requests_verification_path(request.token_digest)
+
+    follow_redirect!
+    assert_equal "Your email has been changed", flash[:notice]
+    assert_equal "new_email@example.com", @user.reload.email
+  end
+
+  test "another account can't confirm the email change" do
+    request = users(:elliot).email_change_requests.create!(new_email: "new_email@example.com")
+
+    get app_settings_email_change_requests_verification_path(request.token_digest)
+
+    assert_redirected_to root_path
+    assert_nil request.reload.accepted_at
+    assert_not_equal "new_email@example.com", users(:elliot).reload.email
+  end
+
   test "should not verify already accepted email change request" do
     request = @user.email_change_requests.create!(
       new_email: "new_email@example.com",
