@@ -9,4 +9,16 @@ class EmailChangeMailer < CloudflareMailer
       subject: "Verify your new Pagecord email address"
     )
   end
+
+  def changed
+    @blog = params[:user].blog
+    @old_email = params[:old_email]
+    @new_email = params[:new_email]
+
+    mail(
+      to: @old_email,
+      reply_to: "Olly at Pagecord <olly@pagecord.com>",
+      subject: "Your Pagecord email address was changed"
+    )
+  end
 end

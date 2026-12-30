@@ -1,6 +1,8 @@
 require "test_helper"
 
 class EmailChangeRequestTest < ActiveSupport::TestCase
+  include ActionMailer::TestHelper
+
   test "generates a token on creation" do
     request = EmailChangeRequest.new(user: users(:joel), new_email: "new_email@example.com")
     request.save!
@@ -73,6 +75,25 @@ class EmailChangeRequestTest < ActiveSupport::TestCase
     EmailChangeRequest.create!(user: user, new_email: "to_accept@example.com").accept!
 
     assert_empty user.access_requests.reload
+  end
+
+  test "accept! tells the old address" do
+    user = users(:joel)
+    old_email = user.email
+    request = EmailChangeRequest.create!(user: user, new_email: "to_accept@example.com")
+
+    assert_enqueued_email_with EmailChangeMailer, :changed, params: { user: user, old_email: old_email, new_email: "to_accept@example.com" } do
+      request.accept!
+    end
+  end
+
+  test "accept! sends nothing when the email can't be changed" do
+    request = EmailChangeRequest.create!(user: users(:joel), new_email: "to_accept@example.com")
+    users(:elliot).update!(email: "to_accept@example.com")
+
+    assert_no_enqueued_emails do
+      assert_raises(ActiveRecord::RecordInvalid) { request.accept! }
+    end
   end
 
   test "validates new_email is not already taken by another user" do
