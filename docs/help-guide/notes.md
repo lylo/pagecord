@@ -4,7 +4,7 @@ published: true
 published_at: 2026-12-29T00:00:00+00:00
 ---
 
-A note is a short update of up to 140 characters: what you're reading, where you are, what's for lunch. It's for the little things you might otherwise put on social media, kept on your own blog instead.
+A note is a short update of up to 280 characters: what you're reading, where you are, what's for lunch. It's for the little things you might otherwise put on social media, kept on your own blog instead.
 
 There's no title to think up and nothing to polish, and notes keep your blog alive between posts.
 
@@ -21,7 +21,7 @@ You choose where notes appear on your blog, and they're kept apart from your pos
 ## Posting a note
 
 1. Click **Notes** in the menu
-2. Write your update. The counter shows how much of the 140 characters you've used
+2. Write your update. The counter shows how much of the 280 characters you've used
 3. Click **Share**
 
 Notes are plain text on a single line, so there's no formatting. Emoji are fine. If you have a Premium subscription, any web addresses you include become links.
@@ -32,7 +32,7 @@ Include a link to a song, video or image and your blog shows it below the text, 
 
 Add `+notes` to your [delivery address](posting-by-email.md), just before the `@`. So `myblog_abc123@post.pagecord.com` becomes `myblog_abc123+notes@post.pagecord.com`.
 
-Write your note in the subject line and leave the body empty, or write it in the body. If you fill in both, the body is used. Anything over 140 characters is cropped, and attachments are left out.
+Write your note in the subject line and leave the body empty, or write it in the body. If you fill in both, the body is used. Anything over 280 characters is cropped, and attachments are left out.
 
 If your email app adds a signature, that counts as the body, so remove it before you send.
 
