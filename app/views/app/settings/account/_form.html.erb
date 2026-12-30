@@ -13,18 +13,18 @@
             Please check that email account for a verification link.
           </p>
 
-          <div class="mt-4 flex items-center gap-x-2">
+          <div class="mt-4 flex flex-wrap items-center gap-2">
             <%= button_to app_settings_email_change_request_resend_path(pending_request),
                   method: :post,
                   class: "btn-primary" do %>
-              Resend verification email
+              Resend email
             <% end %>
 
             <%= button_to app_settings_email_change_request_path(pending_request),
                   method: :delete,
                   data: { turbo_confirm: "Are you sure? This will cancel the email change request." },
                   class: "btn-secondary cursor-pointer hover:underline" do %>
-              Cancel this change
+              Cancel change
             <% end %>
           </div>
       <% else %>
