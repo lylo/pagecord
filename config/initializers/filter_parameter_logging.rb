@@ -2,7 +2,7 @@
 # Use this to limit dissemination of sensitive information.
 # See the ActiveSupport::ParameterFilter documentation for supported notations and behaviors.
 Rails.application.config.filter_parameters += [
-  :passw, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :code_verifier, /\Acode\z/
+  :passw, :secret, :token, :credential, :_key, :crypt, :salt, :certificate, :otp, :ssn, :code_verifier, /\Acode\z/
 ]
 
 # Rails filters tokens from the query string and params, but not from the path.

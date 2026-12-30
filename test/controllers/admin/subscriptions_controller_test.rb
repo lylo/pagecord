@@ -2,10 +2,10 @@ require "test_helper"
 require "mocha/minitest"
 
 class Admin::SubscriptionsControllerTest < ActionDispatch::IntegrationTest
-  include AuthenticatedTest
+  include AuthenticatedTest, PasskeyTest
 
   setup do
-    login_as users(:joel)
+    login_as_admin users(:joel)
   end
 
   test "should extend subscription and update paddle" do

@@ -47,6 +47,7 @@ Rails.application.routes.draw do
       mount Sidekiq::Web, at: "/admin/sidekiq"
       mount PgHero::Engine, at: "/admin/pghero"
     end
+    get "/admin/:tool(/*path)", to: redirect("/admin/session/new?return_to=/admin/%{tool}", status: 302), constraints: { tool: /sidekiq|pghero/ }
 
     get "/marketing_emails/:token/unsubscribe", to: "marketing_emails/unsubscribes#show", as: :marketing_email_unsubscribe
     post "/marketing_emails/:token/unsubscribe", to: "marketing_emails/unsubscribes#create"
@@ -192,6 +193,9 @@ Rails.application.routes.draw do
     get "/admin", to: redirect("/admin/users"), as: :admin
 
     namespace :admin do
+      resource :session, only: [ :new, :create ]
+      resources :passkeys, only: [ :new, :create ]
+      resource :passkey_challenge, only: [ :create ]
       resources :analytics, only: [ :index ]
       resources :posts, only: [ :index ]
       resources :deliverability_issues, only: [ :index, :destroy ],

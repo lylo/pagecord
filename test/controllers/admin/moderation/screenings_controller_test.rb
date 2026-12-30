@@ -1,10 +1,10 @@
 require "test_helper"
 
 class Admin::Moderation::ScreeningsControllerTest < ActionDispatch::IntegrationTest
-  include AuthenticatedTest
+  include AuthenticatedTest, PasskeyTest
 
   setup do
-    login_as users(:joel)
+    login_as_admin users(:joel)
   end
 
   test "lists false positives under the blog that was reviewed, and missed spam" do

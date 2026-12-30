@@ -1,12 +1,12 @@
 require "test_helper"
 
 class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
-  include AuthenticatedTest
+  include AuthenticatedTest, PasskeyTest
 
   setup do
     @user = users(:joel)
 
-    login_as @user
+    login_as_admin @user
   end
 
   test "the account menu links to the app in place of Admin" do

@@ -1,10 +1,10 @@
 require "test_helper"
 
 class Admin::DeliverabilityIssuesControllerTest < ActionDispatch::IntegrationTest
-  include AuthenticatedTest, SesHelpers
+  include AuthenticatedTest, PasskeyTest, SesHelpers
 
   setup do
-    login_as users(:joel)
+    login_as_admin users(:joel)
     stub_ses
   end
 
