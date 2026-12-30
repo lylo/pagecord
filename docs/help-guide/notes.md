@@ -79,6 +79,8 @@ Use `sort: asc` to show the oldest first, so a year reads like a diary:
 
 Every note also has a page of its own, which you can share. Click the date beneath a note to open it. Search engines are asked not to list these pages.
 
+Visits to a single note aren't counted in your [analytics](analytics.md). Visits to the page that lists your notes are, like any other page.
+
 ## Following notes by RSS
 
 Notes have a separate feed, so readers can choose to follow them:
