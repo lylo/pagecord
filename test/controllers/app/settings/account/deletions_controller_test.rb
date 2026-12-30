@@ -35,14 +35,15 @@ class App::Settings::Account::DeletionsControllerTest < ActionDispatch::Integrat
     assert_equal @user, cancellation.user
   end
 
-  test "deleting the account without a reason keeps it" do
-    assert_no_enqueued_jobs(only: DestroyUserJob) do
-      assert_no_difference "Cancellation.count" do
+  test "should delete the account without a reason" do
+    assert_enqueued_with(job: DestroyUserJob, args: [ @user.id ]) do
+      assert_difference "Cancellation.count" do
         post app_settings_account_deletion_url, params: { cancellation: { feedback: "" } }
       end
     end
 
-    assert_response :unprocessable_entity
+    assert_redirected_to root_url
+    assert_nil Cancellation.last.reason
   end
 
   test "feedback longer than 2000 characters is refused" do

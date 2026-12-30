@@ -1,12 +1,12 @@
 <%# locals: (form:, question:) %>
 <fieldset class="space-y-2">
   <legend class="mb-3 font-semibold text-strong">
-    <%= question %>
+    <%= question %> (optional)
   </legend>
 
   <% Cancellation::REASONS.each do |reason, label| %>
     <label class="option-card items-center gap-3">
-      <%= form.radio_button :reason, reason, class: "option-radio", required: true %>
+      <%= form.radio_button :reason, reason, class: "option-radio" %>
       <span><%= label %></span>
     </label>
   <% end %>
