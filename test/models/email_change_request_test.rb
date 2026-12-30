@@ -87,6 +87,14 @@ class EmailChangeRequestTest < ActiveSupport::TestCase
     end
   end
 
+  test "accept! sends nothing when the account already has that email" do
+    user = users(:joel)
+    first, second = Array.new(2) { EmailChangeRequest.create!(user: user, new_email: "To_Accept@example.com") }
+    first.accept!
+
+    assert_no_enqueued_emails { second.accept! }
+  end
+
   test "accept! sends nothing when the email can't be changed" do
     request = EmailChangeRequest.create!(user: users(:joel), new_email: "to_accept@example.com")
     users(:elliot).update!(email: "to_accept@example.com")

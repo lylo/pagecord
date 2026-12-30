@@ -7,15 +7,15 @@ class EmailChangeRequest < ApplicationRecord
   validate :new_email_not_taken
 
   def accept!
-    old_email = user.email
-
     transaction do
       user.update!(email: new_email)
       user.access_requests.delete_all
       super
     end
 
-    EmailChangeMailer.with(user: user, old_email: old_email, new_email: new_email).changed.deliver_later
+    if user.saved_change_to_email?
+      EmailChangeMailer.with(user: user, old_email: user.email_before_last_save, new_email: user.email).changed.deliver_later
+    end
   end
 
   private
