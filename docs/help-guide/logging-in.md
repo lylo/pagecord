@@ -39,6 +39,12 @@ You can also find this from **Settings** → **My Account** when you are logged 
 
 Passwords must be at least 12 characters.
 
+## Removing your password
+
+Go to **Settings** → **My Account** and click **Remove password**. You'll log in with magic links from then on, and any other devices will be logged out.
+
+Make sure you can still get email at the address on your account first.
+
 ## Forgotten passwords
 
 If you forget your password, use the same password reset flow to choose a new one.
