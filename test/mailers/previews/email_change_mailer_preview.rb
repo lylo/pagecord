@@ -9,4 +9,8 @@ class EmailChangeMailerPreview < ActionMailer::Preview
 
     EmailChangeMailer.with(email_change_request: email_change_request).verify
   end
+
+  def changed
+    EmailChangeMailer.with(user: User.first, old_email: "old_email@example.com", new_email: "new_email@example.com").changed
+  end
 end
