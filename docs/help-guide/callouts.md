@@ -36,12 +36,12 @@ Related types share a colour, again following Obsidian. A type that is not on th
 
 ## Using the editor
 
-In the Pagecord editor, the callout button sits next to the quote button in the toolbar. It opens a small menu with a coloured dot for each of the most common types. Hover over a dot to see which type it is. The full set is always available in Markdown.
+In the Pagecord editor, the callout button sits next to the quote button in the toolbar. On a narrow screen it is in the **…** menu.
 
-- Choose a colour to turn the current paragraph into a callout, or to change the type of one you are already in
+- Press the button to turn the current paragraph into a callout, and press it again to remove the callout and keep the text
+- While you are writing in a callout, a row of coloured dots appears at its top corner, one for each of the most common types. Choose one to change the type, and hover over a dot to see which type it is. The full set is always available in Markdown
 - Press **Enter** on an empty last line to move back out of a callout
 - Press **Backspace** at the very start of the title to remove the callout and keep the text
-- Choose **Remove** from the menu to do the same thing
 
 Callouts written in Markdown stay callouts when you open the post in the editor, and callouts made in the editor export as the same Markdown syntax.
 

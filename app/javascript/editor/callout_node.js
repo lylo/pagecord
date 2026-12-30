@@ -21,7 +21,7 @@ const CALLOUT_TYPES = [
 // Every type above still round-trips; these are just the ones worth a swatch.
 export const TOOLBAR_CALLOUT_TYPES = [ "note", "tip", "success", "warning", "danger" ]
 
-const DEFAULT_CALLOUT_TYPE = "note"
+export const DEFAULT_CALLOUT_TYPE = "note"
 
 export function calloutLabel(calloutType) {
   return calloutType.charAt(0).toUpperCase() + calloutType.slice(1)
