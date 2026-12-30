@@ -1,10 +1,10 @@
 require "test_helper"
 
 class Admin::Moderation::Content::DismissalsControllerTest < ActionDispatch::IntegrationTest
-  include AuthenticatedTest
+  include AuthenticatedTest, PasskeyTest
 
   setup do
-    login_as users(:joel)
+    login_as_admin users(:joel)
   end
 
   test "restores a discarded post and marks its moderation clean" do

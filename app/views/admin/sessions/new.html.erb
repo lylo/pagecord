@@ -1,0 +1,27 @@
+<div class="flex grow flex-col items-center pt-8 pb-16 text-center sm:pt-14">
+  <% if Current.user.passkeys.any? %>
+    <h1 class="page-title">Open admin</h1>
+    <p class="mt-2 text-balance text-body">Confirm it's you with your passkey. You won't be asked again for <%= AdminSession::DURATION.inspect %>.</p>
+
+    <%= form_with url: admin_session_path, class: "mt-6", data: {
+          turbo: false, controller: "passkey", action: "passkey#ask:prevent",
+          passkey_method_value: "get", passkey_options_value: Current.user.passkey_request_options.to_json, passkey_challenge_url_value: admin_passkey_challenge_path } do |form| %>
+      <%= hidden_field_tag :return_to, params[:return_to], id: nil %>
+      <%= hidden_field_tag :credential, nil, id: nil, data: { passkey_target: "credential" } %>
+
+      <%= form.button "Use my passkey", type: "submit", name: nil, class: "btn-primary", disabled: true, data: { passkey_target: "button" } %>
+      <p class="mt-4 text-sm text-danger empty:hidden" role="alert" data-passkey-target="message"></p>
+    <% end %>
+  <% else %>
+    <h1 class="page-title">Admin needs a passkey</h1>
+    <p class="mt-2 text-balance text-body">
+      You don't have one yet. Run this in the Rails console, then open the link it prints. The link works once, within an hour.
+    </p>
+    <div class="relative mt-6 w-full max-w-2xl text-start" data-controller="clipboard">
+      <button type="button" class="btn-secondary absolute top-3 end-3" data-clipboard-target="button" data-action="clipboard#copy">Copy</button>
+      <pre class="overflow-x-auto rounded-lg bg-slate-100 p-4 text-sm dark:bg-slate-800"><code data-clipboard-target="source">user = User.find(<%= Current.user.id %>)
+token = user.generate_token_for(:passkey_enrolment)
+puts "<%= new_admin_passkey_url %>?token=#{token}"</code></pre>
+    </div>
+  <% end %>
+</div>

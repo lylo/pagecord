@@ -1,10 +1,10 @@
 require "test_helper"
 
 class Admin::Moderation::BlankBlogsControllerTest < ActionDispatch::IntegrationTest
-  include AuthenticatedTest
+  include AuthenticatedTest, PasskeyTest
 
   setup do
-    login_as users(:joel)
+    login_as_admin users(:joel)
   end
 
   test "lists unreviewed blogs with nothing on them, without a not spam button" do

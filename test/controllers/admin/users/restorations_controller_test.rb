@@ -1,10 +1,10 @@
 require "test_helper"
 
 class Admin::Users::RestorationsControllerTest < ActionDispatch::IntegrationTest
-  include AuthenticatedTest
+  include AuthenticatedTest, PasskeyTest
 
   setup do
-    login_as users(:joel)
+    login_as_admin users(:joel)
   end
 
   test "should restore user" do

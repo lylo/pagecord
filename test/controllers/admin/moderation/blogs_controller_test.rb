@@ -1,10 +1,10 @@
 require "test_helper"
 
 class Admin::Moderation::BlogsControllerTest < ActionDispatch::IntegrationTest
-  include AuthenticatedTest
+  include AuthenticatedTest, PasskeyTest
 
   setup do
-    login_as users(:joel)
+    login_as_admin users(:joel)
     @blog = blogs(:annie)
     @blog.update!(reviewed_at: nil)
   end

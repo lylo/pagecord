@@ -114,6 +114,7 @@ bundle exec brakeman             # Security scanner
 - **Custom domains**: Caddy issues certificates on demand after asking `CustomDomains::VerificationsController`. Gated by `custom_domain_access?`, not `subscribed?`
 - **API**: `content` is always stored as HTML; Markdown is rendered first, then attachments are enriched on the result
 - **MCP**: a hand-rolled, stateless JSON-RPC server. A `/mcp` request with a valid token skips the per-IP throttles, because Claude and ChatGPT share egress addresses
+- **Admin** asks for a passkey, then stays open for 12 hours (`AdminSession`), Sidekiq and PgHero included. Adding a passkey always needs a link made in the console, locally too: `/admin/passkeys/new?token=` plus `user.generate_token_for(:passkey_enrolment)`. Passkeys are checked by `Passkey::Credential`, which is Pagecord's own code rather than a gem, and takes P-256 keys only. Tests use `login_as_admin` and `FakePasskey`
 - **Removing accounts**: accounts are discarded, then hard-deleted by a later rake task. `RemoveBlankBlogsJob` doesn't go through `DestroyUserJob`, so it leaves no billing log line
 - **External services**: Cloudflare R2 (storage) and Email Sending (transactional email), Amazon SES (newsletters), Postmark (inbound only), Sentry, Hatchbox (hosting), Paddle (billing), OpenAI (moderation), CleanTalk (spam), Turnstile, Plausible, DB-IP GeoIP
 

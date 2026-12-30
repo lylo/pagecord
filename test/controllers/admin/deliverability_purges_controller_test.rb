@@ -1,10 +1,10 @@
 require "test_helper"
 
 class Admin::DeliverabilityPurgesControllerTest < ActionDispatch::IntegrationTest
-  include AuthenticatedTest, SesHelpers
+  include AuthenticatedTest, PasskeyTest, SesHelpers
 
   setup do
-    login_as users(:joel)
+    login_as_admin users(:joel)
   end
 
   test "should require admin access" do

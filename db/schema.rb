@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_29_090000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_29_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -326,6 +326,17 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_29_090000) do
     t.index ["visitor_hash", "post_id", "viewed_at"], name: "index_page_views_on_visitor_hash_and_post_id_and_viewed_at"
   end
 
+  create_table "passkeys", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "external_id", null: false
+    t.string "public_key", null: false
+    t.bigint "sign_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["external_id"], name: "index_passkeys_on_external_id", unique: true
+    t.index ["user_id"], name: "index_passkeys_on_user_id"
+  end
+
   create_table "post_comments", id: :bigserial, force: :cascade do |t|
     t.bigint "post_id", null: false
     t.bigint "parent_id"
@@ -551,6 +562,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_29_090000) do
   add_foreign_key "paddle_events", "users"
   add_foreign_key "page_views", "blogs"
   add_foreign_key "page_views", "posts"
+  add_foreign_key "passkeys", "users"
   add_foreign_key "post_comments", "post_comments", column: "parent_id"
   add_foreign_key "post_comments", "posts"
   add_foreign_key "post_digest_deliveries", "email_subscribers"

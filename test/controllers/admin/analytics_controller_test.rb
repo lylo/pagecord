@@ -1,11 +1,11 @@
 require "test_helper"
 
 class Admin::AnalyticsControllerTest < ActionDispatch::IntegrationTest
-  include AuthenticatedTest
+  include AuthenticatedTest, PasskeyTest
 
   setup do
     @admin = users(:joel)
-    login_as @admin
+    login_as_admin @admin
   end
 
   test "should get index with month view" do

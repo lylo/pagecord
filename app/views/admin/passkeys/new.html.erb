@@ -1,0 +1,14 @@
+<div class="flex grow flex-col items-center pt-8 pb-16 text-center sm:pt-14">
+  <h1 class="page-title">Add a passkey</h1>
+  <p class="mt-2 text-balance text-body">A passkey confirms it's you when you open admin. Your password manager or browser will offer to save it.</p>
+
+  <%= form_with url: admin_passkeys_path, class: "mt-6", data: {
+        turbo: false, controller: "passkey", action: "passkey#ask:prevent",
+        passkey_method_value: "create", passkey_options_value: Current.user.passkey_creation_options.to_json, passkey_challenge_url_value: admin_passkey_challenge_path } do |form| %>
+    <%= hidden_field_tag :token, params[:token], id: nil %>
+    <%= hidden_field_tag :credential, nil, id: nil, data: { passkey_target: "credential" } %>
+
+    <%= form.button "Add a passkey", type: "submit", name: nil, class: "btn-primary", disabled: true, data: { passkey_target: "button" } %>
+    <p class="mt-4 text-sm text-danger empty:hidden" role="alert" data-passkey-target="message"></p>
+  <% end %>
+</div>
