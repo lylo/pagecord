@@ -195,12 +195,51 @@ class LexxyEditorTest < ApplicationSystemTestCase
     wait_for_editor
 
     expected = %w[
-      image file bold italic strikethrough underline format highlight link
-      unordered-list ordered-list quote callout footnote
-      code table divider undo redo
+      image bold italic format link unordered-list ordered-list
+      quote callout footnote code divider file table
+      highlight strikethrough underline undo redo
     ]
 
     assert_equal expected, toolbar_control_names
+  end
+
+  test "the toolbar turns a paragraph into a callout and back" do
+    visit new_app_post_path
+    wait_for_editor
+
+    content = find("lexxy-editor .lexxy-editor__content")
+    content.click
+    content.send_keys("Heads up")
+
+    find("lexxy-toolbar button[name=callout]").click
+    assert_selector "lexxy-editor aside[data-callout=note] p[data-callout-title]", text: "Heads up"
+
+    find("lexxy-toolbar button[name=callout]").click
+    assert_no_selector "lexxy-editor aside[data-callout]"
+    assert_equal "<p>Heads up</p>", editor_value
+  end
+
+  test "the picker on a callout changes its type and keeps the caret" do
+    post = @user.blog.posts.create!(title: "Callout", content: <<~HTML)
+      <aside data-callout="note"><p data-callout-title>Heads up</p></aside>
+      <p>Outside</p>
+    HTML
+
+    visit edit_app_post_path(post)
+    wait_for_editor
+    assert_no_selector ".lexxy-callout-types", visible: true
+
+    find("lexxy-editor p[data-callout-title]").click
+    find(".lexxy-callout-types button[value=warning]").click
+
+    assert_selector "lexxy-editor aside[data-callout=warning]"
+    assert_selector ".lexxy-callout-types button[value=warning][aria-pressed=true]"
+
+    find("lexxy-editor .lexxy-editor__content").send_keys("!")
+    assert_includes editor_value, %(<aside data-callout="warning"><p data-callout-title="">Heads up!</p></aside>)
+
+    find("lexxy-editor p", text: "Outside").click
+    assert_no_selector ".lexxy-callout-types", visible: true
   end
 
   test "the link dialog accepts a path on the blog" do
@@ -521,18 +560,16 @@ class LexxyEditorTest < ApplicationSystemTestCase
     end
 
     # The name of each control the toolbar holds, in order. Whatever did not fit is
-    # inside the overflow menu rather than a direct child, and Lexxy fills that menu
-    # in document order, so the two lists join back up into the full running order.
+    # inside the overflow menu rather than a direct child, so the order is read from
+    # the position Lexxy records on every item.
     def toolbar_control_names
       evaluate_script(<<~JS)
         (() => {
           const toolbar = document.querySelector("lexxy-toolbar")
-          const overflow = toolbar.querySelector(".lexxy-editor__toolbar-overflow")
-          const visible = Array.from(toolbar.children).filter((child) => child !== overflow)
-          const overflowed = Array.from(overflow.querySelector("[data-dropdown-panel]").children)
+          const items = Array.from(toolbar.querySelectorAll("[data-position]"))
 
-          return [ ...visible, ...overflowed ].map((child) =>
-            child.querySelector("[name]")?.getAttribute("name") ?? child.getAttribute("name"))
+          return items.sort((a, b) => a.dataset.position - b.dataset.position).map((item) =>
+            item.querySelector("[name]")?.getAttribute("name") ?? item.getAttribute("name"))
         })()
       JS
     end

@@ -1,5 +1,6 @@
 import * as Lexxy from "lexxy"
 import {
+  DEFAULT_CALLOUT_TYPE,
   TOOLBAR_CALLOUT_TYPES,
   CalloutNode,
   CalloutTitleNode,
@@ -15,10 +16,12 @@ const {
   $isRangeSelection,
   $findMatchingParent,
   $createParagraphNode,
+  $getNodeByKey,
   KEY_ENTER_COMMAND,
   KEY_ARROW_DOWN_COMMAND,
   KEY_ARROW_UP_COMMAND,
-  COMMAND_PRIORITY_LOW
+  COMMAND_PRIORITY_LOW,
+  COMMAND_PRIORITY_NORMAL
 } = Lexxy.Lexical
 
 const ICON = `<svg viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
@@ -28,13 +31,9 @@ const ICON = `<svg viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
   <rect x="6.6" y="11.4" width="9.4" height="1.6" rx="0.8"/>
 </svg>`
 
-const SWATCH_ICON = `<svg viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg" style="fill: var(--callout-color)">
-  <circle cx="9" cy="9" r="5"/>
-</svg>`
-
 // Teaches Lexxy about Obsidian-style callouts: the nodes that make them survive a
-// round trip through the editor, the keys that get you back out of one, and a
-// toolbar picker for the common types.
+// round trip through the editor, the keys that get you back out of one, a toolbar
+// button that makes one, and a picker on the callout itself for the common types.
 export default class CalloutExtension extends Lexxy.Extension {
   get enabled() {
     return this.editorElement.supportsRichText
@@ -57,6 +56,7 @@ export default class CalloutExtension extends Lexxy.Extension {
       register(editor) {
         const teardowns = [
           editor.registerNodeTransform(CalloutNode, $enforceCalloutShape),
+          editor.registerCommand("insertCallout", $toggleCallout, COMMAND_PRIORITY_NORMAL),
           editor.registerCommand(KEY_ENTER_COMMAND, $escapeOnEnter, COMMAND_PRIORITY_LOW),
           editor.registerCommand(KEY_ARROW_DOWN_COMMAND, $escapeDownwards, COMMAND_PRIORITY_LOW),
           editor.registerCommand(KEY_ARROW_UP_COMMAND, $escapeUpwards, COMMAND_PRIORITY_LOW)
@@ -67,71 +67,87 @@ export default class CalloutExtension extends Lexxy.Extension {
     })
   }
 
-  // <lexxy-toolbar-dropdown> already handles opening, closing, focus and keyboard
-  // navigation for any trigger/panel pair, so the picker is markup plus one listener.
+  // A plain button rather than a dropdown, because only plain buttons can move
+  // into the toolbar's overflow menu.
   initializeToolbar(lexxyToolbar) {
-    const dropdown = document.createElement("lexxy-toolbar-dropdown")
-    dropdown.className = "lexxy-editor__toolbar-dropdown lexxy-editor__toolbar-dropdown--callout"
-    dropdown.innerHTML = `
-      <button data-dropdown-trigger class="lexxy-editor__toolbar-button lexxy-editor__toolbar-button--chevron" type="button" name="callout" title="Callout" aria-haspopup="menu" aria-expanded="false">
-        ${ICON}
-      </button>
-      <div data-dropdown-panel role="menu" hidden>
-        <div class="lexxy-callout-types">
-          ${TOOLBAR_CALLOUT_TYPES.map(calloutTypeItem).join("")}
-        </div>
-        <button type="button" role="menuitem" value="" title="Remove callout" class="lexxy-editor__toolbar-button lexxy-editor__toolbar-dropdown-reset">Remove</button>
-      </div>
-    `
+    const button = document.createElement("button")
+    button.type = "button"
+    button.name = "callout"
+    button.title = "Callout"
+    button.className = "lexxy-editor__toolbar-button"
+    button.dataset.command = "insertCallout"
+    button.innerHTML = ICON
+
     // The toolbar is a single tab stop: Lexxy sets every button to -1, but it does
     // that before extensions add theirs, so ours have to opt in.
-    dropdown.querySelectorAll("button").forEach((button) => button.tabIndex = -1)
+    button.tabIndex = -1
 
-    dropdown.addEventListener("click", this.#selectCalloutType)
-
-    lexxyToolbar.querySelector("button[name=quote]").insertAdjacentElement("afterend", dropdown)
+    lexxyToolbar.querySelector("button[name=quote]").insertAdjacentElement("afterend", button)
   }
 
-  #selectCalloutType = (event) => {
-    const item = event.target.closest("[role=menuitem]")
-    if (!item) return
+  get nodeControls() {
+    const editor = this.editorElement.editor
 
-    this.editorElement.editor.update(() => $applyCalloutType(item.value))
-    event.currentTarget.close()
+    return [ { node: CalloutNode, create: ({ node }) => calloutTypePicker(editor, node.getKey()) } ]
   }
 }
 
-// data-callout on the button itself resolves --callout-color from the same mapping
-// the rendered callouts use, so the swatches never drift from the real colours.
+// Lexxy lays the picker over its callout, outside the editable text. It shows on
+// the callout holding the caret, and mousedown is cancelled so that choosing a
+// type leaves the caret, and so the picker, where it was.
+function calloutTypePicker(editor, key) {
+  const picker = document.createElement("div")
+  picker.className = "lexxy-callout-types"
+  picker.innerHTML = TOOLBAR_CALLOUT_TYPES.map(calloutTypeItem).join("")
+
+  picker.addEventListener("mousedown", (event) => event.preventDefault())
+  picker.addEventListener("click", ({ target }) => {
+    if (target.value) editor.update(() => $getNodeByKey(key)?.setCalloutType(target.value))
+  })
+
+  const $refresh = () => {
+    const callout = $getNodeByKey(key)
+
+    picker.hidden = !callout?.is($calloutAtCaret())
+    for (const item of picker.children) item.setAttribute("aria-pressed", item.value === callout?.getCalloutType())
+  }
+  $refresh()
+
+  return { element: picker, dispose: editor.registerUpdateListener(({ editorState }) => editorState.read($refresh)) }
+}
+
+// data-callout on the button resolves --callout-color from the same mapping the
+// rendered callouts use, so the swatches never drift from the real colours.
 // The type name is the tooltip rather than a label, to keep the row compact.
 function calloutTypeItem(calloutType) {
   const label = calloutLabel(calloutType)
 
-  return `
-    <button type="button" role="menuitem" class="lexxy-editor__toolbar-button" name="callout-${calloutType}" value="${calloutType}" data-callout="${calloutType}" title="${label}" aria-label="${label}">
-      ${SWATCH_ICON}
-    </button>
-  `
+  return `<button type="button" value="${calloutType}" data-callout="${calloutType}" title="${label}" aria-label="${label}"></button>`
 }
 
-// An empty type means "remove", so one menu drives create, change and remove.
+function $calloutAtCaret() {
+  const selection = $getSelection()
+
+  return $isRangeSelection(selection) ? $findMatchingParent(selection.anchor.getNode(), $isCalloutNode) : null
+}
+
 // Operating on every selected top-level element mirrors Lexxy's quote toggle:
 // a multi-block selection becomes one callout, and selected callouts are
-// retyped or unwrapped together.
-function $applyCalloutType(calloutType) {
+// unwrapped together.
+function $toggleCallout() {
   const selection = $getSelection()
-  if (!$isRangeSelection(selection)) return
+  if (!$isRangeSelection(selection)) return false
 
   const callouts = $selectedCallouts(selection)
 
-  if (!calloutType) {
+  if (callouts.length > 0) {
     callouts.forEach((callout) => $unwrapCallout(callout))
-  } else if (callouts.length > 0) {
-    callouts.forEach((callout) => callout.setCalloutType(calloutType))
   } else {
     const elements = $topLevelElementsInSelection(selection)
-    if (elements.length > 0) $wrapInCallout(elements, calloutType)
+    if (elements.length > 0) $wrapInCallout(elements, DEFAULT_CALLOUT_TYPE)
   }
+
+  return true
 }
 
 // The callout is a shadow root, so getTopLevelElement stops at its boundary and

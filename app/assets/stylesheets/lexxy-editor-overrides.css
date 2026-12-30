@@ -257,8 +257,7 @@ lexxy-toolbar {
 /* Minimal Toolbar Buttons Hidden      */
 /* ================================== */
 .lexxy-minimal lexxy-toolbar {
-  button:is([name="quote"], [name="code"], [name="table"], [name="divider"], [name="image"], [name="file"], [name="unordered-list"], [name="ordered-list"], [name="footnote"]),
-  .lexxy-editor__toolbar-dropdown--callout,
+  button:is([name="quote"], [name="code"], [name="table"], [name="divider"], [name="image"], [name="file"], [name="unordered-list"], [name="ordered-list"], [name="callout"], [name="footnote"]),
   :is(lexxy-toolbar-dropdown, lexxy-highlight-dropdown):has(> .lexxy-editor__toolbar-button:is([name="format"], [name="highlight"])) {
     display: none;
   }
@@ -276,6 +275,21 @@ lexxy-toolbar {
 lexxy-highlight-dropdown button {
   --button-size: 2rem;
   line-height: normal;
+}
+
+/* The overflow menu is a four-column grid: no group separators, and undo starts a row so redo stays beside it. */
+.lexxy-editor__toolbar-overflow-menu {
+  .lexxy-editor__toolbar-group-end {
+    margin-inline-end: 0;
+
+    &::after {
+      display: none;
+    }
+  }
+
+  [name="undo"] {
+    grid-column-start: 1;
+  }
 }
 
 /* Lexxy pins this panel to the toolbar's start when the toolbar is [overflowing], which Pagecord's always is */
@@ -422,31 +436,54 @@ lexxy-link-dropdown {
 
 
 
-/* Compact callout type picker: a row of colour swatches with a reset beneath.
-   position: relative anchors the panel to the trigger rather than the toolbar,
-   the same way the highlight dropdown does. Colours come from the [data-callout]
-   mapping in lexxy-typography.css, so the swatches cannot drift. */
-.lexxy-editor__toolbar-dropdown--callout {
-  position: relative;
-}
-
-.lexxy-editor__toolbar-dropdown--callout [data-dropdown-panel] {
-  flex-direction: column;
-  gap: var(--lexxy-toolbar-spacing);
-  inline-size: max-content;
-  inset-inline-start: 0;
-}
-
-/* Flip to the trigger's right edge when the toolbar is cramped, so a picker near
-   the end of the bar opens leftwards instead of off-screen. */
-[overflowing] .lexxy-editor__toolbar-dropdown--callout [data-dropdown-panel] {
-  inset-inline-start: auto;
-  inset-inline-end: 0;
-}
-
+/* Callout type picker: a row of colour swatches on the top edge of the callout
+   that holds the caret, placed to clear the block above.
+   Colours come from the [data-callout] mapping in lexxy-typography.css, so the
+   swatches cannot drift. */
 .lexxy-callout-types {
+  position: absolute;
+  inset-block-start: -1rem;
+  inset-inline-end: 0.5rem;
   display: flex;
-  gap: var(--lexxy-toolbar-gap);
+  padding-inline: 0.125rem;
+  border: 1px solid var(--lexxy-color-ink-lighter);
+  border-radius: 999px;
+  background: var(--lexxy-color-canvas);
+
+  &[hidden] {
+    display: none;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    cursor: pointer;
+
+    &,
+    &:hover:not([aria-disabled="true"]) {
+      background: none;
+    }
+
+    @media (pointer: coarse) {
+      inline-size: 2rem;
+      block-size: 2rem;
+    }
+
+    &::before {
+      content: "";
+      inline-size: 0.625rem;
+      block-size: 0.625rem;
+      border-radius: 50%;
+      background: var(--callout-color);
+    }
+
+    &:hover::before,
+    &[aria-pressed="true"]::before {
+      box-shadow: 0 0 0 0.4375rem var(--lexxy-color-selected);
+    }
+  }
 }
 
 /* ================================== */
