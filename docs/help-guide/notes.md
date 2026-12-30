@@ -24,7 +24,7 @@ You choose where notes appear on your blog, and they're kept apart from your pos
 2. Write your update. The counter shows how much of the 280 characters you've used
 3. Click **Share**
 
-Notes are plain text on a single line, so there's no formatting. Emoji are fine. If you have a Premium subscription, any web addresses you include become links.
+Notes are plain text on a single line, so there's no formatting. Emoji are fine. If you have a Premium subscription, any web addresses you include become links, and long ones are shortened on your blog.
 
 Include a link to a song, video or image and your blog shows it below the text, on any plan. If the link is at the end of the note, the address itself is hidden. Each note shows one. See [Media embeds](media-embeds.md) for the sites that work.
 
