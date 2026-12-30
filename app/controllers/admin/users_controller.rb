@@ -39,7 +39,7 @@ class Admin::UsersController < Admin::BaseController
   end
 
   def create
-    @user = User.new(user_params)
+    @user = User.new(new_user_params)
     if @user.save
       AccountVerificationMailer.with(user: @user).verify.deliver_later
       redirect_to admin_user_path(@user), notice: "User was successfully created."
@@ -86,8 +86,12 @@ class Admin::UsersController < Admin::BaseController
       end
     end
 
+    def new_user_params
+      params.require(:user).permit(:email, blogs_attributes: [ :subdomain ])
+    end
+
     def user_params
-      permitted = params.require(:user).permit(:email, :trial_ends_at, features: [], blogs_attributes: [ :id, :subdomain ])
+      permitted = params.require(:user).permit(:trial_ends_at, features: [])
       permitted[:features] = permitted[:features].reject(&:blank?) if permitted[:features]
       permitted
     end
