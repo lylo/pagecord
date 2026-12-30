@@ -28,7 +28,7 @@ module OpenGraphHelper
 
     def dynamic_og_image_for_post(post)
       build_dynamic_og_url(
-        title: post.display_title,
+        title: post.display_title == post.summary ? post.summary(limit: 140) : post.display_title,
         subtitle: post.blog.display_name,
         blog: post.blog,
         locale: post.effective_locale

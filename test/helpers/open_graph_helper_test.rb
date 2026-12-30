@@ -101,6 +101,24 @@ class OpenGraphHelperTest < ActionView::TestCase
     end
   end
 
+  test "an untitled post's open graph image shows up to 140 characters of its text" do
+    with_og_env_vars do
+      @post = blogs(:joel).posts.create!(content: "<p>#{"The tide was out this morning. " * 6}</p>")
+      title = Rack::Utils.parse_query(URI(open_graph_image).query)["title"]
+
+      assert_equal @post.summary(limit: 140), title
+      assert_operator title.length, :>, @post.display_title.length
+    end
+  end
+
+  test "a titled post's open graph image shows its title" do
+    with_og_env_vars do
+      @post = blogs(:joel).posts.create!(title: "Low tide", content: "<p>#{"The tide was out this morning. " * 6}</p>")
+
+      assert_equal "Low tide", Rack::Utils.parse_query(URI(open_graph_image).query)["title"]
+    end
+  end
+
   test "a note's open graph image shows its text" do
     with_og_env_vars do
       @note = notes(:older)
