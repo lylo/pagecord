@@ -3,7 +3,7 @@ require "test_helper"
 class Blogs::ClearLapsedCustomDomainsJobTest < ActiveJob::TestCase
   test "clears custom domain when the owner has lost access" do
     blog = blogs(:vivian)
-    blog.update!(custom_domain: "gone.example.com")
+    blog.update!(custom_domain: "gone.example.org")
     assert_not blog.user.custom_domain_access?
 
     Blogs::ClearLapsedCustomDomainsJob.perform_now
@@ -22,7 +22,7 @@ class Blogs::ClearLapsedCustomDomainsJobTest < ActiveJob::TestCase
 
   test "records a custom domain change when clearing" do
     blog = blogs(:vivian)
-    blog.update!(custom_domain: "gone.example.com")
+    blog.update!(custom_domain: "gone.example.org")
 
     assert_difference -> { blog.custom_domain_changes.count }, 1 do
       Blogs::ClearLapsedCustomDomainsJob.perform_now

@@ -27,13 +27,13 @@ class PostDigestMailerTest < ActionMailer::TestCase
 
   test "digest email with custom blog domain" do
     blog = blogs(:joel)
-    blog.update!(custom_domain: "custom.example.com")
+    blog.update!(custom_domain: "custom.example.org")
     email_subscriber = email_subscribers(:one)
     posts = [ posts(:one) ]
 
     email = PostDigestMailer.with(subscriber: email_subscriber, digest: post_digests(:one)).weekly_digest
 
-    assert_match "custom.example.com", email.body.encoded
+    assert_match "custom.example.org", email.body.encoded
   end
 
   test "digest email unwraps image attachments" do

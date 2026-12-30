@@ -76,9 +76,7 @@ module CustomDomain
   private
 
     def restricted_domain
-      restricted_domains = %w[pagecord.com proxy.pagecord.com]
-
-      if restricted_domains.include?(custom_domain)
+      if ".#{custom_domain}".downcase.end_with?(".pagecord.com", ".#{Rails.application.config.x.domain}")
         errors.add(:custom_domain, "is restricted")
       end
     end
