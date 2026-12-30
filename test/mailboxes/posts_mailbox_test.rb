@@ -3,7 +3,6 @@ require "mocha/minitest"
 
 class PostsMailboxTest < ActionMailbox::TestCase
   setup do
-    users(:joel).update!(features: [ "notes" ])
     blogs(:joel).update!(notes_enabled: true)
   end
 

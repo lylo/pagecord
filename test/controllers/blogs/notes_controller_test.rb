@@ -3,7 +3,6 @@ require "test_helper"
 class Blogs::NotesControllerTest < ActionDispatch::IntegrationTest
   setup do
     @blog = blogs(:joel)
-    @blog.user.update!(features: [ "notes" ])
     @blog.update!(notes_enabled: true)
 
     @page = posts(:about)
@@ -176,7 +175,6 @@ class Blogs::NotesControllerTest < ActionDispatch::IntegrationTest
 
   test "can't show another blog's note" do
     host_subdomain! blogs(:vivian).subdomain
-    blogs(:vivian).user.update!(features: [ "notes" ])
     blogs(:vivian).update!(notes_enabled: true)
 
     get blog_note_path(notes(:older))
@@ -281,7 +279,6 @@ class Blogs::NotesControllerTest < ActionDispatch::IntegrationTest
 
   test "works on a custom domain" do
     blog = blogs(:annie)
-    blog.user.update!(features: [ "notes" ])
     blog.update!(notes_enabled: true)
     note = blog.notes.create!(text: "From my own domain")
     host! blog.custom_domain

@@ -9,7 +9,7 @@
       Pages<%= hotkey "g" %>
     <% end %>
   </li>
-  <% if @blog.accepts_notes? %>
+  <% if @blog.notes_enabled? %>
     <li>
       <%= link_to app_notes_path, **nav_link_attributes("notes", hotkey: "t") do %>
         Notes<%= hotkey "t" %>

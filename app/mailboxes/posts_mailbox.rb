@@ -54,7 +54,7 @@ class PostsMailbox < ApplicationMailbox
   private
 
     def create_note(blog)
-      return unless blog.accepts_notes?
+      return unless blog.notes_enabled?
 
       parser = MailParser.new(mail, allowed_content_types: [])
       text = (parser.plain_text.presence || parser.subject).to_s.squish

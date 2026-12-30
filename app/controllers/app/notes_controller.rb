@@ -1,7 +1,6 @@
 class App::NotesController < App::BaseController
   include Pagy::Method
 
-  before_action :require_notes
   before_action :require_notes_switched_on, only: :create
   before_action :set_note, only: [ :edit, :update, :destroy ]
 
@@ -41,12 +40,8 @@ class App::NotesController < App::BaseController
 
   private
 
-    def require_notes
-      redirect_to app_root_path unless current_features.enabled?(:notes)
-    end
-
     def require_notes_switched_on
-      redirect_to app_notes_path unless @blog.accepts_notes?
+      redirect_to app_notes_path unless @blog.notes_enabled?
     end
 
     def set_note

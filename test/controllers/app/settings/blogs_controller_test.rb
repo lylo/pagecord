@@ -249,16 +249,10 @@ class App::Settings::BlogsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "flat", @blog.reload.post_url_format
   end
 
-  test "the notes switch needs the feature" do
-    get app_settings_blog_url
-    assert_select "input[name='blog[notes_enabled]']", count: 0
-    patch app_settings_blog_url, params: { blog: { notes_enabled: "1" } }
-    assert_not @blog.reload.notes_enabled?
-
-    @user.update!(features: [ "notes" ])
-
+  test "turns notes on" do
     get app_settings_blog_url
     assert_select "input[type=checkbox][name='blog[notes_enabled]']"
+
     patch app_settings_blog_url, params: { blog: { notes_enabled: "1" } }
     assert @blog.reload.notes_enabled?
   end

@@ -15,7 +15,6 @@ class MediaEmbedsTest < ApplicationSystemTestCase
   end
 
   test "a note that is only a link becomes an embed in the list, as you scroll and on its own page" do
-    @blog.user.update!(features: [ "notes" ])
     @blog.update!(notes_enabled: true)
     link = "https://open.spotify.com/album/53Rf"
     posts(:about).update!(slug: "scrolling-notes", content: "<p>{{ notes }}</p>")
@@ -36,7 +35,6 @@ class MediaEmbedsTest < ApplicationSystemTestCase
   end
 
   test "a link in a note shows its player or image below the text" do
-    @blog.user.update!(features: [ "notes" ])
     @blog.update!(notes_enabled: true)
     link = "https://open.spotify.com/album/53Rf"
     posts(:about).update!(slug: "linked-notes", content: "<p>{{ notes }}</p>")
@@ -60,7 +58,6 @@ class MediaEmbedsTest < ApplicationSystemTestCase
   end
 
   test "a free blog shows the player and leaves other links as text" do
-    @blog.user.update!(features: [ "notes" ])
     @blog.user.subscription.destroy!
     @blog.update!(notes_enabled: true)
     posts(:about).update!(slug: "free-notes", content: "<p>{{ notes }}</p>")

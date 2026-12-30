@@ -7,7 +7,7 @@ class NotesConstraint
     else
       Blog.kept.find_by(subdomain: request.subdomain)
     end
-    return false unless blog&.accepts_notes?
+    return false unless blog&.notes_enabled?
 
     token = request.path_parameters[:token]
     token.nil? || blog.notes.exists?(token: token)
