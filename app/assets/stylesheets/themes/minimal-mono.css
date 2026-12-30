@@ -21,17 +21,20 @@ nav { justify-content: flex-start; }
 .bio { text-align: left; }
 
 /* Cards */
+.post-card { margin-bottom: 3rem; }
 .post-card-content {
   border: none; box-shadow: none; border-radius: 0;
   padding: 0; background: transparent;
   display: flex; flex-direction: column;
 }
 .post-card:hover .post-card-content { box-shadow: none; transform: none; }
-.post-card-meta { order: -1; margin: 0; }
+.post-card-meta { order: -2; margin: 0; }
 .post-card-meta.has-tags, .post-card-meta.no-tags { margin-top: 0; }
 .post-card-date { opacity: 1; }
+.post-card-image { margin-block: 0.25rem 0.75rem; }
 .post-card-title {
-  color: var(--color-text); letter-spacing: 0; margin-bottom: 0;
+  order: -1;
+  color: var(--color-text); letter-spacing: 0; margin-bottom: 0.5rem;
   text-decoration: underline dotted var(--color-text-muted);
   text-underline-offset: 0.125em;
 }
