@@ -10,16 +10,12 @@ module BlogsHelper
   end
 
   def page_title
-    if @post
-      if @post.home_page?
-        blog_title(@post.blog)
-      elsif @post.title&.present?
-        "#{@post.title} - #{@post.blog.display_name}"
-      else
-        "#{blog_title(@post.blog)} - #{@post.display_date_in_user_timezone.to_formatted_s(:long)}"
-      end
+    if @post&.home_page?
+      blog_title(@post.blog)
+    elsif @post
+      entry_page_title(@post.title.presence || @post.summary, @post.blog, @post.display_date_in_user_timezone)
     elsif @note
-      "#{@note.text.truncate(60, separator: /\s/)} - #{@blog.display_name}"
+      entry_page_title(@note.summary, @note.blog, @note.created_at)
     elsif @blog
       blog_title(@blog)
     end
@@ -35,7 +31,7 @@ module BlogsHelper
     if @post
       @post.summary(limit: 160)
     elsif @note
-      @note.text
+      @note.summary(limit: 160)
     elsif @blog.present?
       blog_description(@blog)
     end
@@ -107,6 +103,14 @@ module BlogsHelper
   end
 
   private
+
+    def entry_page_title(name, blog, time)
+      if name.present?
+        "#{name} - #{blog.display_name}"
+      else
+        "#{blog_title(blog)} - #{time.to_formatted_s(:long)}"
+      end
+    end
 
     def blog_description(blog)
       if blog.bio.present?

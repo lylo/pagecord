@@ -1,5 +1,5 @@
 class Note < ApplicationRecord
-  include Tokenable
+  include Summarisable, Tokenable
 
   MAX_LENGTH = 280
   EDIT_WINDOW = 1.hour
@@ -28,6 +28,14 @@ class Note < ApplicationRecord
 
   def to_param
     token
+  end
+
+  def text_summary
+    without_links(text).squish
+  end
+
+  def display_title
+    summary.presence || "Untitled"
   end
 
   def editable?

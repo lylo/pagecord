@@ -18,6 +18,11 @@ class NoteTest < ActiveSupport::TestCase
     assert_not @blog.notes.new(text: " \n ").valid?
   end
 
+  test "display title is the words without links" do
+    assert_equal "Low tide", @blog.notes.new(text: "Low tide https://example.com/tide.jpg").display_title
+    assert_equal "Untitled", @blog.notes.new(text: "https://example.com/tide.jpg").display_title
+  end
+
   test "text can be changed for an hour" do
     note = notes(:latest)
 

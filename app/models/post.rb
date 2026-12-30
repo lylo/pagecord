@@ -1,6 +1,6 @@
 class Post < ApplicationRecord
   include Discard::Model
-  include Draftable, Sluggable, Tokenable, Trimmable, HeadingIdentifiable, Upvotable, Taggable, Post::Searchable, Post::Moderatable, Post::Commentable, Localisable, Post::Emailable, Post::Filterable, Post::Schedulable
+  include Draftable, Sluggable, Summarisable, Tokenable, Trimmable, HeadingIdentifiable, Upvotable, Taggable, Post::Searchable, Post::Moderatable, Post::Commentable, Localisable, Post::Emailable, Post::Filterable, Post::Schedulable
 
   enum :source, [ :editor, :email, :api ]
 
@@ -85,11 +85,6 @@ class Post < ApplicationRecord
     token
   end
 
-  def summary(limit: 64)
-    return "" unless has_text_content?
-    text_summary.truncate(limit, separator: /\s/)
-  end
-
   def excerpt_html
     return @excerpt_html if defined?(@excerpt_html)
     @excerpt_html = has_excerpt? ? ExcerptBreak.extract(content.to_s) : nil
@@ -98,10 +93,6 @@ class Post < ApplicationRecord
   def card_excerpt_html
     excerpt = Html::CardExcerpt.new(limit: has_excerpt? ? nil : 324)
     excerpt.transform(has_excerpt? ? raw_excerpt_html : content.body.to_html).html_safe
-  end
-
-  def has_text_content?
-    text_summary.present?
   end
 
   def has_excerpt?
@@ -113,8 +104,8 @@ class Post < ApplicationRecord
       title.truncate(100).strip
     elsif home_page?
       "Home Page"
-    elsif text_summary.present?
-      text_summary.truncate(64, separator: /\s/)
+    elsif has_text_content?
+      summary
     elsif (description = sole_image_description)
       description.truncate(64, separator: /\s/)
     else
@@ -222,7 +213,7 @@ class Post < ApplicationRecord
       doc.text
         .gsub(/\[.*?\.(jpg|png|gif|jpeg|webp|mp4|mov)\]/i, "")
         .gsub(/\[Image\]/i, "")
-        .gsub(%r{https?://\S+}, "")
+        .then { without_links(it) }
         .gsub(/\{\{\s*(\w+)([^}]*)\}\}/, "")
         .gsub(/<!--\s*more\s*-->/i, "")
         .gsub(/\s+/, " ")
