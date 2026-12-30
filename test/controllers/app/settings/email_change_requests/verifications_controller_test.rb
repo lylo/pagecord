@@ -51,7 +51,7 @@ class App::Settings::EmailChangeRequests::VerificationsControllerTest < ActionDi
 
     get app_settings_email_change_requests_verification_path(request.token_digest)
     assert_redirected_to login_path
-    assert_equal "Log in to finish changing your email address", flash[:alert]
+    assert_equal "Log in with your old email address to finish changing it", flash[:alert]
     assert_nil request.reload.accepted_at
 
     login_as @user

@@ -16,6 +16,6 @@ class App::Settings::EmailChangeRequests::VerificationsController < App::BaseCon
       return if Current.user
 
       session[:return_to] = request.fullpath
-      redirect_to login_path, alert: "Log in to finish changing your email address"
+      redirect_to login_path, alert: "Log in with your old email address to finish changing it"
     end
 end
