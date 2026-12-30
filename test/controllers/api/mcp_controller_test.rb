@@ -60,14 +60,27 @@ class Api::McpControllerTest < ActionDispatch::IntegrationTest
       result["tools"].map { it["name"] }.sort
   end
 
-  test "gives every tool a title, a read-only hint, and a destructive hint if it writes" do
+  test "gives every tool a title and explicit hints" do
     rpc "tools/list"
 
     result["tools"].each do |tool|
-      assert tool.dig("annotations", "title").present?, "#{tool["name"]} has no title"
-      assert tool["annotations"].key?("readOnlyHint"), "#{tool["name"]} has no readOnlyHint"
-      assert tool["annotations"]["readOnlyHint"] || tool["annotations"].key?("destructiveHint"), "#{tool["name"]} has no destructiveHint"
+      annotations = tool["annotations"]
+
+      assert annotations["title"].present?, "#{tool["name"]} has no title"
+      %w[ readOnlyHint destructiveHint openWorldHint ].each do |hint|
+        assert_includes [ true, false ], annotations[hint], "#{tool["name"]} has no #{hint}"
+      end
     end
+  end
+
+  test "marks reading tools as safe and writing tools as reaching the public web" do
+    rpc "tools/list"
+    reading, writing = result["tools"].partition { it["annotations"]["readOnlyHint"] }
+
+    assert_equal %w[ get_appearance get_custom_code get_image get_page_markup get_post list_posts ], reading.map { it["name"] }.sort
+    assert reading.none? { it["annotations"]["destructiveHint"] || it["annotations"]["openWorldHint"] }
+    assert writing.all? { it["annotations"]["openWorldHint"] }
+    assert_equal %w[ create_post ], writing.reject { it["annotations"]["destructiveHint"] }.map { it["name"] }
   end
 
   test "lists drafts" do

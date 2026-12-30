@@ -13,11 +13,11 @@ class Mcp::Tool
 
     attr_reader :description, :properties, :required, :annotations
 
-    def describe(description, properties: {}, required: [], **annotations)
+    def describe(description, properties: {}, required: [], read_only: false, **annotations)
       @description = description
       @properties = properties
       @required = required
-      @annotations = { read_only: false, **annotations }.transform_keys { "#{it.to_s.camelize(:lower)}Hint" }
+      @annotations = { read_only:, destructive: !read_only, open_world: !read_only, **annotations }.transform_keys { "#{it.to_s.camelize(:lower)}Hint" }
     end
 
     def default_url_options
