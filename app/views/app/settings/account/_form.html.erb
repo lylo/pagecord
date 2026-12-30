@@ -67,7 +67,12 @@
       <% if Current.user.has_password? %>
         <p>
           To change your password, use the <%= link_to "forgot password", new_password_reset_path, class: "text-strong underline" %> flow.
+          If you remove it, you'll log in with magic link emails instead.
         </p>
+
+        <div class="mt-4">
+          <%= button_to "Remove password", app_settings_account_password_path, method: :delete, class: "btn-danger", data: { turbo_confirm: "Remove your password? You'll log in with links sent to #{Current.user.email}, and any other devices will be logged out." } %>
+        </div>
       <% else %>
         <p>
           By default Pagecord uses magic link emails for logging in. You can <%= link_to "set a password", new_password_reset_path, class: "text-strong underline" %> if you prefer to log in that way.

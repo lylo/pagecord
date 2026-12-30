@@ -23,6 +23,8 @@ Set your time zone to display dates and times in your local time. This affects h
 
 Pagecord uses magic link emails by default – no password needed. If you prefer a password, click the link to set one via the forgot password flow.
 
+To go back to magic links only, click **Remove password**. Any other devices will be logged out.
+
 ## Sender email addresses
 
 By default, you can only post by email from the address you signed up with. You can add up to 3 additional sender addresses:

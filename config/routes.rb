@@ -161,6 +161,7 @@ Rails.application.routes.draw do
         namespace :account do
           resource :deletion, only: [ :new, :create ]
           resource :marketing_consent, only: [ :create, :destroy ]
+          resource :password, only: [ :destroy ]
         end
 
         resources :subscriptions, only: [ :index ]
