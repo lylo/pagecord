@@ -166,6 +166,14 @@ class Blogs::NotesControllerTest < ActionDispatch::IntegrationTest
     assert_select "meta[name=robots][content*=noindex]"
   end
 
+  test "counts views of the page listing notes but not of a single note" do
+    get "/lately"
+    assert_select "[data-controller=pv][data-pv-post-token-value=?]", @page.token
+
+    get blog_note_path(notes(:older))
+    assert_select "[data-controller=pv]", count: 0
+  end
+
   test "can't show another blog's note" do
     host_subdomain! blogs(:vivian).subdomain
     blogs(:vivian).user.update!(features: [ "notes" ])
