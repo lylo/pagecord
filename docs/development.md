@@ -4,7 +4,7 @@ Everything you need to run Pagecord locally.
 
 ## Quick start with Docker
 
-The easiest way to get Pagecord running locally is with Docker. `docker compose up` is the Docker equivalent of `bin/dev` — it starts PostgreSQL, Redis, Memcached, the Rails server, and the Tailwind watcher all in one go.
+The easiest way to get Pagecord running locally is with Docker. `docker compose up` is the Docker equivalent of `bin/dev` — it starts PostgreSQL, Redis, Memcached, the Rails server, the Sidekiq worker, and the Tailwind watcher all in one go.
 
 First, install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and make sure it's running.
 
