@@ -321,4 +321,16 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_equal "User was successfully updated.", flash[:notice]
     assert_equal new_trial_date, user.reload.trial_ends_at
   end
+
+  test "can't change a user's email or subdomain" do
+    user = users(:vivian)
+
+    assert_no_changes -> { [ user.reload.email, user.blog.reload.subdomain ] } do
+      patch admin_user_url(user), params: {
+        user: { email: "someone@example.com", trial_ends_at: 30.days.from_now.to_date, blogs_attributes: [ { id: user.blog.id, subdomain: "renamed" } ] }
+      }
+    end
+
+    assert_redirected_to admin_user_path(user)
+  end
 end
