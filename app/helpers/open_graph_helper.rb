@@ -37,7 +37,7 @@ module OpenGraphHelper
 
     def dynamic_og_image_for_note(note)
       build_dynamic_og_url(
-        title: note.display_title,
+        title: note.summary(limit: Note::MAX_LENGTH).presence || note.display_title,
         subtitle: note.blog.display_name,
         blog: note.blog,
         locale: note.blog.locale

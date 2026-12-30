@@ -112,6 +112,15 @@ class OpenGraphHelperTest < ActionView::TestCase
     end
   end
 
+  test "a long note's open graph image shows all its words, without links" do
+    with_og_env_vars do
+      words = "Low tide this morning 🌊 #{"and nobody else about " * 9}".strip
+      @note = blogs(:joel).notes.new(text: "#{words} https://example.com/tide.jpg")
+
+      assert_equal words, Rack::Utils.parse_query(URI(open_graph_image).query)["title"]
+    end
+  end
+
   test "text-only post for free account has a dynamic open graph image" do
     with_og_env_vars do
       @post = posts(:three)
