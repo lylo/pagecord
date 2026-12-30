@@ -39,7 +39,10 @@ real inbox, so that's where confirmations, digests and subscriber emails go too.
 ## After pulling changes
 
 ```bash
-# Rebuild the image (needed when Gemfile or Dockerfile changes)
+# Install new gems after Gemfile.lock changes (lasts until the container is recreated)
+docker compose exec web bundle install && docker compose restart web
+
+# Rebuild the image (needed when the Dockerfile changes, or to keep new gems for good)
 docker compose up --build
 
 # Clear stale CSS (needed when Tailwind output looks wrong or out of date)

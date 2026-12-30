@@ -48,12 +48,14 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     apt-get update -qq && \
     apt-get install --no-install-recommends -y chromium chromium-driver fonts-liberation
 
+# Install gems as the user the container runs as, so it can add new ones without a rebuild
+RUN chown -R rails:rails /rails "${BUNDLE_PATH}"
+USER rails:rails
+
 RUN bundle install && \
     bundle exec bootsnap precompile --gemfile
 
-COPY . .
-RUN chown -R rails:rails db log storage tmp
-USER rails:rails
+COPY --chown=rails:rails . .
 
 
 # Throw-away stage, so the final image has no build tools
