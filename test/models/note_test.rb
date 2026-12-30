@@ -9,12 +9,12 @@ class NoteTest < ActiveSupport::TestCase
     assert_match(/\A\h{8}\z/, blogs(:joel).notes.create!(text: "Kettle on").token)
   end
 
-  test "text is one line of up to 140 characters" do
+  test "text is one line of up to 280 characters" do
     note = @blog.notes.create!(text: "  Two\n\nlines  ")
 
     assert_equal "Two lines", note.text
-    assert @blog.notes.new(text: "🌊" * 140).valid?
-    assert_not @blog.notes.new(text: "a" * 141).valid?
+    assert @blog.notes.new(text: "🌊" * 280).valid?
+    assert_not @blog.notes.new(text: "a" * 281).valid?
     assert_not @blog.notes.new(text: " \n ").valid?
   end
 

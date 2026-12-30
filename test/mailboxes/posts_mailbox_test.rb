@@ -71,10 +71,10 @@ class PostsMailboxTest < ActionMailbox::TestCase
   end
 
   test "should crop a long note at a word" do
-    text = emailed_note(subject: "", body: "tide " * 40).text
+    text = emailed_note(subject: "", body: "tide " * 60).text
 
-    assert_equal "#{("tide " * 28).strip}…", text
-    assert_equal 140, text.length
+    assert_equal "#{("tide " * 56).strip}…", text
+    assert_equal 280, text.length
   end
 
   test "should keep links and leave out attachments in a note" do

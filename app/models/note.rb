@@ -1,7 +1,7 @@
 class Note < ApplicationRecord
   include Tokenable
 
-  MAX_LENGTH = 140
+  MAX_LENGTH = 280
   EDIT_WINDOW = 1.hour
 
   belongs_to :blog, touch: true

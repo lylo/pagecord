@@ -55,7 +55,7 @@ class App::NotesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "keeps what was written when it is too long" do
-    text = "a" * 141
+    text = "a" * 281
 
     assert_no_difference -> { Note.count } do
       post app_notes_path, params: { note: { text: text } }
