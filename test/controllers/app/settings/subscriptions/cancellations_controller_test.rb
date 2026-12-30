@@ -50,15 +50,23 @@ class App::Settings::Subscriptions::CancellationsControllerTest < ActionDispatch
     assert_equal "Money is tight", Cancellation.last.feedback
   end
 
-  test "cancelling without a reason keeps the subscription" do
-    PaddleApi.any_instance.expects(:cancel_subscription).never
+  test "should cancel subscription without a reason" do
+    paddle_cancels "active"
 
-    assert_no_difference "Cancellation.count" do
+    assert_difference "Cancellation.count" do
       post app_settings_subscriptions_cancellation_url, params: { cancellation: { feedback: "" } }
     end
 
-    assert_response :unprocessable_entity
-    assert_not @user.subscription.reload.cancelled?
+    assert_redirected_to app_settings_path
+    assert @user.subscription.reload.cancelled?
+    assert_nil Cancellation.last.reason
+  end
+
+  test "the reason is optional on the cancellation form" do
+    get new_app_settings_subscriptions_cancellation_path
+
+    assert_select "legend", text: /optional/
+    assert_select "input[type=radio][required]", count: 0
   end
 
   test "should log the cancellation with the price they were paying" do

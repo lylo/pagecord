@@ -12,6 +12,5 @@ class Cancellation < ApplicationRecord
   enum :kind, { subscription: "subscription", account: "account" }
   enum :reason, REASONS.keys.index_with(&:to_s), validate: { allow_nil: true }
 
-  validates :reason, presence: true
   validates :feedback, length: { maximum: 2000 }
 end

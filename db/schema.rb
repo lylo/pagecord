@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_29_100000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_30_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -181,7 +181,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_29_100000) do
   create_table "cancellations", id: :bigserial, force: :cascade do |t|
     t.bigint "user_id"
     t.string "kind", null: false
-    t.string "reason", null: false
+    t.string "reason"
     t.text "feedback"
     t.string "plan"
     t.datetime "created_at", null: false
