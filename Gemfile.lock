@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/rails/rails.git
-  revision: c08c0939fd05a2266c0429bc33d114e6a282787e
+  revision: 51d6a43fc8c9747c642f06454344cc123228d025
   branch: main
   specs:
     actioncable (8.2.0.alpha)
@@ -222,15 +222,15 @@ GEM
       rake (~> 13.3)
     groupdate (6.8.0)
       activesupport (>= 7.2)
-    herb (0.11.3)
-    herb (0.11.3-aarch64-linux-gnu)
-    herb (0.11.3-aarch64-linux-musl)
-    herb (0.11.3-arm-linux-gnu)
-    herb (0.11.3-arm-linux-musl)
-    herb (0.11.3-arm64-darwin)
-    herb (0.11.3-x86_64-darwin)
-    herb (0.11.3-x86_64-linux-gnu)
-    herb (0.11.3-x86_64-linux-musl)
+    herb (0.12.0)
+    herb (0.12.0-aarch64-linux-gnu)
+    herb (0.12.0-aarch64-linux-musl)
+    herb (0.12.0-arm-linux-gnu)
+    herb (0.12.0-arm-linux-musl)
+    herb (0.12.0-arm64-darwin)
+    herb (0.12.0-x86_64-darwin)
+    herb (0.12.0-x86_64-linux-gnu)
+    herb (0.12.0-x86_64-linux-musl)
     htmlentities (4.4.2)
     httparty (0.25.1)
       csv
@@ -306,7 +306,7 @@ GEM
       timeout
     net-smtp (0.5.2)
       net-protocol
-    nio4r (2.7.5)
+    nio4r (2.8.1)
     nokogiri (1.20.0)
       mini_portile2 (~> 2.8.2)
       racc (~> 1.4)
@@ -407,7 +407,7 @@ GEM
       railties (> 3.1)
     rainbow (3.1.1)
     rake (13.4.2)
-    rbs (4.4.0)
+    rbs (4.4.1)
       logger
       prism (>= 1.6.0)
       tsort
@@ -533,7 +533,7 @@ GEM
     xpath (3.2.0)
       nokogiri (~> 1.8)
     yaml (0.4.0)
-    zeitwerk (2.8.3)
+    zeitwerk (2.8.4)
 
 PLATFORMS
   aarch64-linux
