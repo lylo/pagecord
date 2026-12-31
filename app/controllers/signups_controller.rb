@@ -50,7 +50,7 @@ class SignupsController < ApplicationController
 
     def reject_banned_timezone
       Rails.logger.info "Signup refused: banned timezone"
-      @region_paused = true
+      @error_message = "Signups from your region are paused. For a personal blog, email hello@pagecord.com and tell me about it."
       render :new, status: :unprocessable_entity
     end
 

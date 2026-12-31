@@ -157,7 +157,7 @@ class SignupsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_includes @response.body, "Signups from your region are paused"
-    assert_includes @response.body, "mailto:hello@pagecord.com"
+    assert_not_includes @response.body, "mailto:hello@pagecord.com"
   end
 
   test "should screen the new account" do
