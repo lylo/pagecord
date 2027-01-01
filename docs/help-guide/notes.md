@@ -4,7 +4,7 @@ published: true
 published_at: 2026-12-29T00:00:00+00:00
 ---
 
-A note is a short update of up to 280 characters: what you're reading, where you are, what's for lunch. It's for the little things you might otherwise put on social media, kept on your own blog instead.
+A note is a short update of up to 280 characters. It's for the little things you might otherwise put on social media, kept on your own blog instead.
 
 There's no title to think up and nothing to polish, and notes keep your blog alive between posts.
 
