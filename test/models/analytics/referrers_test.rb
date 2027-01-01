@@ -230,8 +230,8 @@ class Analytics::ReferrersTest < ActiveSupport::TestCase
   end
 
   test "combines rollup and pageview data for mixed time ranges" do
-    # Create a rollup at the beginning of the year (will be in rollup range)
-    # cutoff_time is prev_month.beginning_of_month, so Jan 1 data is before cutoff if we're in Feb+
+    travel_to Date.new(2025, 9, 15)
+
     year_start = Date.current.beginning_of_year
 
     Rollup.create!(
