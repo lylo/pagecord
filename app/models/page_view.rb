@@ -7,7 +7,7 @@ class PageView < ApplicationRecord
   self.rollup_column = :viewed_at
 
   def self.generate_visitor_hash(ip, user_agent, date = Date.current)
-    Digest::SHA256.hexdigest("#{ip}#{user_agent}#{date}")
+    Digest::SHA256.hexdigest("#{ip}#{user_agent}#{date}#{ENV["SALT"]}")
   end
 
   def self.bot_user_agent?(user_agent)

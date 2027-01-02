@@ -27,6 +27,14 @@ class PageViewTest < ActiveSupport::TestCase
     assert_not_equal hash1, hash3
   end
 
+  test "visitor hash depends on the salt" do
+    hashes = %w[one two].map do |salt|
+      with_env("SALT" => salt) { PageView.generate_visitor_hash("127.0.0.1", "test-agent") }
+    end
+
+    assert_not_equal hashes.first, hashes.last
+  end
+
   test "should track unique views correctly" do
     blog = blogs(:joel)
     post = posts(:one)

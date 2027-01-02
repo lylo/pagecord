@@ -47,7 +47,7 @@ Pagecord analytics are designed with privacy in mind:
 - No cookies
 - No tracking scripts
 - No personal data collected
-- Unique visitors are counted using an anonymous hash (IP + user agent + date), which is never stored
+- Unique visitors are counted using a hash of their IP address, browser and the date, mixed with a private key. It changes every day, and the IP address itself is never stored with it
 
 Your readers' privacy is respected while you still get useful insights about your blog's performance.
 
