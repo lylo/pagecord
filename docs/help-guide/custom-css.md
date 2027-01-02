@@ -671,6 +671,69 @@ To hide the arrow:
 }
 ```
 
+### Styling notes
+
+Each [note](notes.md) is an `article` with these classes:
+
+- `.note` – the whole note
+- `.note-text` – the text
+- `.note-embed` – a player or image below the text
+- `.note-date` – the date, which links to the note
+
+`.notes` wraps the list.
+
+To make the text bigger:
+
+```css
+.note .note-text {
+  font-size: 1.25em;
+}
+```
+
+To add a line beside each note:
+
+```css
+.note {
+  border-left: 3px solid var(--color-accent);
+  padding-left: 1rem;
+}
+```
+
+To hide the dates:
+
+```css
+.note footer {
+  display: none;
+}
+```
+
+To show notes as cards:
+
+```css
+/* For a single column, remove the grid-template-columns line.
+   To let a lone note fill the full width, change auto-fill to auto-fit. */
+.notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: 1rem;
+  margin-block-end: 1rem;
+}
+
+.notes .note {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 1rem;
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+.notes .note footer {
+  margin-block-start: auto;
+}
+```
+
 ### Styling one page, or one kind of page
 
 Every blog page carries two attributes on `<body>` that let you scope CSS to part of your blog.

@@ -19,6 +19,7 @@ These keys work on every screen:
 ```text
 Shift + P    Posts
 Shift + G    Pages
+Shift + T    Notes, if you've turned notes on
 Shift + C    Comments
 Shift + A    Analytics
 Shift + S    Settings

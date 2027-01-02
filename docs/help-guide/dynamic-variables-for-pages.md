@@ -361,6 +361,34 @@ Drafts, hidden posts and scheduled posts that haven't gone live yet don't count,
 
 You can style the output with the CSS class `updated-at`.
 
+### Notes
+
+List your [notes](notes.md), newest first, each with its date.
+
+```javascript
+{{ notes }}
+```
+
+To show only the latest, add a limit:
+
+```javascript
+{{ notes | limit: 1 }}
+```
+
+To show the notes from one year:
+
+```javascript
+{{ notes | year: 2026 }}
+```
+
+To show the oldest first:
+
+```javascript
+{{ notes | sort: asc }}
+```
+
+_Note: this only appears if you've turned notes on in Blog Settings and posted at least one._
+
 ### Table of Contents
 
 Build a linked table of contents from the headings in the page.

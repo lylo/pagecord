@@ -6,7 +6,6 @@ class App::NotesControllerTest < ActionDispatch::IntegrationTest
   setup do
     @user = users(:joel)
     @blog = blogs(:joel)
-    @user.update!(features: [ "notes" ])
     @blog.update!(notes_enabled: true)
     login_as @user
   end
@@ -115,12 +114,5 @@ class App::NotesControllerTest < ActionDispatch::IntegrationTest
     assert_difference -> { @blog.notes.count }, -1 do
       delete app_note_path(notes(:older))
     end
-  end
-
-  test "is out of reach without the feature" do
-    @user.update!(features: [])
-
-    get app_notes_path
-    assert_redirected_to app_root_path
   end
 end

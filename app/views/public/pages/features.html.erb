@@ -1,11 +1,11 @@
 <% content_for :title, "A look at the many features of Pagecord" %>
 <% content_for :og_image, image_url("social/features.webp") %>
-<% content_for :meta_description, "Pagecord gives you everything a personal website actually needs: blog posts, pages, RSS, email subscriptions, comments, simple analytics, a custom domain, full site export, and integrations with Obsidian and iA Writer." %>
+<% content_for :meta_description, "Pagecord gives you everything a personal website actually needs: blog posts, pages, a microblog, RSS, email subscriptions, comments, simple analytics, a custom domain, full site export, and integrations with Obsidian and iA Writer." %>
 
 <section class="md:mt-4 -mb-6 md:-mb-12 mx-auto max-w-4xl px-4 text-center flex flex-col items-center gap-6">
   <h1 class="source-serif font-semibold text-4xl md:text-6xl tracking-tight leading-tight text-strong">Pagecord has everything you need</h1>
   <p class="md:text-xl leading-relaxed text-body">
-    Pagecord gives you everything a personal website actually needs: blog posts, pages, RSS, email subscriptions, comments, simple analytics, a custom domain, full site export, and integrations with popular writing tools like Obsidian and iA Writer.
+    Pagecord gives you everything a personal website actually needs: blog posts, pages, a microblog, RSS, email subscriptions, comments, simple analytics, a custom domain, full site export, and integrations with popular writing tools like Obsidian and iA Writer.
   </p>
 </section>
 
@@ -26,12 +26,17 @@
   <p>Every Pagecord blog has RSS, but not everyone uses it. With Pagecord Premium, readers can subscribe to your blog by email and receive an automatic <strong>weekly digest</strong>. If you prefer, you can send posts individually instead, on your schedule.</p>
 <% end %>
 
-<%= render layout: "home/feature", locals: { id: "comments", title: "Host a conversation with comments", image: "home/comments.webp", alt: "A screenshot of comments on a Pagecord blog post", size: "1600x922" } do %>
+<%= render layout: "home/feature", locals: { id: "notes", title: "A microblog alongside your blog", image: "home/notes.webp", alt: "A page of short notes on a Pagecord blog", size: "1600x1021" } do %>
+  <p>Sometimes you want to publish small thoughts, but not on your main blog. Notes let you do this without getting sucked into social media.</p>
+  <p>You get <%= Note::MAX_LENGTH %> characters, with media embeds for songs, videos and pictures. Notes have their own RSS feed too!</p>
+<% end %>
+
+<%= render layout: "home/feature", locals: { id: "comments", title: "Host a conversation with comments", image: "home/comments.webp", alt: "A screenshot of comments on a Pagecord blog post", size: "1600x922", flip: true } do %>
   <p>With Pagecord Premium you can enable comments on your posts. Readers leave a name and a message: no account needed, no email address revealed. You can post a reply to any of them.</p>
   <p>Comments won't appear until you approve them, and spam is filtered out before it reaches you.</p>
 <% end %>
 
-<%= render layout: "home/feature", locals: { id: "analytics", title: "Privacy-respecting analytics built in", image: "home/analytics.webp", alt: "A screenshot of Pagecord's page view analytics page", size: "1600x968", flip: true } do %>
+<%= render layout: "home/feature", locals: { id: "analytics", title: "Privacy-respecting analytics built in", image: "home/analytics.webp", alt: "A screenshot of Pagecord's page view analytics page", size: "1600x968" } do %>
   <p>It's nice to know how many visitors your blog gets, and where they come from, but you shouldn't have to add costly 3rd party tracking scripts.</p>
   <p>Pagecord Premium has simple, privacy-first analytics built in. And if you would rather not know, you can turn it all off.</p>
 <% end %>
@@ -84,10 +89,11 @@
       <% [
         [ "On every plan", [
           [ "Number of posts", "Write as many posts as you like. Your blog app should never hold you back", "Unlimited", "Unlimited" ],
-          [ "Number of blogs", "Run a main blog and a side project, newsletter, or microblog from the same account", Blog::MAX_BLOGS_FREE, Blog::MAX_BLOGS_PAID ],
+          [ "Number of blogs", "Run a main blog and a side project or newsletter from the same account", Blog::MAX_BLOGS_FREE, Blog::MAX_BLOGS_PAID ],
           [ "Write by email", "Publishing is as simple as sending an email. Rich text is fully supported", included, included ],
           [ "Online editor", "Use a rich text editor if you prefer a traditional blogging experience", included, included ],
-          [ "Long-form writing", "Write long-form articles or microblog your thoughts. Both look great!", included, included ],
+          [ "Long-form writing", "Write long-form articles or short posts. Both look great!", included, included ],
+          [ "Microblogging with Notes", "Share small thoughts of up to #{Note::MAX_LENGTH} characters alongside your blog, with media embeds and a separate RSS feed", included, included ],
           [ "Pages", "Create standalone pages for About, Now, Contact, archives, tags, and more with dynamic variables", included, included ],
           [ "Custom Home Page", "Choose a custom page to welcome visitors instead of dropping them straight into the post stream", included, included ],
           [ "Themes", "Style your blog with colour themes and fonts", included, included ],

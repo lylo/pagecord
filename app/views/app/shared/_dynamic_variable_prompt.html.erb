@@ -10,7 +10,7 @@
     [ "Email subscription", "paper-airplane", "{{ email_subscription }}" ],
     [ "Last updated", "clock", "{{ updated_at }}" ]
   ]
-  variables << [ "Notes", "quote", "{{ notes }}" ] if @blog.accepts_notes?
+  variables << [ "Notes", "quote", "{{ notes }}" ] if @blog.notes_enabled?
 %>
 <lexxy-prompt trigger="/" only-at="^|\n" supports-space-in-searches insert-editable-text>
   <% variables.each do |name, icon, variable| %>

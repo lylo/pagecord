@@ -11,7 +11,7 @@ class DynamicVariable::NotesTag
   end
 
   def render
-    return "" unless @blog.accepts_notes?
+    return "" unless @blog.notes_enabled?
 
     notes = @blog.notes.filtered_for_dynamic_variable(**@filters).limit(@limit || PAGE_SIZE + 1).to_a
     has_next = @limit.nil? && notes.size > PAGE_SIZE

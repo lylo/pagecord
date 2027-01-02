@@ -9,6 +9,7 @@ Every Pagecord blog is marked up with [microformats](https://microformats.org) �
 
 - **Posts** use `h-entry`, identifying the title (`p-name`), permalink (`u-url`), publication date (`dt-published`) and content (`e-content`).
 - **Your post stream** uses `h-feed`, so tools can treat your home page as a feed of entries.
+- **Notes** are marked up in the same way, as an `h-feed` of `h-entry` items without a title. See [Notes](notes.md).
 - **Your blog itself** uses `h-card` – the online equivalent of a business card – with your blog's name, URL and avatar.
 - **Identity links** use `rel="me"` to declare that profiles elsewhere on the web belong to you. See [SEO & Discovery](seo-and-discovery.md).
 
