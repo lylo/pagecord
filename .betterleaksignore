@@ -30,3 +30,6 @@ c15d7521380ffbce905d2d9c22e6bdf3eadaa216eb1c059803775ee91c182e13
 
 # Old default for SALT, which the app no longer has
 b75e85e435742b9195de6958c8c32f7c229f0dfd35e0b9f9adbc9e91d506fc0e
+
+# Paddle sandbox webhook secret from 2024. Its webhook was deleted on 2 January 2027
+30d8142f6f14c41e3ec745f5a48dca665fd755cdf7ccb07e5e9ce72432b552e4
