@@ -27,3 +27,6 @@ b1f7ee90a2edbc190aee28507e99cc1926fbd9dd1a04d67c34d36123c975f339
 
 # Paddle sandbox API key from 2024. Revoked: Paddle refused it on 2 January 2027
 c15d7521380ffbce905d2d9c22e6bdf3eadaa216eb1c059803775ee91c182e13
+
+# Old default for SALT, which the app no longer has
+b75e85e435742b9195de6958c8c32f7c229f0dfd35e0b9f9adbc9e91d506fc0e
