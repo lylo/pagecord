@@ -6,6 +6,7 @@ CI.run do
     step "Security: Gem audit", "bundle exec bundle-audit check --update"
     step "Security: Importmap audit", "bin/importmap audit"
     step "Security: Brakeman", "bin/brakeman --quiet --no-pager --ensure-latest"
+    step "Security: Secret scan", "bin/secret-scan"
 
     group "Tests" do
       step "Tests: Rails", "bin/rails test"

@@ -1,0 +1,29 @@
+# SHA-256 of each value the scan may ignore, with the reason. Add a real key
+# only once it has been revoked and a request with it has failed.
+
+# "password", for the local Docker database and test URLs
+5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8
+
+# YOUR_API_KEY placeholder in the API guide
+358b5f6606b3fb8e6aaed3d7b3cda482bbf3201965d2e6e45ffcb40b4852a36b
+
+# Form markup next to the word "password"
+6aeaa6a53d09dcad071fdda6280b1e7c42aa164cd0514304ff162e7da440ffaa
+e61a3d78c65133c7260c43e719d97c46e16bd50c64ee7800536cf14c6407a617
+
+# Paddle client-side tokens, which every visitor's browser receives
+312d841bfd9be993b53da5de46625fbece6ac3d631468bc54df3ead9fcbacfe1
+479c9eeb504fbaa616394c50b37f2193be30677b4a80f1916c5251601ec5ab70
+259e0c189f81bbe8466718f814f2bad8f5e3e920271fefb9cd9254e98c0d5122
+e7b60bf62035e546aaa58ad1bf6e4b74ac9afb67c4e58cd5d0f8c17faba8cfdb
+
+# Made-up tokens in test fixtures and config
+a1bf4dc2c0cea821798c38e16fcc1667d6f0504afa821b181672035fc5967890
+ff25d2389ab7917a77cc0c3546331401054d53cb7b2edeedb7b4e7742bb5286d
+e4f7b6c6d4376b2ffb3e648b424611dc5d4bb1105f9927b46fba1e94bbac13de
+7b143cb50ef464a0d2043dc5136baaf75b4cac950b371fb7c9a9b04e4791a616
+b1f7ee90a2edbc190aee28507e99cc1926fbd9dd1a04d67c34d36123c975f339
+74891801eab7fff5fa74de034b5079e16c8018f64a1192ff312e1a12fbb88923
+
+# Paddle sandbox API key from 2024. Revoked: Paddle refused it on 2 January 2027
+c15d7521380ffbce905d2d9c22e6bdf3eadaa216eb1c059803775ee91c182e13

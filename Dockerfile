@@ -48,6 +48,8 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     apt-get update -qq && \
     apt-get install --no-install-recommends -y chromium chromium-driver fonts-liberation
 
+COPY --from=ghcr.io/betterleaks/betterleaks:v2.0.3@sha256:71cbc4c4a4e5778ee99f178c0ddd1cfd5c7df2619c95b159fe3514e0dab27cf3 /usr/bin/betterleaks /usr/local/bin/
+
 # Install gems as the user the container runs as, so it can add new ones without a rebuild
 RUN chown -R rails:rails /rails "${BUNDLE_PATH}"
 USER rails:rails

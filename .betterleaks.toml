@@ -1,0 +1,43 @@
+# Test passwords are made up. Every other rule still covers the tests.
+filter = '''
+finding["rule_id"] == "generic-password" && matchesAny(attributes["path"], [`^test/`])
+'''
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "paddle-webhook-secret"
+description = "Paddle webhook secret."
+regex = '''\b(pdl_ntfset_[a-z0-9]{26}_[A-Za-z0-9+/]{32})'''
+keywords = ["pdl_ntfset_"]
+confidence = "high"
+
+[[rules.tests]]
+name = "YAML value"
+input = "webhook_secret_key: pdl_ntfset_01abcdefghjkmnpqrstvwxyz01_aB3dE5fG7hI9jK1mN3pQ5rS7tU9vW1x+"
+expect = [{ secret = "pdl_ntfset_01abcdefghjkmnpqrstvwxyz01_aB3dE5fG7hI9jK1mN3pQ5rS7tU9vW1x+" }]
+
+[[rules]]
+id = "paddle-sandbox-api-key"
+description = "Paddle sandbox API key."
+regex = '''\b(pdl_sdbx_apikey_[a-z0-9]{26}_[A-Za-z0-9]{22}_[A-Za-z0-9]{3})\b'''
+keywords = ["pdl_sdbx_apikey_"]
+confidence = "high"
+
+[[rules]]
+id = "ruby-env-fallback"
+description = "Key written into the code as the default for an environment variable."
+regex = '''ENV\[["'][A-Z0-9_]*(?:KEY|TOKEN|SECRET|SALT|PASSWORD)[A-Z0-9_]*["']\]\s*\|\|=?\s*["']([^"'\s]{16,})["']'''
+keywords = ["env["]
+confidence = "high"
+
+[[rules.tests]]
+name = "fallback"
+input = 'TOKEN = ENV["BILLING_TOKEN"] || "aB3dE5fG7hI9jK1mN3pQ5rS7"'
+expect = [{ secret = "aB3dE5fG7hI9jK1mN3pQ5rS7" }]
+
+[[rules.tests]]
+name = "not a secret"
+input = 'blog_subdomain = ENV["BLOG"] || "aB3dE5fG7hI9jK1mN3pQ5rS7"'
+expect = []

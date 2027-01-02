@@ -55,6 +55,21 @@ jobs:
       - name: Scan for security vulnerabilities in JavaScript dependencies
         run: bin/importmap audit
 
+  scan_secrets:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code with its full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Scan the git history for secrets
+        run: |
+          docker run --rm -v "$PWD:/rails" --entrypoint /rails/bin/secret-scan \
+            ghcr.io/betterleaks/betterleaks:v2.0.3@sha256:71cbc4c4a4e5778ee99f178c0ddd1cfd5c7df2619c95b159fe3514e0dab27cf3
+
   lint:
     runs-on: ubuntu-latest
     steps:

@@ -92,7 +92,7 @@ Install the Ruby version in `.ruby-version` using [HomeBrew](https://brew.sh/) a
 ```bash
 bundle install
 rails db:setup
-brew install redis postgresql
+brew install redis postgresql betterleaks
 bin/dev
 ```
 
